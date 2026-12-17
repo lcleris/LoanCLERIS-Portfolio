@@ -40,3 +40,5 @@ yarn.lock
 package-lock.json
 .eslintrc.json
 next.config.js
+# impeccable
+.impeccable/hook.cache.json
