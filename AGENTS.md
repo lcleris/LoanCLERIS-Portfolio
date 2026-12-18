@@ -69,6 +69,8 @@ A gap entry is one line under "Open" in `GAPS.md`: `- <Thing>: <what it must do>
 
 ## Working rules
 
-- Work on a branch. Do not commit on `main`.
+- Work on a branch. Do not commit on `main` or on `staging`.
+- Version 2.0 is collected on `staging`. Create a work branch from `staging` and open its pull request into `staging`, never into `main`.
+- `main` is production. It gets one merge for version 2.0, from `staging`, after Loan has checked the whole site on the `staging` preview.
 - A push deploys: Vercel builds each pushed branch to a preview and `main` to production. Push or merge only when Loan asks.
 - Commit only when Loan asks.
