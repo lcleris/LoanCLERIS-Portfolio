@@ -30,8 +30,15 @@ Loan trained and worked as a cook (FERRANDI Paris, the kitchens of TF1 Group) be
 - Five sections: intro, experience, background (education and the cooking story), stack, contact.
 - Contact is by email (`contact@loan-cleris.com`), LinkedIn, GitHub and Instagram. No contact form and no phone number.
 - The site must be responsive (Loan, 2026-12-17).
-- Not decided: the stack migration. The repository is Next.js Pages Router with React 18 and Tailwind 3. A move to the App Router, React 19 and Tailwind 4 was proposed and waits for Loan's decision, which Loan will take in a separate working session (2026-12-17).
+- The stack is decided (Loan, 2026-12-18): TanStack Start with TanStack Router, on React 19, built with Vite. It replaces Next.js. The site is prerendered to static HTML at build time.
+- Interactive components are built on UI SDK (`@ui-sdk/react`, unstyled, in beta). The package is installed with the first component that needs it.
+- Lint and type check are oxlint with the ultracite and React Doctor rules, format is oxfmt, and fallow audits dead code. Every setting is in this repository (`oxlint.config.ts`, `oxfmt.config.ts`, `tsconfig.json`, `.fallowrc.jsonc`). The project depends on no private package (Loan, 2026-12-18: it is a personal project).
+- The code is vertical: it is grouped by panel, never by kind of file (`AGENTS.md`, "Where a file goes").
 - The package manager is bun (Loan, 2026-12-17).
+- Styles are Tailwind 4 classes generated from the tokens (`styles/app.css`). The lint config requires Tailwind; Loan has not confirmed it (`GAPS.md`).
+- Vercel deploys this repository: `main` to production at `loan-cleris-portfolio.vercel.app`, each pushed branch to a preview. Its project settings are still those of the Next.js site (`GAPS.md`, "Hosting").
+- The two languages are compiled by Paraglide (Loan, 2026-12-18). Each has its own URL, `/` in English and `/fr` in French, and both are prerendered. Loan has not confirmed the URL for each language (`GAPS.md`).
+- Not decided: whether the new stack stays on Vercel (`GAPS.md`).
 - Not decided: how the hero 3D scene is produced (see `GAPS.md`).
 - Not confirmed by Loan: the description and dates of the Vertuoza role, the end date at masana care, and the years at FERRANDI (the prototype says 2014 to 2017, the live site says 2017 to 2019).
 
@@ -53,7 +60,7 @@ Stated by Loan during the redesign rounds of 2026-12-17:
 - Portrait: `assets/images/loan_carre.jpeg`. Wider photos: `assets/images/loan_bg.jpeg`, `assets/images/loan_bg.jpg`.
 - Company banners: `assets/images/entreprises/` holds Candriam, Cognacq-Jay, Framatome, Orano and TF1. None for Vertuoza or masana care.
 - No photos of the schools (ESGI, EFFICOM, AFORP, FERRANDI Paris).
-- Copy in both languages, including the cooking story: `i18n/_locale.json`.
+- Copy in both languages: `en.json` and `fr.json` in each ported panel of `src/panels/`, and `prototype/index.html` for the panels not ported yet. `i18n/_locale.json` is the copy of the old site, and the two disagree (`GAPS.md`, "Content").
 - No testimonials, no client list, no project case studies. None may be invented.
 
 ## Product Principles
