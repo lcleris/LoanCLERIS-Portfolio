@@ -1,0 +1,115 @@
+/* Design tokens: the single source. Usage of every token is in DESIGN.md.
+   Dark is the default theme. Light applies when the OS asks for it and no theme is forced,
+   or when the theme toggle sets data-theme="light" on <html>.
+   Literal colours live in this file only. */
+
+:root {
+  color-scheme: dark;
+
+  /* colour: dark */
+  --background: #222224;
+  --foreground: #F5F5F4;
+  --card: #2B2B2E;
+  --muted-foreground: #A9A9B1;
+  --faint: #6E6E77;
+  --border: rgba(255, 255, 255, .12);
+  --fill: rgba(255, 255, 255, .08);
+  --primary: #F5F5F4;
+  --primary-foreground: #222224;
+  --brand: #FFB7C9;
+  --sakura: #FFB7C9;
+  --sakura-foreground: #4A1226;
+  --hanko: #E5484D;
+  --glow: rgba(255, 183, 201, .18);
+  --branch: #5E4A54;
+  --sweep-1: #FFE3EA;
+  --sweep-2: #FFC2D1;
+  --sweep-3: #FF9FB8;
+  --grain-opacity: .06;
+
+  /* type */
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-jp: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+
+  --text-display: clamp(4.6rem, 14vw, 12.5rem);
+  --text-display--line-height: .86;
+  --text-display--letter-spacing: -.06em;
+  --text-display--font-weight: 600;
+  --text-headline: clamp(2.2rem, 5.6vw, 4.6rem);
+  --text-headline--line-height: 1.02;
+  --text-headline--letter-spacing: -.05em;
+  --text-headline--font-weight: 500;
+  --text-title: clamp(1.7rem, 4vw, 3.25rem);
+  --text-title--line-height: 1.1;
+  --text-title--letter-spacing: -.045em;
+  --text-title--font-weight: 500;
+  --text-lead: 1.125rem;
+  --text-lead--line-height: 1.6;
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-small: .875rem;
+  --text-small--line-height: 1.5;
+  --text-label: .75rem;
+  --text-label--line-height: 1.4;
+  --text-label--letter-spacing: .06em;
+  --text-label--font-weight: 500;
+
+  /* layout */
+  --spacing: .25rem;
+  --container: 76rem;
+  --gutter: clamp(20px, 5vw, 56px);
+  --panel-h: 100svh;
+
+  /* shape */
+  --radius-sm: 4px;
+  --radius-full: 999px;
+
+  /* motion */
+  --ease-out: cubic-bezier(.19, 1, .22, 1);
+  --ease-out-quad: cubic-bezier(.25, .46, .45, .94);
+  --ease-in-out: cubic-bezier(.645, .045, .355, 1);
+  --duration-press: 150ms;
+  --duration-fast: 200ms;
+  --duration-move: 300ms;
+  --duration-enter: 700ms;
+  --duration-sweep: 620ms;
+}
+
+/* colour: light. The two blocks below hold the same values; keep them identical. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --background: #FAFAF9;
+    --foreground: #18181B;
+    --card: #F0F0EF;
+    --muted-foreground: #63636B;
+    --faint: #B4B4BC;
+    --border: rgba(9, 9, 11, .12);
+    --fill: rgba(9, 9, 11, .06);
+    --primary: #18181B;
+    --primary-foreground: #FAFAF9;
+    --brand: #BF3D69;
+    --hanko: #D13438;
+    --glow: rgba(255, 143, 171, .3);
+    --branch: #33262D;
+    --grain-opacity: .04;
+  }
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --background: #FAFAF9;
+  --foreground: #18181B;
+  --card: #F0F0EF;
+  --muted-foreground: #63636B;
+  --faint: #B4B4BC;
+  --border: rgba(9, 9, 11, .12);
+  --fill: rgba(9, 9, 11, .06);
+  --primary: #18181B;
+  --primary-foreground: #FAFAF9;
+  --brand: #BF3D69;
+  --hanko: #D13438;
+  --glow: rgba(255, 143, 171, .3);
+  --branch: #33262D;
+  --grain-opacity: .04;
+}

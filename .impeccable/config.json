@@ -1,0 +1,44 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "shippori mincho",
+        "createdAt": "2026-12-17T19:36:15.544Z",
+        "reason": "declared in DESIGN.md Typography and as --font-jp in styles/tokens.css; only the frontmatter omits it"
+      },
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "prototype/index.html"
+        ],
+        "createdAt": "2026-12-17T19:36:15.559Z",
+        "reason": "label shimmer of the slide-to-copy control, listed in DESIGN.md Motion; Loan asked to keep the Liquid Glass slide animation"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "prototype/index.html"
+        ],
+        "createdAt": "2026-12-17T19:38:48.510Z",
+        "reason": "measured in a browser: school rows 16px, school card 24px, menu cells 12px; the padding sits on the rows and cells, not on the wrapper the rule looks at"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "rgba(9, 9, 11, 0.12)",
+        "createdAt": "2026-12-17T19:38:56.850Z",
+        "reason": "light-theme border token, declared in styles/tokens.css and the DESIGN.md colour table; the frontmatter lists main values only"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "rgb(180, 180, 188)",
+        "createdAt": "2026-12-17T19:38:56.865Z",
+        "reason": "light-theme faint token, declared in styles/tokens.css and the DESIGN.md colour table; the frontmatter lists main values only"
+      }
+    ]
+  }
+}
