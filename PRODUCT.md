@@ -36,7 +36,7 @@ Loan trained and worked as a cook (FERRANDI Paris, the kitchens of TF1 Group) be
 - The code is vertical: it is grouped by panel, never by kind of file (`AGENTS.md`, "Where a file goes").
 - The package manager is bun (Loan, 2026-12-17).
 - Styles are Tailwind 4 classes generated from the tokens (`styles/app.css`). The lint config requires Tailwind; Loan has not confirmed it (`GAPS.md`).
-- Vercel deploys this repository: `main` to production at `loan-cleris-portfolio.vercel.app`, each pushed branch to a preview. Its project settings are still those of the Next.js site (`GAPS.md`, "Hosting").
+- Vercel deploys this repository: `main` to production at `loan-cleris-portfolio.vercel.app`, each pushed branch to a preview. `vercel.json` sets the build: no framework preset, `bun run build`, static output in `dist/client`.
 - The two languages are compiled by Paraglide (Loan, 2026-12-18). Each has its own URL, `/` in English and `/fr` in French, and both are prerendered. Loan has not confirmed the URL for each language (`GAPS.md`).
 - Not decided: whether the new stack stays on Vercel (`GAPS.md`).
 - Not decided: how the hero 3D scene is produced (see `GAPS.md`).
