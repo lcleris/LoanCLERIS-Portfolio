@@ -17,36 +17,36 @@
     "fmt:check": "oxfmt . --check",
     "fallow": "fallow",
     "fallow:audit": "fallow audit --base origin/main",
-    "doctor": "bun x react-doctor@latest --no-telemetry --no-supply-chain",
+    "doctor": "bun x react-doctor@0.9.23 --no-telemetry --no-supply-chain",
     "check": "bun run fmt:check && bun run lint && bun run test && bun run fallow && bun run build",
     "gen": "paraglide-js compile --strategy url baseLocale --silent",
     "test": "bun test"
   },
   "dependencies": {
-    "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-router": "^1.171.0",
     "@tanstack/react-start": "^1.170.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "tailwindcss": "^4.3.5"
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@inlang/paraglide-js": "^3.5.1",
     "@inlang/plugin-message-format": "^4.6.4",
     "@interfere/landmines": "0.4.0",
     "@shadcn/lint": "~0.2.5",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/bun": "^1.4.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "fallow": "~3.58.0",
-    "oxc-transform-react": "^0.163.0",
+    "oxc-transform-react": "~0.156.0",
     "oxfmt": "~0.83.0",
     "oxlint": "~1.98.0",
     "oxlint-plugin-react-doctor": "^0.9.23",
+    "tailwindcss": "^4.3.5",
     "tsrs": "7.1.0-rc.4",
-    "typescript": "~7.0.2",
     "ultracite": "8.3.2",
     "vite": "^8.4.4"
-  }
+  },
+  "packageManager": "bun@1.4.5"
 }
