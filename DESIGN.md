@@ -80,7 +80,7 @@ Status of this file (2026-12-17): the colours, type, motion and components marke
 
 ## Quick rules
 
-- Token source: `styles/tokens.css`. Read values with `var(--token)`.
+- Token source: `styles/tokens.css`. In React code a token is a Tailwind class (`bg-card`, `text-display`, `rounded-sm`); `styles/app.css` lists the tokens Tailwind may use. In CSS, read values with `var(--token)`.
 - Never write hex, `rgb()`, `hsl()` or `oklch()` outside `styles/tokens.css`. The one exception is listed under "Warnings agents need".
 - Match on usage, never on the nearest number. A design value of `#A9A9B1` maps to the token whose usage fits, even when another token has that exact value.
 - When no token or component fits the usage, stop and add a line to `GAPS.md` (see `AGENTS.md`). Never write a literal, never build a substitute.
@@ -221,7 +221,7 @@ Status: `prototype` exists in `prototype/`, a build made for review, and not yet
 
 Do:
 
-- Show real things: the seal, the chopsticks, photos of real places, real copy from `i18n/`.
+- Show real things: the seal, the chopsticks, photos of real places, real copy (`GAPS.md`, "Content", says where it lives).
 - Leave structure visible: rails, rules, hatch, numbered eyebrows.
 - Spend pink as a field or as one phrase per panel.
 - Keep one filled action per panel; everything else is a text link.
@@ -240,7 +240,7 @@ Don't:
 
 ## Warnings agents need
 
-- The code under `components/`, `pages/` and `styles/globals.css` is the old site. It holds 26 hex literals and 23 raw Tailwind palette classes (`design-system-audit.md`). Copy nothing from it.
+- Tailwind's own palette, type scale, radii, shadows, easings and breakpoints are removed in `styles/app.css`. A class such as `bg-red-500`, `rounded-lg` or `md:flex` does not exist, and the lint fails it.
 - WebGL cannot read CSS custom properties. A three.js scene file may hold literal colours for its materials, in that file only. Colours shared with the page (the blossom pink, the menu dots that match the pieces) are read once from `getComputedStyle(document.documentElement)`, never retyped.
 - `--sakura` and `--brand` hold the same value in the dark theme and different values in the light theme. Choose by usage: `--sakura` fills a surface, `--brand` colours text and thin marks.
 - `--faint` fails contrast for reading text in both themes. A date, a label or a link in `--faint` is a defect; use `--muted-foreground`.

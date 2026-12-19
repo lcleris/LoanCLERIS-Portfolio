@@ -14,6 +14,25 @@ The gap index: one line per thing the design system lacks, written at the moment
 - Blossom shading: the blossoms are drawn flat in `--sakura`. The lighter centre and deeper edge of the earlier prototype have no token.
 - Engraving face: the name on the chopsticks in `prototype/scene.js` is drawn in Yusei Magic, a font `DESIGN.md` does not declare.
 
+### Tokens
+
+Values the prototype writes as literals, with no token.
+
+- Breakpoint: the one breakpoint of `DESIGN.md` (two columns from 821px) has no token, so no Tailwind variant can name it. The port of any two-column panel waits for it.
+- Katakana tracking: the name in katakana is set with `.32em` letter spacing, and the Japanese label of an eyebrow with `.08em`. The lint refuses both as arbitrary values.
+- Name offset: the name in the hero is pulled left by `.05em` so the L sits on the container edge. The lint refuses it as an arbitrary value.
+- Spacing scale: `DESIGN.md` lists nine multiples of `--spacing`, but Tailwind accepts any multiple, and the panel padding already needs three outside the list (22, 14, and 20 at 820px and below). The list grows, or a check holds it.
+
+### Content
+
+- Copy source: `PRODUCT.md` and `DESIGN.md` name `i18n/_locale.json` as the copy, but the prototype uses none of its keys and holds its own text, English in the markup and French in a script.
+- Cooking story: `i18n/_locale.json` holds it in French only (`Education_text_1` to `_4`). The English text exists only in the prototype.
+- Current employer: `i18n/_locale.json` says "currently at Orano". The prototype says Vertuoza, and Orano from 2020 to 2023.
+- Framatome: the old site lists it (2018 to 2019) and a banner exists. The prototype leaves it out.
+- Dates: the old site and the prototype disagree on every company and school. The prototype's are in `prototype/index.html`, lines 358 to 361 and 449 to 466.
+- LinkedIn address: the prototype links to `/in/loan-cleris/`, the old site to `/in/loan-cleris-8275b5136/`.
+- Kitchen link: "See the kitchen work" points to `loan-cleris.com/ferrandi`, a page of the builder site this site replaces.
+
 ### Assets
 
 - Company photos: none for Vertuoza or masana care. `assets/images/entreprises/` holds Candriam, Cognacq-Jay, Framatome, Orano and TF1.
@@ -22,8 +41,12 @@ The gap index: one line per thing the design system lacks, written at the moment
 ### Decisions
 
 - Prototype accepted as the base (Loan, 2026-12-17): "we have the base", with "a few things" Loan does not like, not listed yet, to be fixed during implementation. The unreviewed lines above stay open until Loan names them.
-- Stack migration: Pages Router, React 18 and Tailwind 3 today; the move to App Router, React 19 and Tailwind 4 is proposed, not approved.
-- Enforcement: no palette audit, token test, lint rule or CI check holds the rules in `DESIGN.md`. It waits for the stack decision.
+- Tailwind 4: adopted on 2026-12-18 without Loan's word. The `shadcn` rules of `oxlint.config.ts` need it, and they are what fails a class outside the tokens. Loan confirms, or names what replaces both.
+- Languages: Paraglide serves one URL for each language, `/` in English and `/fr` in French, both prerendered. Loan asked for Paraglide (2026-12-18); the URL for each language is a default Loan has not confirmed. The prototype changes the text in place on one URL.
+- Language links: no page links to its other language yet, and no `hreflang` tag tells a search engine the two pages are one. Both come with the Language toggle.
+- Browser language: a French visitor who opens `/` gets English. A static host cannot redirect on the browser language without a rule of its own.
+- Hosting: Vercel builds `main` to production (`loan-cleris-portfolio.vercel.app`, the old Next.js site today) and each pushed branch to a preview. `vercel.json` overrides the Next.js settings of the Vercel project, which are still in the dashboard. Whether the site stays on Vercel is not decided. Work is merged into `staging` first, so production keeps the old site until Loan merges `staging` into `main`. The Vercel preset has to change to "Other" at that merge.
+- Enforcement: since 2026-12-18 the lint fails a class outside the tokens in React code. No check reads a `.css` file or runs in CI. The search in `AGENTS.md` is still run by hand.
 - Gap tracking beyond this file: whether gaps also become GitHub issues, and under which label.
 - Exception marker: the comment prefix that allows a literal value where no token fits.
 - Copy for recruiters: the contact panel still speaks to clients ("Got a project in mind?") while `PRODUCT.md` puts recruiters first.

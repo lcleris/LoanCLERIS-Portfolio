@@ -1,0 +1,104 @@
+/* Tailwind on the design tokens. tokens.css stays the single source: this file writes no value,
+   it only tells Tailwind which tokens exist, so `bg-card` or `text-display` are classes and
+   `bg-red-500` is not. Usage of every token is in DESIGN.md. */
+
+@import "tailwindcss";
+@import "./tokens.css";
+
+/* Tailwind's own palette, type scale, radii, shadows, easings and breakpoints are not part of the
+   design system. */
+@theme {
+  --color-*: initial;
+  --font-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --ease-*: initial;
+  --breakpoint-*: initial;
+}
+
+/* `reference`: Tailwind learns the names and emits no variable of its own, so the only
+   declaration of a token is the one in tokens.css. */
+@theme inline reference {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-faint: var(--faint);
+  --color-border: var(--border);
+  --color-fill: var(--fill);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-brand: var(--brand);
+  --color-sakura: var(--sakura);
+  --color-sakura-foreground: var(--sakura-foreground);
+  --color-hanko: var(--hanko);
+  --color-glow: var(--glow);
+  --color-branch: var(--branch);
+  --color-sweep-1: var(--sweep-1);
+  --color-sweep-2: var(--sweep-2);
+  --color-sweep-3: var(--sweep-3);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-jp: var(--font-jp);
+
+  --text-display: var(--text-display);
+  --text-display--line-height: var(--text-display--line-height);
+  --text-display--letter-spacing: var(--text-display--letter-spacing);
+  --text-display--font-weight: var(--text-display--font-weight);
+  --text-headline: var(--text-headline);
+  --text-headline--line-height: var(--text-headline--line-height);
+  --text-headline--letter-spacing: var(--text-headline--letter-spacing);
+  --text-headline--font-weight: var(--text-headline--font-weight);
+  --text-title: var(--text-title);
+  --text-title--line-height: var(--text-title--line-height);
+  --text-title--letter-spacing: var(--text-title--letter-spacing);
+  --text-title--font-weight: var(--text-title--font-weight);
+  --text-lead: var(--text-lead);
+  --text-lead--line-height: var(--text-lead--line-height);
+  --text-body: var(--text-body);
+  --text-body--line-height: var(--text-body--line-height);
+  --text-small: var(--text-small);
+  --text-small--line-height: var(--text-small--line-height);
+  --text-label: var(--text-label);
+  --text-label--line-height: var(--text-label--line-height);
+  --text-label--letter-spacing: var(--text-label--letter-spacing);
+  --text-label--font-weight: var(--text-label--font-weight);
+
+  --radius-sm: var(--radius-sm);
+  --radius-full: var(--radius-full);
+
+  --ease-out: var(--ease-out);
+  --ease-out-quad: var(--ease-out-quad);
+  --ease-in-out: var(--ease-in-out);
+}
+
+@layer base {
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font: 400 var(--text-body) / var(--text-body--line-height) var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: var(--sakura);
+    color: var(--sakura-foreground);
+  }
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 4px;
+  }
+  [lang="ja"] {
+    font-family: var(--font-jp);
+  }
+}
+
+/* The container of DESIGN.md, "Layout": `--container` wide, with the gutter or the safe area on each side. */
+@utility wrap {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+}
