@@ -15,10 +15,8 @@ const keysOf = async (path: string) => {
     .toSorted((a, b) => a.localeCompare(b))
 }
 
-test("every panel message exists in English and in French", async () => {
-  const english = await Array.fromAsync(
-    new Glob("src/panels/*/en.json").scan(".")
-  )
+test("every message exists in English and in French", async () => {
+  const english = await Array.fromAsync(new Glob("src/**/en.json").scan("."))
 
   const pairs = await Promise.all(
     english.map(async (path) => ({

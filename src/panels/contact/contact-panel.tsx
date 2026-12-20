@@ -11,14 +11,18 @@ const LINKS = [
 export const ContactPanel = () => (
   <Panel id="contact" title={m.contact_title()}>
     <div className="grid justify-items-start gap-6">
-      <h3 className="text-headline text-balance">{m.contact_headline()}</h3>
-      <p className="max-w-136 text-lead text-pretty text-muted-foreground">
+      <h3 className="enter text-headline text-balance">
+        {m.contact_headline()}
+      </h3>
+      <p className="max-w-136 enter text-lead text-pretty text-muted-foreground delay-100">
         {m.contact_lede()}
       </p>
-      <SlideToCopy />
+      <div className="enter w-full delay-100">
+        <SlideToCopy />
+      </div>
       <nav
         aria-label={m.contact_social_label()}
-        className="flex flex-wrap gap-x-6 gap-y-2"
+        className="flex enter flex-wrap gap-x-6 gap-y-2 delay-200"
       >
         {LINKS.map(({ href, name }) => (
           <a

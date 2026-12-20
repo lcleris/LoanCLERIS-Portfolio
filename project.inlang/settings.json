@@ -5,6 +5,7 @@
   "modules": ["./node_modules/@inlang/plugin-message-format/dist/index.js"],
   "plugin.inlang.messageFormat": {
     "pathPattern": [
+      "./src/chrome/{locale}.json",
       "./src/panels/intro/{locale}.json",
       "./src/panels/experience/{locale}.json",
       "./src/panels/background/{locale}.json",

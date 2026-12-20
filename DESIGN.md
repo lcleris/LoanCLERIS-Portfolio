@@ -246,6 +246,7 @@ Don't:
 - Tailwind's own palette, type scale, radii, shadows, easings and breakpoints are removed in `styles/app.css`. A class such as `bg-red-500`, `rounded-lg` or `md:flex` does not exist, and the lint fails it.
 - `--breakpoint-wide` is the one token whose value is written in `styles/app.css` and not in `styles/tokens.css`: a media query cannot read a CSS variable, so Tailwind needs the literal.
 - WebGL cannot read CSS custom properties. A three.js scene file may hold literal colours for its materials, in that file only. Colours shared with the page (the blossom pink, the menu dots that match the pieces) are read once from `getComputedStyle(document.documentElement)`, never retyped.
+- The `light:` class variant holds exactly where the light values of `styles/tokens.css` hold. Use it for what differs between the themes, such as the icon of the Theme toggle. The pages are prerendered, so React cannot know the theme when the HTML is written.
 - `--sakura` and `--brand` hold the same value in the dark theme and different values in the light theme. Choose by usage: `--sakura` fills a surface, `--brand` colours text and thin marks.
 - `--faint` fails contrast for reading text in both themes. A date, a label or a link in `--faint` is a defect; use `--muted-foreground`.
 - The two light-theme blocks in `styles/tokens.css` hold the same values twice. A change to one is made to both in the same edit.

@@ -7,13 +7,17 @@ The gap index: one line per thing the design system lacks, written at the moment
 ### Components
 
 - Desk scene: the hero 3D centrepiece Loan asked for, Loan at the desk with the sushi on it. Who makes the model and in which tool (three.js shapes in code, Blender, MagicaVoxel) is not decided.
-- Theme toggle: built in `prototype/` as a round icon button (moon in dark, sun in light), the change carried by the Sweep. Loan has not reviewed the form or the labels.
+- Theme toggle: a round icon button (moon in dark, sun in light), the change carried by the Sweep. The site has it as `prototype/` built it. Loan has not reviewed the form or the labels.
 - Photo backdrop: built in `prototype/` with proposed values: opacity .5, blur 18px, sharp down to 30% of the panel height, gone at 96%, kept to the right half so no text sits on it; at 820px and below it is a band 16rem high under the card. Loan has not reviewed the values, and none of them is a token yet. Not ported: the experience and background panels of the site show no photo.
 - Rails, hatch and grain: built in `prototype/`, not reviewed by Loan. The prototype also draws the hatch at the top of panels two to five, which `DESIGN.md` does not say; the site does not draw it.
 - Experience list colour: `DESIGN.md` gives unselected companies `--faint`, which its own rule refuses for text a visitor must read (2.0:1 in the light theme). The prototype uses `--muted-foreground`.
 - Blossom shading: the blossoms are drawn flat in `--sakura`. The lighter centre and deeper edge of the earlier prototype have no token.
 - Engraving face: the name on the chopsticks in `prototype/scene.js` is drawn in Yusei Magic, a font `DESIGN.md` does not declare.
 - Email without JavaScript: the address is in the HTML of the contact panel but stays invisible until Slide to copy completes, so a visitor whose scripts fail cannot read it.
+- Skip link: nine tab stops of the top bar and the pager come before the content, as in the prototype. No link jumps past them.
+- Language toggle on a second route: its two links point to `/` and `/fr`. With a second route they must point to the current page in the other language.
+- Petal speed: a petal moves by a fixed step each frame, as in the prototype, so petals fall twice as fast on a 120Hz screen as on a 60Hz one.
+- Droplet button, pointer click: the page reaches the experience panel under the Sweep with no `#experience` in the address, and keyboard focus stays on the button. A keyboard press uses the browser's own jump and has neither defect.
 - Copied address at 360px: in French the done state of Slide to copy cuts the address with an ellipsis ("contact@loan-cleris.…"), as the prototype does. The clipboard holds the full address.
 
 ### Tokens
@@ -24,6 +28,10 @@ Values the prototype writes as literals, with no token.
 - Fluid gaps: the prototype sets column gaps and card paddings with `clamp()` (`clamp(1.5rem,5vw,6rem)` between two columns), which the lint refuses as a class. The site uses fixed steps: `wide:gap-16`, `p-6 wide:p-8`, `px-4 wide:px-6`.
 - Swap blur: the content swap of the experience card blurs by 3px in the prototype. No class holds 3px, so the site uses `blur-xs` (4px).
 - Slide to copy values: its keyframe timings (shimmer 2.6s, spinner 0.6s, swell 400ms, nudge 3.4s) are literals in `styles/app.css`, and its spring constants, ring delay (480ms), reset delay (6500ms) and icon size (1.3rem in the prototype, `size-5` in the site) are constants in `src/panels/contact/slide-to-copy.tsx`. None is a token.
+- Entrance distance: the prototype moves each group of a panel by its own distance (0 to 20px). No token holds them, so the site moves every group by 3 steps of the spacing scale (12px).
+- Sweep values: the 70ms between rings is in `DESIGN.md`; the 320ms fade of the layer and the 20px the discs grow past the farthest corner are constants in `src/sweep/sweep.ts`.
+- Droplet button values: the merge distance (1.35rem) and the arrow (1.15rem) of the prototype fall between two spacing steps, so the site uses 22px and 18px. The 200ms between the press and the Sweep is a constant in `src/panels/intro/droplet-button.tsx`.
+- Petal values: the count (one per 70px of width, 9 to 22), the sizes, speeds, sway and opacities are constants in `src/petals/petals.tsx`.
 - Spacing scale: `DESIGN.md` lists nine multiples of `--spacing`, but Tailwind accepts any multiple, and the panel padding already needs three outside the list (22, 14, and 20 at 820px and below). The list grows, or a check holds it.
 
 ### Content
@@ -45,8 +53,8 @@ Values the prototype writes as literals, with no token.
 
 - Prototype accepted as the base (Loan, 2026-12-17): "we have the base", with "a few things" Loan does not like, not listed yet, to be fixed during implementation. The unreviewed lines above stay open until Loan names them.
 - Tailwind 4: adopted on 2026-12-18 without Loan's word. The `shadcn` rules of `oxlint.config.ts` need it, and they are what fails a class outside the tokens. Loan confirms, or names what replaces both.
-- Languages: Paraglide serves one URL for each language, `/` in English and `/fr` in French, both prerendered. Loan asked for Paraglide (2026-12-18); the URL for each language is a default Loan has not confirmed. The prototype changes the text in place on one URL.
-- Language links: no page links to its other language yet, and no `hreflang` tag tells a search engine the two pages are one. Both come with the Language toggle.
+- Languages: Paraglide serves one URL for each language, `/` in English and `/fr` in French, both prerendered. Loan asked for Paraglide (2026-12-18); the URL for each language is a default Loan has not confirmed. The prototype changes the text in place on one URL. The Language toggle of the site is two links: a change loads the other page on the panel being read, and the lens slides only in a browser with cross-document view transitions (checked in Chrome).
+- Language tags: no `hreflang` tag in the `<head>` tells a search engine the two pages are one. The tag needs a full address, and the production domain is not decided ("Hosting").
 - Browser language: a French visitor who opens `/` gets English. A static host cannot redirect on the browser language without a rule of its own.
 - Hosting: Vercel builds `main` to production (`loan-cleris-portfolio.vercel.app`, the old Next.js site today) and each pushed branch to a preview. `vercel.json` overrides the Next.js settings of the Vercel project, which are still in the dashboard. Whether the site stays on Vercel is not decided. Work is merged into `staging` first, so production keeps the old site until Loan merges `staging` into `main`. The Vercel preset has to change to "Other" at that merge.
 - Enforcement: since 2026-12-18 the lint fails a class outside the tokens in React code. No check reads a `.css` file or runs in CI. The search in `AGENTS.md` is still run by hand.

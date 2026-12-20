@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState } from "react"
 import { createVelocityTracker, solveSpring } from "@ui-sdk/react/gesture"
 import { Slider, SliderThumb } from "@ui-sdk/react/slider"
 
+import { Goo } from "../../goo/goo"
 import { m } from "../../paraglide/messages.js"
 import { confirmsOnRelease, resist } from "./slide"
 
@@ -550,28 +551,6 @@ const Address = ({ copied, shown }: { copied: boolean; shown: boolean }) => (
       <span>{copied ? m.contact_copied() : null}</span>
     </span>
   </span>
-)
-
-// Joins the fill and the thumb into one liquid shape.
-const Goo = ({ id }: { id: string }) => (
-  <svg aria-hidden="true" className="absolute size-0">
-    <defs>
-      <filter
-        colorInterpolationFilters="sRGB"
-        height="220%"
-        id={id}
-        width="140%"
-        x="-20%"
-        y="-60%"
-      >
-        <feGaussianBlur in="SourceGraphic" result="b" stdDeviation="5" />
-        <feColorMatrix
-          in="b"
-          values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10"
-        />
-      </filter>
-    </defs>
-  </svg>
 )
 
 export const SlideToCopy = () => {
