@@ -2,10 +2,12 @@
 
 Instructions for every coding agent in this repository. `CLAUDE.md` imports this file with `@AGENTS.md`.
 
-## State of the repository (2026-12-18)
+## State of the repository (2026-12-19)
 
 - The site is TanStack Start with TanStack Router on React 19, styled with Tailwind 4 on the design tokens, and prerendered to static HTML (`PRODUCT.md`, "Capabilities and Constraints"). The old Next.js site is deleted.
-- The site renders the name and the intro sentence, in English at `/` and in French at `/fr`. The five panels are not ported yet.
+- The site renders the five panels, in English at `/` and in French at `/fr`. Experience, background, stack and contact are ported, Slide to copy included. The intro holds the name, the katakana and the lede only.
+- Not ported yet: the top bar (seal, Language toggle, Theme toggle), the Pager, the Sweep, the hero's Droplet button, Sushi board, Sakura branch and Petals, the panel entrance, and the Photo backdrop (`GAPS.md` says why for the last one).
+- `src/frame/panel.tsx` is the Panel with its eyebrow: every panel renders through it. `src/hanko/` is the seal.
 - `prototype/` is the review build of the five panels: one HTML file and `scene.js` (the three.js board). It is the source to port from, and what the `prototype` statuses in `DESIGN.md` point to. Lint, format, fallow and React Doctor skip it. Open `prototype/index.html` in a browser to see it.
 - `i18n/_locale.json` is the copy of the old site. Nothing reads it. The prototype uses none of its keys, and the two disagree (`GAPS.md`, "Content"). Take copy from the prototype until Loan settles each difference.
 - Lint holds part of the design system in React code: a colour, type size, radius, shadow, easing or breakpoint outside the tokens fails. Spacing, font weight and letter spacing still take any value of Tailwind's own scales. Nothing checks a `.css` file or the prototype; the search in "Building UI" still does that by hand.
@@ -23,7 +25,7 @@ Instructions for every coding agent in this repository. `CLAUDE.md` imports this
 
    The one exception is a three.js scene file (`DESIGN.md`, "Warnings agents need").
 5. Use the component from the table in `DESIGN.md`, "Components", whose usage matches the need. A component with status `missing` is not built as a side effect of another task; see "When the system has no answer".
-6. Build an interactive component (tabs, toggle, slider) on the unstyled parts of UI SDK (`@ui-sdk/react`). Install it with the first component that needs it, at one exact version, and read its docs in `node_modules/@ui-sdk/react` before use: it is in beta.
+6. Build an interactive component (tabs, toggle, slider) on the unstyled parts of UI SDK (`@ui-sdk/react`). It is installed at one exact version and is in beta: read its docs in `node_modules/@ui-sdk/react/docs` before use. The experience tabs and Slide to copy show how its parts are styled here.
 7. Match a design value to a token by usage, never by the nearest number. When the lint refuses a value of the prototype because no token holds it, that is a gap, not a reason for an arbitrary value.
 8. Before writing any animation, load the `animate` skill; for anything dragged, `gesture-ui`; for anything tied to scroll, `scroll-animations`. The numbers in `DESIGN.md`, "Motion", win over a skill default.
 9. Before designing a new panel or changing the look of an existing one, load the `impeccable` skill. It reads `PRODUCT.md` and `DESIGN.md`.

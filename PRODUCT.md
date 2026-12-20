@@ -31,7 +31,7 @@ Loan trained and worked as a cook (FERRANDI Paris, the kitchens of TF1 Group) be
 - Contact is by email (`contact@loan-cleris.com`), LinkedIn, GitHub and Instagram. No contact form and no phone number.
 - The site must be responsive (Loan, 2026-12-17).
 - The stack is decided (Loan, 2026-12-18): TanStack Start with TanStack Router, on React 19, built with Vite. It replaces Next.js. The site is prerendered to static HTML at build time.
-- Interactive components are built on UI SDK (`@ui-sdk/react`, unstyled, in beta). The package is installed with the first component that needs it.
+- Interactive components are built on UI SDK (`@ui-sdk/react`, unstyled, in beta), installed at one exact version.
 - Lint and type check are oxlint with the ultracite and React Doctor rules, format is oxfmt, and fallow audits dead code. Every setting is in this repository (`oxlint.config.ts`, `oxfmt.config.ts`, `tsconfig.json`, `.fallowrc.jsonc`). The project depends on no private package (Loan, 2026-12-18: it is a personal project).
 - The code is vertical: it is grouped by panel, never by kind of file (`AGENTS.md`, "Where a file goes").
 - The package manager is bun (Loan, 2026-12-17).

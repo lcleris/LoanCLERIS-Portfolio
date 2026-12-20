@@ -1,6 +1,6 @@
-/* Tailwind on the design tokens. tokens.css stays the single source: this file writes no value,
-   it only tells Tailwind which tokens exist, so `bg-card` or `text-display` are classes and
-   `bg-red-500` is not. Usage of every token is in DESIGN.md. */
+/* Tailwind on the design tokens. tokens.css stays the single source: this file writes one value,
+   the `wide` breakpoint, and otherwise only tells Tailwind which tokens exist, so `bg-card` or
+   `text-display` are classes and `bg-red-500` is not. Usage of every token is in DESIGN.md. */
 
 @import "tailwindcss";
 @import "./tokens.css";
@@ -15,6 +15,9 @@
   --shadow-*: initial;
   --ease-*: initial;
   --breakpoint-*: initial;
+  /* The one literal of this file: a media query cannot read a CSS variable. It gives `wide:`
+     (821px and up) and `max-wide:` (820px and below). */
+  --breakpoint-wide: 821px;
 }
 
 /* `reference`: Tailwind learns the names and emits no variable of its own, so the only
@@ -42,6 +45,9 @@
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
   --font-jp: var(--font-jp);
+
+  --tracking-kana: var(--tracking-kana);
+  --tracking-ja-label: var(--tracking-ja-label);
 
   --text-display: var(--text-display);
   --text-display--line-height: var(--text-display--line-height);
@@ -72,14 +78,54 @@
   --ease-out: var(--ease-out);
   --ease-out-quad: var(--ease-out-quad);
   --ease-in-out: var(--ease-in-out);
+
+  /* DESIGN.md, "Motion": a colour or opacity state change is `ease` over `--duration-fast`, so
+     a bare `transition-colors` or `transition-opacity` already follows the rule. */
+  --default-transition-duration: var(--duration-fast);
+  --default-transition-timing-function: ease;
 }
 
 @layer base {
+  html {
+    scroll-snap-type: y proximity;
+    scrollbar-color: var(--faint) var(--background);
+  }
+  @media (width >= theme(--breakpoint-wide)) {
+    html {
+      scroll-snap-type: y mandatory;
+    }
+  }
+  /* The ground: grain under the panels (z 0, panels are z 1), rails above them (z 2). */
   body {
+    position: relative;
+    isolation: isolate;
+    overflow-x: clip;
     background: var(--background);
     color: var(--foreground);
     font: 400 var(--text-body) / var(--text-body--line-height) var(--font-sans);
     -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: var(--grain-opacity);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  @media (width >= theme(--breakpoint-wide)) {
+    body::after {
+      --rail: max(calc(var(--gutter) / 2), calc((100% - var(--container)) / 2));
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      left: var(--rail);
+      right: var(--rail);
+      z-index: 2;
+      pointer-events: none;
+      border-inline: 1px solid var(--border);
+    }
   }
   ::selection {
     background: var(--sakura);
@@ -101,4 +147,94 @@
   margin-inline: auto;
   padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
   padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+}
+
+@utility hatch {
+  height: 12px;
+  background: repeating-linear-gradient(
+    135deg,
+    var(--border) 0 1px,
+    transparent 1px 6px
+  );
+}
+
+/* Slide to copy (DESIGN.md, "Components"). The timings, the gradient stops and the distances
+   below come from the prototype and have no token (GAPS.md). */
+
+/* The track closes into a ring around the thumb at its end. 16 is the height of the control,
+   `h-16` in slide-to-copy.tsx. */
+@utility slide-track {
+  clip-path: inset(0 0 0 0 round var(--radius-full));
+  transition: clip-path var(--duration-move) var(--ease-in-out);
+  &[data-ring] {
+    clip-path: inset(
+      0 0 0 calc(100% - var(--spacing) * 16) round var(--radius-full)
+    );
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+@utility slide-shimmer {
+  color: transparent;
+  background: linear-gradient(
+      100deg,
+      var(--muted-foreground) 42%,
+      var(--foreground) 50%,
+      var(--muted-foreground) 58%
+    )
+    100% 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: slide-shimmer 2.6s linear infinite;
+  @media (prefers-reduced-motion: reduce) {
+    color: var(--muted-foreground);
+    background: none;
+    animation: none;
+  }
+}
+@keyframes slide-shimmer {
+  to {
+    background-position: -50% 0;
+  }
+}
+
+@utility slide-spin {
+  animation: slide-spin 0.6s linear infinite;
+}
+@keyframes slide-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@utility slide-swell {
+  animation: slide-swell 400ms var(--ease-out);
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@keyframes slide-swell {
+  35% {
+    scale: 1.12;
+  }
+}
+
+/* The chevron points the way every few seconds, until the control is first touched. */
+@utility slide-nudge {
+  animation: slide-nudge 3.4s var(--ease-in-out) 1.5s infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@keyframes slide-nudge {
+  0%,
+  72%,
+  100% {
+    translate: 0;
+  }
+  84% {
+    translate: 5px;
+  }
 }

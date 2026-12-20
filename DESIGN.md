@@ -134,6 +134,8 @@ Three families: Geist for everything in Latin script, Geist Mono for labels and 
 | `--text-body` | `1rem` / `1.6` | Running text, links, buttons. |
 | `--text-small` | `.875rem` / `1.5` | Captions, chips, the footer. |
 | `--text-label` | `.75rem` / `1.4` / `.06em` / 500, Geist Mono | Eyebrows, section numbers, years. Years use `font-variant-numeric: tabular-nums`. |
+| `--tracking-kana` | tracking `.32em` | The name in katakana above the name in the hero. Once per page. |
+| `--tracking-ja-label` | tracking `.08em` | The two-character Japanese label of an eyebrow. |
 
 - Body text is at most 34rem wide.
 - `--font-jp` is set only on elements with `lang="ja"`. Japanese is used for the name in katakana, the seal, and one two-character label per panel eyebrow. No Japanese heading, no decorative kanji at display size.
@@ -142,13 +144,14 @@ Three families: Geist for everything in Latin script, Geist Mono for labels and 
 ## Layout
 
 - The page is five panels: intro, experience, background, stack, contact. Each panel is `min-height: var(--panel-h)` with `scroll-snap-align: start`, content vertically centred, padding `5.5rem` top and `3.5rem` bottom.
-- Scroll snap is native CSS on `<html>`: `y mandatory` when the viewport is at least 821px wide and 681px tall, `y proximity` otherwise. No scroll library, no scroll listener that moves the page.
+- Scroll snap is native CSS on `<html>`: `y mandatory` when the viewport is at least `--breakpoint-wide` wide and 681px tall, `y proximity` otherwise. The 681px height has no token yet (`GAPS.md`), so the site applies the width condition alone. No scroll library, no scroll listener that moves the page.
 - Content sits in a container `var(--container)` wide with side padding `max(var(--gutter), env(safe-area-inset-left))` and the same on the right.
 - Spacing uses multiples of `var(--spacing)` (4px): 1, 2, 3, 4, 6, 8, 12, 16, 24. Fluid gaps between columns use `clamp()` with both ends on that scale.
-- One breakpoint: 820px. From 821px a panel may use two columns; at 820px and below every panel is one column.
+- One breakpoint: `--breakpoint-wide` (821px). The class variants are `wide:` from 821px and `max-wide:` at 820px and below. From `wide` a panel may use two columns; below it every panel is one column. In a `.css` file, write `@media (width >= theme(--breakpoint-wide))`.
+- `--display-offset` (`-.05em`) is the left margin of the name in the hero, so the stem of the L sits on the container edge. No other use.
 - Every panel is checked at 360px, 390px, 820px and 1280px wide. No horizontal scroll at 360px. Interactive targets are at least 44px by 44px.
 - Fixed chrome: a top bar (seal logo left; language toggle and theme toggle right) and a pager of five dots on the right edge. Nothing else is fixed.
-- Rails (built in `prototype/`, not reviewed): the left and right edges of the container carry a 1px `--border` line running the full height of the page, from 821px wide.
+- Rails (built in `prototype/`, not reviewed): the left and right edges of the container carry a 1px `--border` line running the full height of the page, from `wide`.
 - Hatch (built in `prototype/`, not reviewed): when two blocks stack inside a panel, the gap between them is a strip 12px high filled with `repeating-linear-gradient(135deg, var(--border) 0 1px, transparent 1px 6px)`.
 - Photo backdrop (built in `prototype/`, not reviewed): the experience and background panels show a photo of the selected company or school behind their content. The photo covers the panel, sits under the text, and dissolves into `--background` towards the bottom, with the blur increasing towards the bottom edge. Opacity, blur radius and fade height are proposals; see `GAPS.md`.
 
@@ -241,6 +244,7 @@ Don't:
 ## Warnings agents need
 
 - Tailwind's own palette, type scale, radii, shadows, easings and breakpoints are removed in `styles/app.css`. A class such as `bg-red-500`, `rounded-lg` or `md:flex` does not exist, and the lint fails it.
+- `--breakpoint-wide` is the one token whose value is written in `styles/app.css` and not in `styles/tokens.css`: a media query cannot read a CSS variable, so Tailwind needs the literal.
 - WebGL cannot read CSS custom properties. A three.js scene file may hold literal colours for its materials, in that file only. Colours shared with the page (the blossom pink, the menu dots that match the pieces) are read once from `getComputedStyle(document.documentElement)`, never retyped.
 - `--sakura` and `--brand` hold the same value in the dark theme and different values in the light theme. Choose by usage: `--sakura` fills a surface, `--brand` colours text and thin marks.
 - `--faint` fails contrast for reading text in both themes. A date, a label or a link in `--faint` is a defect; use `--muted-foreground`.

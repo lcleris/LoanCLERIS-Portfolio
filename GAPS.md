@@ -8,19 +8,22 @@ The gap index: one line per thing the design system lacks, written at the moment
 
 - Desk scene: the hero 3D centrepiece Loan asked for, Loan at the desk with the sushi on it. Who makes the model and in which tool (three.js shapes in code, Blender, MagicaVoxel) is not decided.
 - Theme toggle: built in `prototype/` as a round icon button (moon in dark, sun in light), the change carried by the Sweep. Loan has not reviewed the form or the labels.
-- Photo backdrop: built in `prototype/` with proposed values: opacity .5, blur 18px, sharp down to 30% of the panel height, gone at 96%, kept to the right half so no text sits on it; at 820px and below it is a band 16rem high under the card. Loan has not reviewed the values, and none of them is a token yet.
-- Rails, hatch and grain: built in `prototype/`, not reviewed by Loan. The prototype also draws the hatch at the top of panels two to five, which `DESIGN.md` does not say.
+- Photo backdrop: built in `prototype/` with proposed values: opacity .5, blur 18px, sharp down to 30% of the panel height, gone at 96%, kept to the right half so no text sits on it; at 820px and below it is a band 16rem high under the card. Loan has not reviewed the values, and none of them is a token yet. Not ported: the experience and background panels of the site show no photo.
+- Rails, hatch and grain: built in `prototype/`, not reviewed by Loan. The prototype also draws the hatch at the top of panels two to five, which `DESIGN.md` does not say; the site does not draw it.
 - Experience list colour: `DESIGN.md` gives unselected companies `--faint`, which its own rule refuses for text a visitor must read (2.0:1 in the light theme). The prototype uses `--muted-foreground`.
 - Blossom shading: the blossoms are drawn flat in `--sakura`. The lighter centre and deeper edge of the earlier prototype have no token.
 - Engraving face: the name on the chopsticks in `prototype/scene.js` is drawn in Yusei Magic, a font `DESIGN.md` does not declare.
+- Email without JavaScript: the address is in the HTML of the contact panel but stays invisible until Slide to copy completes, so a visitor whose scripts fail cannot read it.
+- Copied address at 360px: in French the done state of Slide to copy cuts the address with an ellipsis ("contact@loan-cleris.…"), as the prototype does. The clipboard holds the full address.
 
 ### Tokens
 
 Values the prototype writes as literals, with no token.
 
-- Breakpoint: the one breakpoint of `DESIGN.md` (two columns from 821px) has no token, so no Tailwind variant can name it. The port of any two-column panel waits for it.
-- Katakana tracking: the name in katakana is set with `.32em` letter spacing, and the Japanese label of an eyebrow with `.08em`. The lint refuses both as arbitrary values.
-- Name offset: the name in the hero is pulled left by `.05em` so the L sits on the container edge. The lint refuses it as an arbitrary value.
+- Snap height: `DESIGN.md` keeps scroll snap on `proximity` under 681px of viewport height. That height has no token, so the site snaps `mandatory` from `wide` at any height.
+- Fluid gaps: the prototype sets column gaps and card paddings with `clamp()` (`clamp(1.5rem,5vw,6rem)` between two columns), which the lint refuses as a class. The site uses fixed steps: `wide:gap-16`, `p-6 wide:p-8`, `px-4 wide:px-6`.
+- Swap blur: the content swap of the experience card blurs by 3px in the prototype. No class holds 3px, so the site uses `blur-xs` (4px).
+- Slide to copy values: its keyframe timings (shimmer 2.6s, spinner 0.6s, swell 400ms, nudge 3.4s) are literals in `styles/app.css`, and its spring constants, ring delay (480ms), reset delay (6500ms) and icon size (1.3rem in the prototype, `size-5` in the site) are constants in `src/panels/contact/slide-to-copy.tsx`. None is a token.
 - Spacing scale: `DESIGN.md` lists nine multiples of `--spacing`, but Tailwind accepts any multiple, and the panel padding already needs three outside the list (22, 14, and 20 at 820px and below). The list grows, or a check holds it.
 
 ### Content

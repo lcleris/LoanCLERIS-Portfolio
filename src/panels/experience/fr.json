@@ -1,0 +1,17 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "experience_title": "Expériences",
+  "experience_now": "Auj.",
+  "experience_vertuoza_sector": "Logiciel pour la construction",
+  "experience_vertuoza_text": "Je développe les interfaces web du logiciel de gestion de Vertuoza pour les entreprises de construction.",
+  "experience_masana_sector": "E-santé",
+  "experience_masana_text": "De l'e-santé centrée sur l'humain pour le suivi à domicile : partage des paramètres vitaux, téléconsultations et suivi de l'observance, tout en allégeant le travail des soignants.",
+  "experience_orano_sector": "Énergie nucléaire",
+  "experience_orano_text": "Trois ans d'alternance dans l'équipe Factory U, à livrer des outils internes. C'est là que React et TypeScript sont devenus mes outils du quotidien, avec SCSS et les design systems.",
+  "experience_candriam_sector": "Gestion d'actifs",
+  "experience_candriam_text": "Conception et développement d'un projet Python d'analyse de transcriptions (text mining, analyse sémantique, mesure statistique), puis classification de données sur Bloomberg.",
+  "experience_cognacq_jay_sector": "Fondation de santé",
+  "experience_cognacq_jay_text": "Ma première expérience en informatique. Les bases du réseau : TCP/IP, DHCP et DNS.",
+  "experience_tf1_sector": "Apprentissage en cuisine",
+  "experience_tf1_text": "Apprenti cuisinier dans les cuisines du groupe. J'en suis sorti plus autonome et plus responsable, avec un vrai respect pour le lien entre la cuisine et la salle."
+}
