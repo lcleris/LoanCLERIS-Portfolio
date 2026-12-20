@@ -1,0 +1,11 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "contact_title": "Contact",
+  "contact_headline": "Got a project in mind?",
+  "contact_lede": "Slide to copy my email, then tell me about it.",
+  "contact_slide_label": "Slide to copy my email",
+  "contact_copied": "copied",
+  "contact_copied_status": "Email copied: {email}",
+  "contact_social_label": "Social",
+  "contact_colophon": "Set in Geist and Shippori Mincho"
+}
