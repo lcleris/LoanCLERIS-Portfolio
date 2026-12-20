@@ -106,7 +106,7 @@ export const ExperiencePanel = () => {
       >
         <TabsList
           aria-label={m.experience_title()}
-          className="relative grid min-w-0 flex-10"
+          className="relative grid min-w-0 enter flex-10 delay-100"
         >
           {ENTRIES.map((entry) => (
             <TabsTab
@@ -125,7 +125,7 @@ export const ExperiencePanel = () => {
           <TabsIndicator className="absolute top-0 left-0 h-(--active-tab-height) w-0.75 origin-center translate-y-(--active-tab-top) scale-y-56 bg-brand transition-transform duration-(--duration-move) ease-in-out not-data-visible:hidden data-[activation-direction=none]:transition-none group-data-[cause=keyboard]/tabs:transition-none motion-reduce:transition-none" />
         </TabsList>
         <i aria-hidden="true" className="block hatch wide:hidden" />
-        <div className="grid min-h-52 min-w-0 flex-9 content-start rounded-sm border border-border bg-card p-6 wide:min-h-64 wide:p-8">
+        <div className="grid min-h-52 min-w-0 enter flex-9 delay-200 content-start rounded-sm border border-border bg-card p-6 wide:min-h-64 wide:p-8">
           {ENTRIES.map((entry) => (
             <TabsPanel
               className={`grid gap-4 ${PANEL_MOTION}`}

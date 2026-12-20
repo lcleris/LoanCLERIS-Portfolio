@@ -18,7 +18,7 @@ const SCHOOLS = [
 export const BackgroundPanel = () => (
   <Panel id="background" title={m.background_title()}>
     <div className="flex flex-col gap-6 wide:flex-row wide:items-center wide:gap-16">
-      <div className="grid min-w-0 items-start justify-items-start gap-4 wide:flex-11">
+      <div className="grid min-w-0 enter items-start justify-items-start gap-4 delay-100 wide:flex-11">
         <figure className="relative mb-2 w-26">
           <img
             alt={m.background_portrait_alt()}
@@ -53,7 +53,7 @@ export const BackgroundPanel = () => (
         </a>
       </div>
       <i aria-hidden="true" className="block hatch wide:hidden" />
-      <ul className="min-w-0 rounded-sm border border-border bg-card px-4 wide:flex-9 wide:px-6">
+      <ul className="min-w-0 enter rounded-sm border border-border bg-card px-4 delay-200 wide:flex-9 wide:px-6">
         {SCHOOLS.map(({ diploma, school, years }) => (
           <li
             className="flex items-baseline gap-4 border-border py-4 not-first:border-t"

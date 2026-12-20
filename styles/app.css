@@ -95,6 +95,14 @@
       scroll-snap-type: y mandatory;
     }
   }
+  /* A pager dot and the seal are plain links to a panel: the browser does the scrolling. The
+     chrome sets the attribute once the page is hydrated, so a page opened on a hash jumps to its
+     panel and does not travel there from the top. */
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-smooth-scroll] {
+      scroll-behavior: smooth;
+    }
+  }
   /* The ground: grain under the panels (z 0, panels are z 1), rails above them (z 2). */
   body {
     position: relative;
@@ -237,4 +245,131 @@
   84% {
     translate: 5px;
   }
+}
+
+/* Panel entrance (DESIGN.md, "Motion", "Panel entrance"). Each group of a panel carries `enter`
+   and, for the second and third group, `delay-100` or `delay-200`. One distance for every group,
+   3 steps of the spacing scale (12px). It moves with `translate`, not `transform`, so no
+   transform class on the same element is overridden. Reduced motion keeps a fade of 400ms. */
+
+/* Panels two to five. Panel sets `data-entrance` on its section from script, only when the section
+   is below the fold, and removes it the first time it is 20% visible. The group is hidden at once
+   and fades in on the removal: the transition lives in the visible state. Without the script
+   nothing is ever hidden. */
+@utility enter {
+  transition-property: opacity, translate;
+  transition-duration: var(--duration-enter);
+  transition-timing-function: var(--ease-out);
+  [data-entrance] & {
+    opacity: 0;
+    translate: 0 calc(var(--spacing) * 3);
+    transition-property: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: 400ms;
+    [data-entrance] & {
+      translate: none;
+    }
+  }
+}
+
+/* The intro plays on load, by CSS alone: `backwards` holds the first frame through the delay. */
+@utility enter-load {
+  animation: enter-rise var(--duration-enter) var(--ease-out) backwards;
+  &.delay-100 {
+    animation-delay: 100ms;
+  }
+  &.delay-200 {
+    animation-delay: 200ms;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    animation-name: enter-fade;
+    animation-duration: 400ms;
+  }
+}
+@keyframes enter-rise {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--spacing) * 3);
+  }
+}
+@keyframes enter-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Fixed chrome (DESIGN.md, "Layout"): the top bar, the pager and the Sweep. */
+
+/* `light:` holds where the light blocks of tokens.css hold: the OS asks for light and no theme
+   is forced, or the theme toggle forced light. The page is prerendered and no server knows the
+   theme, so what differs between the themes is picked here, never in React state. */
+@custom-variant light {
+  @media (prefers-color-scheme: light) {
+    &:where(:root:not([data-theme="dark"]) *) {
+      @slot;
+    }
+  }
+  &:where(:root[data-theme="light"] *) {
+    @slot;
+  }
+}
+
+@utility bar-top {
+  top: env(safe-area-inset-top, 0px);
+}
+
+@utility pager-edge {
+  right: max(var(--spacing), env(safe-area-inset-right, 0px));
+}
+
+/* A dot is a bar clipped to its middle. The dot of the panel in view shows the whole bar. */
+@utility pager-dot {
+  clip-path: inset(calc(var(--spacing) * 2) 0 round var(--radius-full));
+  transition:
+    clip-path var(--duration-move) var(--ease-in-out),
+    background-color var(--duration-fast) ease;
+  [aria-current] > & {
+    background-color: var(--sakura);
+    clip-path: inset(0 round var(--radius-full));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: background-color var(--duration-fast) ease;
+  }
+}
+
+/* One disc of the Sweep (DESIGN.md, "Motion", "Sweep"). src/sweep/sweep.ts sets its place, its
+   size and its delay. A disc of any size: 50%, not the pill radius. It grows from the origin
+   point, which is the one entrance that starts from nothing. */
+@utility sweep-disc {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform;
+  animation: sweep-grow var(--duration-sweep) var(--ease-in-out) both;
+}
+@keyframes sweep-grow {
+  from {
+    transform: scale(0);
+  }
+}
+
+/* Changing language loads the other prerendered page. The lens slides from one page to the
+   next, and the two labels sit above it while it moves. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+@utility lang-lens {
+  view-transition-name: lang-lens;
+}
+@utility lang-en {
+  view-transition-name: lang-en;
+}
+@utility lang-fr {
+  view-transition-name: lang-fr;
+}
+::view-transition-group(lang-lens) {
+  animation-duration: var(--duration-move);
+  animation-timing-function: var(--ease-in-out);
 }
