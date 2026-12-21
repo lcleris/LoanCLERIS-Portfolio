@@ -12,9 +12,11 @@ const JA = {
   stack: "技術",
 } as const
 
-type PanelProps =
-  | { id: "intro"; title?: never; children?: ReactNode }
-  | { id: keyof typeof JA; title: string; children?: ReactNode }
+// `backdrop` is drawn behind the content, as a direct child of the section.
+type PanelProps = { backdrop?: ReactNode; children?: ReactNode } & (
+  | { id: "intro"; title?: never }
+  | { id: keyof typeof JA; title: string }
+)
 
 // DESIGN.md, "Motion", "Panel entrance". A panel below the fold at mount hides its groups with
 // `data-entrance` until it is 20% visible, once. The attribute is written on the element, not in
@@ -53,7 +55,7 @@ const useEntrance = (id: PanelProps["id"]) => {
   return ref
 }
 
-export const Panel = ({ id, title, children }: PanelProps) => {
+export const Panel = ({ backdrop, id, title, children }: PanelProps) => {
   const ref = useEntrance(id)
 
   return (
@@ -62,6 +64,7 @@ export const Panel = ({ id, title, children }: PanelProps) => {
       id={id}
       ref={ref}
     >
+      {backdrop}
       <div className="wrap">
         {id === "intro" ? null : (
           <header className="mb-8 flex enter items-center gap-3">

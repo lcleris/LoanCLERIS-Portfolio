@@ -5,10 +5,10 @@ Instructions for every coding agent in this repository. `CLAUDE.md` imports this
 ## State of the repository (2026-12-20)
 
 - The site is TanStack Start with TanStack Router on React 19, styled with Tailwind 4 on the design tokens, and prerendered to static HTML (`PRODUCT.md`, "Capabilities and Constraints"). The old Next.js site is deleted.
-- The site renders the five panels, in English at `/` and in French at `/fr`, with the fixed chrome (top bar with the seal, the Language toggle and the Theme toggle; Pager), the Sweep, the panel entrance and the Petals. The intro holds the name, the katakana, the lede, the Droplet button and its quiet link.
-- Not ported yet: the hero's Sushi board with its Menu buttons, the Sakura branch, and the Photo backdrop (`GAPS.md` says why for the last one).
-- `src/frame/panel.tsx` is the Panel with its eyebrow and its entrance: every panel renders through it. `src/frame/panels.ts` is the order of the panels, read by the eyebrow numbers and the pager.
-- Shared folders: `src/chrome/` (top bar and pager, mounted in `src/routes/__root.tsx`), `src/sweep/`, `src/petals/`, `src/hanko/` (the seal), `src/goo/` (the filter that joins two shapes into one liquid shape).
+- The site renders the five panels, in English at `/` and in French at `/fr`, with the fixed chrome (top bar with the seal, the Language toggle and the Theme toggle; Pager), the Sweep, the panel entrance and the Petals. The intro holds the name, the katakana, the lede, the Droplet button with its quiet link, and the Sakura branch. The experience and background panels have the Photo backdrop.
+- The hero has no showpiece yet. The Sushi board of the prototype is not to be ported: Loan wants the Desk scene in its place (`GAPS.md`, "Decisions", "3D direction"). `src/panels/intro/stage.tsx` is its empty place. The scene waits on the model files Loan generates from photos; do not build a stand-in model.
+- `src/frame/panel.tsx` is the Panel with its eyebrow and its entrance: every panel renders through it. Its `backdrop` prop draws something behind the content (the Sakura branch, a Photo backdrop). `src/frame/panels.ts` is the order of the panels, read by the eyebrow numbers and the pager.
+- Shared folders: `src/chrome/` (top bar and pager, mounted in `src/routes/__root.tsx`), `src/sweep/`, `src/petals/`, `src/hanko/` (the seal), `src/goo/` (the filter that joins two shapes into one liquid shape), `src/photo-backdrop/`.
 - Each language is its own prerendered page, and the page cannot know the visitor's theme. So a language link is a plain `<a>`, never `<Link>`, and what differs between the themes is chosen in CSS with the `light:` variant, never in React state.
 - `prototype/` is the review build of the five panels: one HTML file and `scene.js` (the three.js board). It is the source to port from, and what the `prototype` statuses in `DESIGN.md` point to. Lint, format, fallow and React Doctor skip it. Open `prototype/index.html` in a browser to see it.
 - `i18n/_locale.json` is the copy of the old site. Nothing reads it. The prototype uses none of its keys, and the two disagree (`GAPS.md`, "Content"). Take copy from the prototype until Loan settles each difference.
@@ -71,7 +71,7 @@ A gap entry is one line under "Open" in `GAPS.md`: `- <Thing>: <what it must do>
 - After a change to code, run `bun run check` and `bun run doctor`, and report the output. `check` is format, lint, test, fallow and build.
 - `bun run lint` is also the type check. It compiles the messages first, and prints nothing more when it passes.
 - A lint or fallow finding is fixed in the code. A rule of `oxlint.config.ts` or `.fallowrc.jsonc` is turned off or lowered only when Loan asks.
-- `bun run test` is `bun test`. One test exists: every message has both languages.
+- `bun run test` is `bun test`. Two tests exist: every message has both languages, and the Sakura branch is the one the prototype draws.
 
 ## Working rules
 

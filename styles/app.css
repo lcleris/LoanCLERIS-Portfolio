@@ -373,3 +373,44 @@
   animation-duration: var(--duration-move);
   animation-timing-function: var(--ease-in-out);
 }
+
+/* Sakura branch (DESIGN.md, "Components", "Sakura branch"). */
+/* The branch fades in on load and does not move: `enter-load` would move it. */
+@utility fade-load {
+  animation: enter-fade var(--duration-enter) ease backwards;
+  @media (prefers-reduced-motion: reduce) {
+    animation-duration: 400ms;
+  }
+}
+
+/* Photo backdrop (DESIGN.md, "Layout", "Photo backdrop"). */
+@utility photo-img {
+  object-position: 50% 40%;
+}
+/* From `wide` the photo covers the panel and a mask keeps it to the right part. Below, it is a
+   band at the bottom of the panel and needs no mask. */
+@utility photo-fade-x {
+  @media (width >= theme(--breakpoint-wide)) {
+    mask-image: linear-gradient(to right, transparent 44%, black 88%);
+  }
+}
+/* Sharp at the top, blurred lower down, gone at the bottom edge. The blurred copy overscans by
+   24px so the blur does not fade at the edges. */
+@utility photo-sharp {
+  mask-image: linear-gradient(black 30%, transparent 64%);
+  @media (width < theme(--breakpoint-wide)) {
+    mask-image: linear-gradient(
+      transparent,
+      black 30%,
+      black 50%,
+      transparent 80%
+    );
+  }
+}
+@utility photo-blur {
+  filter: blur(18px);
+  mask-image: linear-gradient(transparent 26%, black 60%, transparent 96%);
+  @media (width < theme(--breakpoint-wide)) {
+    mask-image: linear-gradient(transparent 40%, black 72%, transparent);
+  }
+}

@@ -8,13 +8,19 @@ import {
   TabsTab,
 } from "@ui-sdk/react/tabs"
 
+import candriam from "../../../assets/images/entreprises/candraim_banner.jpg"
+import cognacqJay from "../../../assets/images/entreprises/cognacqJay_banner.jpg"
+import orano from "../../../assets/images/entreprises/orano.jpeg"
+import tf1 from "../../../assets/images/entreprises/tf1_banner.jpg"
 import { Panel } from "../../frame/panel"
 import { m } from "../../paraglide/messages.js"
+import { PhotoBackdrop } from "../../photo-backdrop/photo-backdrop"
 
 interface Entry {
   city: string
   company: string
   id: string
+  photo?: string
   sector: () => string
   text: () => string
   when: () => string
@@ -42,6 +48,7 @@ const ENTRIES: readonly Entry[] = [
     city: "Paris",
     company: "Orano",
     id: "orano",
+    photo: orano,
     sector: () => m.experience_orano_sector(),
     text: () => m.experience_orano_text(),
     when: () => "2020 – 23",
@@ -50,6 +57,7 @@ const ENTRIES: readonly Entry[] = [
     city: "Paris",
     company: "Candriam",
     id: "candriam",
+    photo: candriam,
     sector: () => m.experience_candriam_sector(),
     text: () => m.experience_candriam_text(),
     when: () => "2019 – 20",
@@ -58,6 +66,7 @@ const ENTRIES: readonly Entry[] = [
     city: "Paris",
     company: "Cognacq-Jay",
     id: "cognacq-jay",
+    photo: cognacqJay,
     sector: () => m.experience_cognacq_jay_sector(),
     text: () => m.experience_cognacq_jay_text(),
     when: () => "2018 – 19",
@@ -66,6 +75,7 @@ const ENTRIES: readonly Entry[] = [
     city: "Boulogne-Billancourt",
     company: "TF1 Group",
     id: "tf1",
+    photo: tf1,
     sector: () => m.experience_tf1_sector(),
     text: () => m.experience_tf1_text(),
     when: () => "2014 – 17",
@@ -89,19 +99,36 @@ const PANEL_MOTION = [
   "group-data-[cause=keyboard]/tabs:transition-none motion-reduce:transition-none",
 ].join(" ")
 
+const PHOTOS = ENTRIES.flatMap(({ id, photo }) =>
+  photo === undefined ? [] : [{ id, src: photo }]
+)
+
 export const ExperiencePanel = () => {
   const [cause, setCause] = useState<Cause>("pointer")
+  const [selected, setSelected] = useState<string | null>("vertuoza")
 
   return (
-    <Panel id="experience" title={m.experience_title()}>
+    <Panel
+      backdrop={
+        <PhotoBackdrop
+          instant={cause === "keyboard"}
+          photos={PHOTOS}
+          selected={selected}
+        />
+      }
+      id="experience"
+      title={m.experience_title()}
+    >
       <Tabs
-        className="group/tabs flex flex-col gap-6 wide:flex-row wide:items-center wide:gap-16"
+        className="group/tabs flex flex-col gap-6 max-wide:pb-30 wide:flex-row wide:items-center wide:gap-16"
         data-cause={cause}
-        onValueChange={(_value, details) => {
+        onValueChange={(value, details) => {
+          setSelected(value)
           setCause(
             details.reason === "list-navigation" ? "keyboard" : "pointer"
           )
         }}
+        value={selected}
         orientation="vertical"
       >
         <TabsList
