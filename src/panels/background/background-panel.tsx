@@ -1,7 +1,9 @@
+import tf1 from "../../../assets/images/entreprises/tf1_banner.jpg"
 import portrait from "../../../assets/images/loan_portrait.jpg"
 import { Panel } from "../../frame/panel"
 import { Hanko } from "../../hanko/hanko"
 import { m } from "../../paraglide/messages.js"
+import { PhotoBackdrop } from "../../photo-backdrop/photo-backdrop"
 
 // Years and school names are the same in both languages. The diploma is a message, called at render.
 const SCHOOLS = [
@@ -16,8 +18,14 @@ const SCHOOLS = [
 ] as const
 
 export const BackgroundPanel = () => (
-  <Panel id="background" title={m.background_title()}>
-    <div className="flex flex-col gap-6 wide:flex-row wide:items-center wide:gap-16">
+  <Panel
+    backdrop={
+      <PhotoBackdrop photos={[{ id: "tf1", src: tf1 }]} selected="tf1" />
+    }
+    id="background"
+    title={m.background_title()}
+  >
+    <div className="flex flex-col gap-6 max-wide:pb-30 wide:flex-row wide:items-center wide:gap-16">
       <div className="grid min-w-0 enter items-start justify-items-start gap-4 delay-100 wide:flex-11">
         <figure className="relative mb-2 w-26">
           <img

@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react"
 
+import { petalPath } from "./petal-path"
+
 const TAU = Math.PI * 2
 const MIN_PETALS = 9
 const MAX_PETALS = 22
@@ -34,15 +36,6 @@ const stepPetal = (p: Petal, w: number, h: number) => {
   if (p.y > h + 20 || p.x < -30) {
     Object.assign(p, makePetal(w, h, false))
   }
-}
-
-const petalPath = (g: CanvasRenderingContext2D, r: number) => {
-  g.beginPath()
-  g.moveTo(0, 0)
-  g.bezierCurveTo(r * 0.58, -r * 0.12, r * 0.66, -r * 0.86, r * 0.17, -r)
-  g.lineTo(0, -r * 0.8)
-  g.lineTo(-r * 0.17, -r)
-  g.bezierCurveTo(-r * 0.66, -r * 0.86, -r * 0.58, -r * 0.12, 0, 0)
 }
 
 const draw = (

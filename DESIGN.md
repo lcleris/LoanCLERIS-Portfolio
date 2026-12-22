@@ -216,7 +216,7 @@ Status: `prototype` exists in `prototype/`, a build made for review, and not yet
 | Photo backdrop | media | prototype | See Layout. Needed by the experience and background panels. Not reviewed by Loan. |
 | Sakura branch | illustration | prototype | The blossom branch drawn on a canvas from a fixed seed, top right of the hero. Once per page. |
 | Petals | illustration | prototype | Between 9 and 22 petals falling across the page, on one fixed canvas behind the content. |
-| Sushi board | showpiece | prototype | The 3D board with the engraved chopsticks. Loan wants the sushi kept as the link to the cooking past, placed on the desk of the Desk scene. |
+| Sushi board | showpiece | prototype | The 3D board with the engraved chopsticks. Loan wants the sushi kept as the link to the cooking past, placed on the desk of the Desk scene. Not ported to the site: Loan refused it as the hero showpiece (2026-12-20). |
 | Desk scene | showpiece | missing | The hero centrepiece Loan asked for: Loan at the desk in 3D. How the model is made is not decided. |
 | Menu button | control | prototype | A 4px-cornered outlined button with a number label and a name; used under the showpiece as its keyboard-reachable twin. |
 
