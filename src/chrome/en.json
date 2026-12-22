@@ -1,0 +1,9 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "chrome_top": "Loan Cleris, back to top",
+  "chrome_language": "Language",
+  "chrome_theme_to_light": "Switch to light theme",
+  "chrome_theme_to_dark": "Switch to dark theme",
+  "chrome_sections": "Sections",
+  "chrome_intro": "Intro"
+}

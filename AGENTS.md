@@ -2,13 +2,16 @@
 
 Instructions for every coding agent in this repository. `CLAUDE.md` imports this file with `@AGENTS.md`.
 
-## State of the repository (2026-12-19)
+## State of the repository (2026-12-20)
 
 - The site is TanStack Start with TanStack Router on React 19, styled with Tailwind 4 on the design tokens, and prerendered to static HTML (`PRODUCT.md`, "Capabilities and Constraints"). The old Next.js site is deleted.
-- The site renders the five panels, in English at `/` and in French at `/fr`. Experience, background, stack and contact are ported, Slide to copy included. The intro holds the name, the katakana and the lede only.
-- Not ported yet: the top bar (seal, Language toggle, Theme toggle), the Pager, the Sweep, the hero's Droplet button, Sushi board, Sakura branch and Petals, the panel entrance, and the Photo backdrop (`GAPS.md` says why for the last one).
-- `src/frame/panel.tsx` is the Panel with its eyebrow: every panel renders through it. `src/hanko/` is the seal.
+- The site renders the five panels, in English at `/` and in French at `/fr`, with the fixed chrome (top bar with the seal, the Language toggle and the Theme toggle; Pager), the Sweep, the panel entrance and the Petals. The intro holds the name, the katakana, the lede, the Droplet button with its quiet link, and the Sakura branch. The experience and background panels have the Photo backdrop.
+- The hero has no showpiece yet. The Sushi board of the prototype is not to be ported: Loan wants the Desk scene in its place (`GAPS.md`, "Decisions", "3D direction"). `src/panels/intro/stage.tsx` is its empty place. The real desk and the real Loan wait on the model files Loan generates from photos. Until then the scene is designed with a stand-in desk and figure built from three.js shapes (Loan, 2026-12-22), in `prototype/desk/` only: nothing of it is ported to `src/` before Loan has reviewed it.
+- `src/frame/panel.tsx` is the Panel with its eyebrow and its entrance: every panel renders through it. Its `backdrop` prop draws something behind the content (the Sakura branch, a Photo backdrop). `src/frame/panels.ts` is the order of the panels, read by the eyebrow numbers and the pager.
+- Shared folders: `src/chrome/` (top bar and pager, mounted in `src/routes/__root.tsx`), `src/sweep/`, `src/petals/`, `src/hanko/` (the seal), `src/goo/` (the filter that joins two shapes into one liquid shape), `src/photo-backdrop/`.
+- Each language is its own prerendered page, and the page cannot know the visitor's theme. So a language link is a plain `<a>`, never `<Link>`, and what differs between the themes is chosen in CSS with the `light:` variant, never in React state.
 - `prototype/` is the review build of the five panels: one HTML file and `scene.js` (the three.js board). It is the source to port from, and what the `prototype` statuses in `DESIGN.md` point to. Lint, format, fallow and React Doctor skip it. Open `prototype/index.html` in a browser to see it.
+- `prototype/desk/` is the review build of the immersive version: `index.html` and `scene.js` (the Desk scene). One scene sits behind seven panels, each object on the desk is a section, and the camera follows the scroll. The toy car opens a garage with Loan's five cars as stand-in bodies. Loan chose the product-render look for the models (`GAPS.md`, "Decisions", "3D direction"). The desk, monitor, keyboard, mouse and lamp are in that look: `models/desk.py` builds `models/desk.glb` with Blender (the command is at the top of the script), and `scene.js` swaps it for the stand-ins once it has loaded. The figure, the cars and the other objects are still stand-in shapes. Open `prototype/desk/index.html` in a browser; `?flat` shows it with no WebGL and `?reduce` with reduced motion. Opened from a file, the page keeps the stand-ins and the monitor shows no company photo, because the browser refuses file models and keeps file images out of WebGL: serve the repository (`python3 -m http.server`) to see them.
 - `i18n/_locale.json` is the copy of the old site. Nothing reads it. The prototype uses none of its keys, and the two disagree (`GAPS.md`, "Content"). Take copy from the prototype until Loan settles each difference.
 - Lint holds part of the design system in React code: a colour, type size, radius, shadow, easing or breakpoint outside the tokens fails. Spacing, font weight and letter spacing still take any value of Tailwind's own scales. Nothing checks a `.css` file or the prototype; the search in "Building UI" still does that by hand.
 
@@ -20,7 +23,7 @@ Instructions for every coding agent in this repository. `CLAUDE.md` imports this
 4. A file you create or edit adds zero hits to this search:
 
    ```bash
-   rg -n -e '#[0-9a-fA-F]{3,8}\b' -e 'rgba?\(' -e 'hsla?\(' -e 'oklch\(' --glob '!styles/tokens.css' --glob '!prototype/scene.js' --glob '!*.md' src styles prototype
+   rg -n -e '#[0-9a-fA-F]{3,8}\b' -e 'rgba?\(' -e 'hsla?\(' -e 'oklch\(' --glob '!styles/tokens.css' --glob '!prototype/**/scene.js' --glob '!*.md' src styles prototype
    ```
 
    The one exception is a three.js scene file (`DESIGN.md`, "Warnings agents need").
@@ -29,7 +32,8 @@ Instructions for every coding agent in this repository. `CLAUDE.md` imports this
 7. Match a design value to a token by usage, never by the nearest number. When the lint refuses a value of the prototype because no token holds it, that is a gap, not a reason for an arbitrary value.
 8. Before writing any animation, load the `animate` skill; for anything dragged, `gesture-ui`; for anything tied to scroll, `scroll-animations`. The numbers in `DESIGN.md`, "Motion", win over a skill default.
 9. Before designing a new panel or changing the look of an existing one, load the `impeccable` skill. It reads `PRODUCT.md` and `DESIGN.md`.
-10. A UI change is finished when it has been viewed at 390px and 1280px wide, in the dark theme and in the light theme, with every string present in English and in French.
+10. A UI change is finished when it has been viewed at 390px and 1280px wide, in the dark theme and in the light theme, with every string present in English and in French. Panels two to five stay hidden until they are scrolled 20% into view, so scroll through the page before a full-page capture.
+11. A block of a panel that enters with it carries `enter`, plus `delay-100` or `delay-200` for the second and third group. The intro uses `enter-load`. At most three groups per panel.
 
 ## Where a file goes
 
@@ -37,6 +41,7 @@ The code is vertical: a folder holds what one part of the site does, never one k
 
 - `src/routes/` holds route files. A route composes panels and holds no other markup.
 - `src/panels/<panel>/` holds everything one panel needs: its React components, its data and its copy. The copy is `en.json` and `fr.json` in that folder, with every key prefixed by the panel name (`intro_lede`).
+- The fixed chrome keeps its copy the same way, in `src/chrome/`, with the prefix `chrome_`.
 - A hook, type or helper that one file uses lives in that file.
 - A panel imports no other panel. `bun run fallow` fails with `boundary-violation` when one does.
 - Code that two panels need gets its own folder under `src/`, named for what it does (`src/theme/`), never for what it is (`src/hooks/`, `src/utils/`, `src/components/`).
@@ -67,7 +72,7 @@ A gap entry is one line under "Open" in `GAPS.md`: `- <Thing>: <what it must do>
 - After a change to code, run `bun run check` and `bun run doctor`, and report the output. `check` is format, lint, test, fallow and build.
 - `bun run lint` is also the type check. It compiles the messages first, and prints nothing more when it passes.
 - A lint or fallow finding is fixed in the code. A rule of `oxlint.config.ts` or `.fallowrc.jsonc` is turned off or lowered only when Loan asks.
-- `bun run test` is `bun test`. One test exists: every message has both languages.
+- `bun run test` is `bun test`. Two tests exist: every message has both languages, and the Sakura branch is the one the prototype draws.
 
 ## Working rules
 

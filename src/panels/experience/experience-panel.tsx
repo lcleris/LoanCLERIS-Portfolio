@@ -8,13 +8,19 @@ import {
   TabsTab,
 } from "@ui-sdk/react/tabs"
 
+import candriam from "../../../assets/images/entreprises/candraim_banner.jpg"
+import cognacqJay from "../../../assets/images/entreprises/cognacqJay_banner.jpg"
+import orano from "../../../assets/images/entreprises/orano.jpeg"
+import tf1 from "../../../assets/images/entreprises/tf1_banner.jpg"
 import { Panel } from "../../frame/panel"
 import { m } from "../../paraglide/messages.js"
+import { PhotoBackdrop } from "../../photo-backdrop/photo-backdrop"
 
 interface Entry {
   city: string
   company: string
   id: string
+  photo?: string
   sector: () => string
   text: () => string
   when: () => string
@@ -42,6 +48,7 @@ const ENTRIES: readonly Entry[] = [
     city: "Paris",
     company: "Orano",
     id: "orano",
+    photo: orano,
     sector: () => m.experience_orano_sector(),
     text: () => m.experience_orano_text(),
     when: () => "2020 – 23",
@@ -50,6 +57,7 @@ const ENTRIES: readonly Entry[] = [
     city: "Paris",
     company: "Candriam",
     id: "candriam",
+    photo: candriam,
     sector: () => m.experience_candriam_sector(),
     text: () => m.experience_candriam_text(),
     when: () => "2019 – 20",
@@ -58,6 +66,7 @@ const ENTRIES: readonly Entry[] = [
     city: "Paris",
     company: "Cognacq-Jay",
     id: "cognacq-jay",
+    photo: cognacqJay,
     sector: () => m.experience_cognacq_jay_sector(),
     text: () => m.experience_cognacq_jay_text(),
     when: () => "2018 – 19",
@@ -66,6 +75,7 @@ const ENTRIES: readonly Entry[] = [
     city: "Boulogne-Billancourt",
     company: "TF1 Group",
     id: "tf1",
+    photo: tf1,
     sector: () => m.experience_tf1_sector(),
     text: () => m.experience_tf1_text(),
     when: () => "2014 – 17",
@@ -89,24 +99,41 @@ const PANEL_MOTION = [
   "group-data-[cause=keyboard]/tabs:transition-none motion-reduce:transition-none",
 ].join(" ")
 
+const PHOTOS = ENTRIES.flatMap(({ id, photo }) =>
+  photo === undefined ? [] : [{ id, src: photo }]
+)
+
 export const ExperiencePanel = () => {
   const [cause, setCause] = useState<Cause>("pointer")
+  const [selected, setSelected] = useState<string | null>("vertuoza")
 
   return (
-    <Panel id="experience" title={m.experience_title()}>
+    <Panel
+      backdrop={
+        <PhotoBackdrop
+          instant={cause === "keyboard"}
+          photos={PHOTOS}
+          selected={selected}
+        />
+      }
+      id="experience"
+      title={m.experience_title()}
+    >
       <Tabs
-        className="group/tabs flex flex-col gap-6 wide:flex-row wide:items-center wide:gap-16"
+        className="group/tabs flex flex-col gap-6 max-wide:pb-30 wide:flex-row wide:items-center wide:gap-16"
         data-cause={cause}
-        onValueChange={(_value, details) => {
+        onValueChange={(value, details) => {
+          setSelected(value)
           setCause(
             details.reason === "list-navigation" ? "keyboard" : "pointer"
           )
         }}
+        value={selected}
         orientation="vertical"
       >
         <TabsList
           aria-label={m.experience_title()}
-          className="relative grid min-w-0 flex-10"
+          className="relative grid min-w-0 enter flex-10 delay-100"
         >
           {ENTRIES.map((entry) => (
             <TabsTab
@@ -125,7 +152,7 @@ export const ExperiencePanel = () => {
           <TabsIndicator className="absolute top-0 left-0 h-(--active-tab-height) w-0.75 origin-center translate-y-(--active-tab-top) scale-y-56 bg-brand transition-transform duration-(--duration-move) ease-in-out not-data-visible:hidden data-[activation-direction=none]:transition-none group-data-[cause=keyboard]/tabs:transition-none motion-reduce:transition-none" />
         </TabsList>
         <i aria-hidden="true" className="block hatch wide:hidden" />
-        <div className="grid min-h-52 min-w-0 flex-9 content-start rounded-sm border border-border bg-card p-6 wide:min-h-64 wide:p-8">
+        <div className="grid min-h-52 min-w-0 enter flex-9 delay-200 content-start rounded-sm border border-border bg-card p-6 wide:min-h-64 wide:p-8">
           {ENTRIES.map((entry) => (
             <TabsPanel
               className={`grid gap-4 ${PANEL_MOTION}`}
