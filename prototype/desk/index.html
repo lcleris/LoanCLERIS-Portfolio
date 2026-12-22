@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yusei+Magic&text=%E3%83%AD%E3%82%A2%E3%83%B3%E3%82%AF%E3%83%AC%E3%83%AA%E3%82%B9&display=swap">
 <link rel="stylesheet" href="../../styles/tokens.css">
 <style>
-/* Review build of the immersive version: one 3D desk scene (scene.js) fixed behind seven panels.
+/* Review build of the immersive version: one 3D desk scene (scene.js) fixed behind six panels.
    Each object on the desk is a section and the camera follows the scroll from one to the next.
    Built on styles/tokens.css like prototype/index.html, which it borrows its controls from.
    Nothing here is production code: it exists to be reviewed.
@@ -108,6 +108,7 @@ button{font:inherit;color:inherit}
 .tags button{position:relative;display:block;padding:0;border:0;background:none;text-align:left;cursor:pointer}
 .tag{display:grid;gap:var(--s);min-height:3.5rem;padding:calc(var(--s)*3);background:var(--background);font-weight:500;transition:background-color var(--duration-fast) ease,transform var(--duration-press) var(--ease-out-quad)}
 .tags button:active .tag{transform:scale(.97)}
+.tags button:last-child{grid-column:span 2}   /* five tags: the last one closes the row, in two columns and in three */
 .tags button[data-hot] .tag{background:var(--card)}
 @media (min-width:821px){
   :root[data-flat] .tags{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -118,6 +119,12 @@ button{font:inherit;color:inherit}
   :root:not([data-flat]) .tag{display:flex;align-items:baseline;gap:calc(var(--s)*2);min-height:0;padding:var(--s) calc(var(--s)*3);border:1px solid var(--border);border-radius:var(--radius-sm);white-space:nowrap;font-size:var(--text-small);line-height:var(--text-small--line-height)}
   :root:not([data-flat]) #intro .note{position:absolute;right:max(var(--gutter),var(--rail));bottom:3.5rem;max-width:20rem;padding-right:calc(var(--s)*6);text-align:right}
 }
+
+/* posters: clear buttons, laid over the five posters of the scene */
+.wall{position:fixed;inset:0;z-index:3;pointer-events:none}
+.wall button{position:absolute;left:0;top:0;padding:0;border:0;background:none;border-radius:var(--radius-sm);pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wall button::before{content:"";position:absolute;inset:-12px -2px}
+:root[data-flat] .wall{display:none}
 
 /* droplet action button: the arrow is its own drop, pressing melts it into the body */
 .act{position:relative;display:inline-flex;align-items:center;height:3.375rem;padding:0;border:0;background:none;color:var(--primary-foreground);font-weight:500;cursor:pointer;transition:transform var(--duration-press) var(--ease-out-quad);-webkit-tap-highlight-color:transparent}
@@ -135,15 +142,6 @@ button{font:inherit;color:inherit}
 
 /* experience: the list on the left, the monitor of the scene on the right, its card under the monitor */
 .xp{display:grid;grid-template-columns:minmax(0,34rem) minmax(0,25rem);justify-content:space-between;align-items:end;gap:calc(var(--s)*6)}
-/* cars: the school list, with rows that can be picked; the pick rolls out of the garage */
-.schools.cars li{display:block;padding:0}
-.cars button{display:grid;grid-template-columns:6.5rem minmax(0,1fr);gap:calc(var(--s)*4);align-items:baseline;width:100%;padding:calc(var(--s)*3) 0;border:0;background:none;font:inherit;text-align:left;cursor:pointer;color:var(--muted-foreground);transition:color var(--duration-fast) ease,transform var(--duration-press) var(--ease-out-quad);transform-origin:0 50%}
-.cars button:active{transform:scale(.97)}
-.schools.cars button .what{color:inherit;font-size:inherit}
-.cars small{display:block;color:var(--muted-foreground);font-size:var(--text-small);line-height:var(--text-small--line-height)}
-.cars button[aria-pressed="true"],.cars button:disabled{color:var(--foreground)}
-.cars button[aria-pressed="true"] .yr{color:var(--brand)}
-.cars button:disabled{cursor:default}
 .xp .col{width:max-content;max-width:min(34rem,100%)}
 #experience::before{background:linear-gradient(to right,var(--background) calc(var(--edge,60%) - 5rem),transparent var(--edge,60%))}
 .xp-list{position:relative;display:grid}
@@ -162,7 +160,7 @@ button{font:inherit;color:inherit}
 .chips li:first-child{background:var(--sakura);color:var(--sakura-foreground)}
 .xp-body p{color:var(--muted-foreground);max-width:34rem}
 
-/* diplomas, kitchen, cars, stack */
+/* diplomas, kitchen, stack */
 .schools{padding-inline:calc(var(--s)*6)}
 .schools li{display:grid;grid-template-columns:6.5rem minmax(0,1fr);gap:calc(var(--s)*4);align-items:baseline;padding-block:calc(var(--s)*4)}
 .schools li + li{border-top:1px solid var(--border)}
@@ -220,7 +218,7 @@ button{font:inherit;color:inherit}
   .act:hover .act-icon svg{transform:translateY(2px)}
   .act[data-merged]:hover .act-drop,.act[data-merged]:hover .act-icon{transform:translateX(-1.35rem)}
   .quiet:hover{color:var(--foreground)}
-  .xp-list button:hover,.cars button:hover{color:var(--foreground)}
+  .xp-list button:hover{color:var(--foreground)}
   .tags button:hover .tag{background:var(--card)}
   .links a:hover,.story a:hover{text-decoration-color:var(--brand)}
   .pager button:hover i{background:var(--muted-foreground)}
@@ -300,7 +298,6 @@ button{font:inherit;color:inherit}
   <button type="button" data-to="experience" aria-label="Experience" data-i18n-label="xpTitle"><i></i></button>
   <button type="button" data-to="diplomas" aria-label="Diplomas" data-i18n-label="dpTitle"><i></i></button>
   <button type="button" data-to="kitchen" aria-label="Kitchen" data-i18n-label="ktTitle"><i></i></button>
-  <button type="button" data-to="cars" aria-label="Cars" data-i18n-label="crTitle"><i></i></button>
   <button type="button" data-to="stack" aria-label="Stack" data-i18n-label="stTitle"><i></i></button>
   <button type="button" data-to="contact" aria-label="Contact" data-i18n-label="ctTitle"><i></i></button>
 </nav>
@@ -308,6 +305,7 @@ button{font:inherit;color:inherit}
 <main>
 <section class="panel" id="intro">
   <div class="window"></div>
+  <div class="wall" id="wall" role="group" aria-label="On the wall" data-i18n-label="wall"></div><p class="sr" role="status" id="poster-status"></p>
   <div class="sheet"><div class="wrap">
     <div class="col hero-copy">
       <div class="name in" style="--d:20px">
@@ -328,9 +326,8 @@ button{font:inherit;color:inherit}
         <button type="button" data-to="experience"><span class="tag"><span class="label">02</span><span data-i18n="xpTitle">Experience</span></span></button>
         <button type="button" data-to="diplomas"><span class="tag"><span class="label">03</span><span data-i18n="dpTitle">Diplomas</span></span></button>
         <button type="button" data-to="kitchen"><span class="tag"><span class="label">04</span><span data-i18n="ktTitle">Kitchen</span></span></button>
-        <button type="button" data-to="cars"><span class="tag"><span class="label">05</span><span data-i18n="crTitle">Cars</span></span></button>
-        <button type="button" data-to="stack"><span class="tag"><span class="label">06</span><span data-i18n="stTitle">Stack</span></span></button>
-        <button type="button" data-to="contact"><span class="tag"><span class="label">07</span><span data-i18n="ctTitle">Contact</span></span></button>
+        <button type="button" data-to="stack"><span class="tag"><span class="label">05</span><span data-i18n="stTitle">Stack</span></span></button>
+        <button type="button" data-to="contact"><span class="tag"><span class="label">06</span><span data-i18n="ctTitle">Contact</span></span></button>
       </nav>
     </div>
   </div></div>
@@ -383,25 +380,11 @@ button{font:inherit;color:inherit}
   </div></div>
 </section>
 
-<section class="panel" id="cars">
-  <div class="window"></div>
-  <div class="sheet"><div class="wrap">
-    <div class="col">
-      <header class="eyebrow rise"><span class="label">05</span><span lang="ja" aria-hidden="true">愛車</span><h2 class="label" data-i18n="crTitle">Cars</h2></header>
-      <div class="story">
-        <h3 class="headline rise" style="--t:100ms;--d:18px" data-i18n="crH">My cars.</h3>
-        <p class="rise" style="--t:100ms;--d:10px" data-i18n="crP">Five so far.</p>
-        <ul class="card schools cars rise" id="cars-list" style="--t:200ms;--d:8px"></ul>
-      </div>
-    </div>
-  </div></div>
-</section>
-
 <section class="panel" id="stack">
   <div class="window"></div>
   <div class="sheet"><div class="wrap">
     <div class="col">
-      <header class="eyebrow rise"><span class="label">06</span><span lang="ja" aria-hidden="true">技術</span><h2 class="label" data-i18n="stTitle">Stack</h2></header>
+      <header class="eyebrow rise"><span class="label">05</span><span lang="ja" aria-hidden="true">技術</span><h2 class="label" data-i18n="stTitle">Stack</h2></header>
       <div class="story">
         <h3 class="headline rise" style="--t:100ms;--d:18px" data-i18n="words">Most days it is <b>React, Next.js and TypeScript.</b></h3>
         <p class="lead rise" style="--t:100ms;--d:10px" data-i18n="words2">Styled with Tailwind CSS or SCSS inside a design system.</p>
@@ -419,7 +402,7 @@ button{font:inherit;color:inherit}
   <div class="window"></div>
   <div class="sheet"><div class="wrap">
     <div class="col">
-      <header class="eyebrow rise"><span class="label">07</span><span lang="ja" aria-hidden="true">連絡</span><h2 class="label" data-i18n="ctTitle">Contact</h2></header>
+      <header class="eyebrow rise"><span class="label">06</span><span lang="ja" aria-hidden="true">連絡</span><h2 class="label" data-i18n="ctTitle">Contact</h2></header>
       <div class="contact">
         <h3 class="headline rise" style="--d:18px" data-i18n="ctH">Got a project in mind?</h3>
         <p class="rise" style="--t:100ms;--d:10px" data-i18n="ctP">Slide to copy my email, then tell me about it.</p>
@@ -467,13 +450,13 @@ let lang = 'en';
 const L = () => (lang === 'fr' ? 1 : 0);
 
 /* ── Copy: English lives in the markup, French here. The kitchen, experience, stack and contact copy
-      is the one of prototype/index.html; the diplomas headline, the cars panel, the note of the intro
+      is the one of prototype/index.html; the diplomas headline, the note of the intro
       and the stack sentence cut in two are proposals. ── */
 const fr = {
   lede: "Développeur front-end avec une culture full stack, actuellement chez Vertuoza en Belgique. Trois ans en cuisine professionnelle d'abord, et la rigueur est restée.",
   go: 'Voir mon parcours', quiet: 'Me contacter',
   note: 'Chaque objet de ce bureau ouvre une partie de mon histoire. Choisissez un objet, ou faites défiler.',
-  xpTitle: 'Expériences', dpTitle: 'Diplômes', ktTitle: 'Cuisine', crTitle: 'Voitures', stTitle: 'Stack', ctTitle: 'Contact',
+  xpTitle: 'Expériences', dpTitle: 'Diplômes', ktTitle: 'Cuisine', stTitle: 'Stack', ctTitle: 'Contact',
   dpH: 'Quatre écoles, <b>deux métiers.</b>',
   bgH: 'De la cuisine <b>au clavier.</b>',
   bgP1: "J'ai d'abord été formé comme cuisinier. Trois ans d'école et de service m'ont appris la discipline, l'assiduité et l'écoute au sein d'une équipe.",
@@ -481,15 +464,13 @@ const fr = {
   ktNote: "Les baguettes existent vraiment : j'y ai fait graver mon nom au Japon.",
   bgLink: 'Voir le travail en cuisine ↗',
   s1: 'Master, Paris', s2: 'Développement full stack', s3: 'Développement logiciel', s4: 'École de cuisine',
-  crH: 'Mes voitures.',
-  crP: "Cinq pour l'instant.",
   words: 'La plupart du temps : <b>React, Next.js et TypeScript.</b>',
   words2: 'Avec Tailwind CSS ou SCSS, dans un design system.',
   alsoL: 'Aussi dans la boîte à outils',
   ctH: 'Un projet en tête ?', ctP: 'Glissez pour copier mon email, puis racontez-moi.',
   slide: 'Glissez pour copier mon email', colophon: 'Composé en Geist et Shippori Mincho',
   // aria labels
-  top: 'Loan Cleris, retour en haut', lang: 'Langue', sections: 'Sections', p1: 'Intro', tags: 'Sur le bureau', social: 'Réseaux',
+  top: 'Loan Cleris, retour en haut', lang: 'Langue', sections: 'Sections', p1: 'Intro', tags: 'Sur le bureau', wall: 'Au mur', social: 'Réseaux',
 };
 const themeLabel = [['Switch to light theme', 'Switch to dark theme'], ['Passer au thème clair', 'Passer au thème sombre']];
 
@@ -555,9 +536,9 @@ function progress() {
 const isDark = () => getComputedStyle(root).colorScheme !== 'light';
 const tokens = () => ({ dark: isDark(), sakura: css('--sakura'), sakuraFg: css('--sakura-foreground'), brand: css('--brand'), hanko: css('--hanko'), card: css('--card'), fill: css('--fill'), background: css('--background'), foreground: css('--foreground'), muted: css('--muted-foreground') });
 const pinned = () => desk && wide.matches;
-function placeTags(p) {
+function placeTags(p, held) {
   if (!pinned()) return;
-  const o = Math.max(0, Math.min(1, 1 - p * 2.4));          // the tags belong to the wide shot: they leave with it
+  const o = Math.max(0, Math.min(1, 1 - Math.max(p, held) * 2.4));   // the tags belong to the wide shot: they leave with it, and make room for a poster
   tags.style.opacity = o; tags.style.visibility = o ? '' : 'hidden';
   if (o) tagBtns.forEach((b, k) => { const [x, y] = desk.project(k + 1); b.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,calc(-100% - ${4 * parseFloat(css('--spacing')) * 16}px))`; });
 }
@@ -566,8 +547,7 @@ desk = !query.has('flat') && window.createDesk && createDesk($('#scene'), {
   reduce, tokens, progress, frame: i => frames[i],
   onHot: i => tagBtns.forEach((b, k) => b.toggleAttribute('data-hot', k === i - 1)),
   onPick: i => goTo(ids[i]),
-  onCar: i => pickCar(i),
-  onTick: placeTags,
+  onTick: (p, held) => { placeTags(p, held); placePosters(p); },
 });
 if (!desk) root.dataset.flat = '';            // no WebGL or no library: the page is its text, and the tags are a menu
 else tagBtns.forEach((b, k) => {
@@ -624,21 +604,33 @@ list.addEventListener('keydown', e => {
   select(i, false); tabs[i].focus();   // keyboard moves are instant
 });
 
-/* ── Cars: one row per car, in the order of GARAGE in scene.js. A new car is one line here and one there. ── */
-const CARS = [
-  { y: '2021', name: ['BMW 1 Series', 'BMW Série 1'], note: ['Dark grey', 'Gris foncé'] },
-  { y: '2024', name: ['BMW 4 Series', 'BMW Série 4'], note: ['Gran Coupé', 'Gran Coupé'] },
-  { y: '2025', name: ['BMW 1 Series', 'BMW Série 1'], note: ['White', 'Blanc'] },
-  { y: '2024', name: ['BMW iX1', 'BMW iX1'], note: ['Grey', 'Gris'] },
-  { y: '2025', name: ['BMW i4', 'BMW i4'], note: ['Black', 'Noir'] },
-];
-$('#cars-list').innerHTML = CARS.map(c => `<li><button type="button"><span class="label yr">${c.y}</span><span class="what"><strong></strong><small></small></span></button></li>`).join('');
-const carBtns = $$('#cars-list button');
-function pickCar(i) { carBtns.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); desk && desk.setCar(i); }
-function fillCars() { carBtns.forEach((b, k) => { b.querySelector('strong').textContent = CARS[k].name[L()]; b.querySelector('small').textContent = CARS[k].note[L()]; }); }
-carBtns.forEach((b, k) => { b.disabled = !desk; b.addEventListener('click', () => pickCar(k)); });   // with no scene there is nothing to pick
-if (desk) pickCar(CARS.length - 1);
-fillCars();
+/* ── The posters: a button lies over each one, so it answers to a click, a touch and the keyboard alike.
+      One is off the wall at a time; a second click, a click beside it, Escape or leaving the intro sends it back. ── */
+const wall = $('#wall'), status = $('#poster-status');
+let taken = -1;
+const posterBtns = !desk ? [] : POSTERS.map((_, i) => {
+  const b = document.createElement('button'); b.type = 'button';
+  b.addEventListener('click', e => { e.stopPropagation(); take(i === taken ? -1 : i, !e.detail); });   // from the keyboard: instant
+  b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') desk.setNear(i); });
+  b.addEventListener('focus', () => desk.setNear(i));
+  for (const t of ['pointerleave', 'blur']) b.addEventListener(t, () => desk.setNear(-1));
+  wall.append(b); return b;
+});
+function take(i, instant) { taken = i; desk.take(i, instant); namePosters(); }
+function namePosters() {
+  posterBtns.forEach((b, i) => { b.setAttribute('aria-label', `${lang === 'fr' ? 'Affiche : ' : 'Poster: '}${POSTERS[i].name[L()]}, ${POSTERS[i].y}`); b.setAttribute('aria-pressed', i === taken); });
+  const c = POSTERS[taken]; status.textContent = c ? `${c.name[L()]}, ${c.y}, ${c.note[L()]}` : '';
+}
+function placePosters(p) {
+  const seen = p < .3 && (wide.matches || scrollY < innerHeight * .12);   // on a phone the text slides over the scene
+  if (!seen && taken >= 0) take(-1);
+  wall.style.visibility = seen ? '' : 'hidden';
+  if (seen) posterBtns.forEach((b, i) => { const [x, y, w, h] = desk.posterBox(i); b.style.cssText = `transform:translate(${x}px,${y}px);width:${w}px;height:${h}px;z-index:${+(i === taken)}`; });
+}
+if (desk) {
+  addEventListener('click', () => { if (taken >= 0) take(-1); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && taken >= 0) take(-1, true); });
+}
 
 /* ── Theme: follows the OS until the toggle is used; the change is carried by the Sweep ── */
 const themeBtn = $('#theme');
@@ -665,7 +657,7 @@ function setLang(next) {
   $$('#lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === next));
   syncTheme();
   select(current, false);
-  fillCars();
+  if (desk) { desk.paintPosters(L()); namePosters(); }
   measure();
   try { localStorage.setItem('lang', next); } catch {}
 }

@@ -5,7 +5,7 @@
    WebGL cannot read CSS custom properties, so material colours are literals in this file only
    (DESIGN.md, "Warnings agents need"). Colours shared with the page come in through tokens().
    createDesk returns null when WebGL or three.js is missing; the page then works as text alone. */
-window.createDesk = function (view, { reduce, tokens, progress, frame, onHot, onPick, onCar, onTick }) {
+window.createDesk = function (view, { reduce, tokens, progress, frame, onHot, onPick, onTick }) {
   const T = window.THREE;
   if (!T) return null;
   let renderer;
@@ -18,7 +18,7 @@ window.createDesk = function (view, { reduce, tokens, progress, frame, onHot, on
   let tk = tokens();
 
   /* ── Light: a lamp-lit night in the dark theme, daylight in the light theme ── */
-  const LIGHT = { dark: { hemi: .42, sun: .34, rim: .5, lamp: 1.15, glow: .8, bay: .5, env: .55 }, light: { hemi: .78, sun: .6, rim: .22, lamp: 0, glow: .12, bay: .15, env: 1.1 } };
+  const LIGHT = { dark: { hemi: .42, sun: .34, rim: .5, lamp: 1.15, glow: .8, env: .55 }, light: { hemi: .78, sun: .6, rim: .22, lamp: 0, glow: .12, env: 1.1 } };
   const hemi = new T.HemisphereLight(0xffffff, 0x6a5560, 0);
   const sun = new T.DirectionalLight(0xfff2e6, 0); sun.position.set(4, 8, 5.5); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .03;
@@ -26,9 +26,8 @@ window.createDesk = function (view, { reduce, tokens, progress, frame, onHot, on
   const rim = new T.DirectionalLight(new T.Color(tk.sakura), 0); rim.position.set(-4, 3, -5);
   const lamp = new T.PointLight(0xffd2a1, 0, 6, 2);
   const glow = new T.PointLight(0xffffff, 0, 3.4, 2);   // the monitor lights the keyboard and the face
-  const bay = new T.PointLight(0xfff1e0, 0, 60, 1);      // the ceiling light of the garage
-  scene.add(hemi, sun, rim, lamp, glow, bay);
-  const lights = { hemi, sun, rim, lamp, glow, bay };
+  scene.add(hemi, sun, rim, lamp, glow);
+  const lights = { hemi, sun, rim, lamp, glow };
 
   const mat = (color, o) => new T.MeshStandardMaterial(Object.assign({ color, flatShading: true, roughness: .85 }, o));
   const add = (parent, geo, m, x = 0, y = 0, z = 0) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; parent.add(o); return o; };
@@ -206,46 +205,55 @@ window.createDesk = function (view, { reduce, tokens, progress, frame, onHot, on
     tex.needsUpdate = true;
   });
 
-  /* ── 4. The little car on the desk, and the garage it opens: my cars. The bodies are stand-ins (three shapes
-        for five cars). GARAGE is in the order of the rows of the page. ── */
-  const glass = mat('#23262E', { roughness: .3 }), beam = mat('#FFF1C9');
-  // side profiles, nose to the right: the painted body, then the glasshouse that sits on it
-  const SHAPE = {
-    hatch: { r: .065, body: [[-.3, .04], [.3, .04], [.31, .07], [.305, .115], [.14, .137], [-.29, .142], [-.31, .1]], top: [[.13, .137], [.02, .215], [-.2, .22], [-.292, .142]] },
-    coupe: { r: .065, body: [[-.35, .04], [.35, .04], [.36, .065], [.352, .105], [.17, .126], [-.32, .136], [-.357, .1]], top: [[.15, .126], [0, .196], [-.1, .2], [-.3, .136]] },
-    suv: { r: .078, body: [[-.31, .055], [.31, .055], [.32, .09], [.312, .15], [.16, .172], [-.3, .178], [-.318, .12]], top: [[.15, .172], [.045, .262], [-.22, .268], [-.305, .178]] },
-  };
-  const profile = (pts, wide) => new T.ExtrudeGeometry(new T.Shape(pts.map(([x, y]) => new T.Vector2(x, y))), { depth: wide, bevelEnabled: false }).translate(0, 0, -wide / 2);
-  const car = (parent, shape, paint) => {
-    const { r, body, top } = SHAPE[shape], front = body[2][0], y = body[3][1] - .03;
-    add(parent, profile(body, .27), paint); add(parent, profile(top, .225), glass);
-    box(parent, paint, top[1][0] - top[2][0] + .02, .012, .215, (top[1][0] + top[2][0]) / 2, top[2][1] + .004, 0);   // roof
-    const wheel = new T.CylinderGeometry(r, r, .05, 12).rotateX(Math.PI / 2);
-    for (const x of [body[0][0] + .105, body[1][0] - .1]) for (const z of [-.125, .125]) add(parent, wheel, ink, x, r, z);
-    for (const z of [-.09, .09]) { box(parent, pinkMat, .02, .025, .06, body[6][0] + .005, y + .01, z); box(parent, beam, .02, .025, .06, front - .004, y, z); }
-    for (const z of [-.028, .028]) box(parent, ink, .012, .04, .048, front, y - .002, z);   // the two kidneys of the grille
-  };
-  const carG = group(world, -1.42, D, .52); carG.rotation.y = -1.875;
-  car(carG, 'hatch', mat('#EDE7DB', { roughness: .5 }));
-
-  const GX = -26, BAY = 4.4, OUT = 4.2;   // the garage stands far to the left, out of every other shot; the picked car rolls OUT of its bay
-  // paints read from Loan's photos
-  const GARAGE = [['hatch', '#3E4147'], ['coupe', '#B4BAC0'], ['hatch', '#F1F0EC'], ['suv', '#B5B3AC'], ['coupe', '#101114']];
-  const garage = group(world, GX, 0, 0), slabMat = new T.MeshBasicMaterial({ color: new T.Color(tk.card).convertSRGBToLinear() });
-  const slab = new T.Mesh(new T.PlaneGeometry(GARAGE.length * BAY + 18, 15).rotateX(-Math.PI / 2), slabMat); slab.position.set(0, .01, 2.5); garage.add(slab);
-  const wall = new T.Mesh(new T.PlaneGeometry(GARAGE.length * BAY + 18, 5.4), slabMat); wall.position.set(0, 2.7, -5); garage.add(wall);
-  for (let k = 1; k < 6; k++) box(garage, steel, GARAGE.length * BAY + 18, .05, .06, 0, k * .9, -4.96);   // the slats of the door
-  for (let k = 0; k <= GARAGE.length; k++) box(garage, pinkMat, .1, .02, 6.6, (k - GARAGE.length / 2) * BAY, .02, -1.2);
-  bay.position.set(GX + 3, 9, 9);
-  const under = new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .22, depthWrite: false });
-  const parked = GARAGE.map(([shape, color], i) => {
-    const g = group(garage, (i - (GARAGE.length - 1) / 2) * BAY, 0, -1.2), body = group(g, 0, 0, 0);
-    body.scale.setScalar(10); body.rotation.y = -Math.PI / 2 + .3;
-    car(body, shape, mat(color, { roughness: .4 }));
-    const shade = new T.Mesh(new T.PlaneGeometry(3.3, 7.4).rotateX(-Math.PI / 2), under); shade.position.y = .03; shade.rotation.y = .3; g.add(shade);
-    return g;
+  /* ── The wall, and my cars as five framed metal posters (drawPoster, below, paints them). An easter egg: no tag names them.
+        A poster lifts off and comes to the visitor; k is how far it is on that way. ── */
+  const wallAt = -.99, PW = .56, PH = PW * 1656 / 956;
+  const wall = new T.Mesh(new T.PlaneGeometry(4.7, 4.42), rugMat); wall.position.set(.35, 2.22, wallAt - .01); world.add(wall);
+  const shade = add(world, new T.PlaneGeometry(4.7, 4.42), new T.ShadowMaterial({ opacity: .24 }), .35, 2.22, wallAt); shade.castShadow = false;
+  const frameMat = mat('#0C0C0E', { roughness: .5 });
+  const posters = window.POSTERS.map((_, i) => {
+    const c = document.createElement('canvas'), tex = new T.CanvasTexture(c); tex.encoding = T.sRGBEncoding; tex.anisotropy = 8;
+    const m = new T.MeshLambertMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff });   // matte: a gloss turns the blacks of the picture grey
+    const mesh = add(world, new T.BoxGeometry(PW, PH, .024), [frameMat, frameMat, frameMat, frameMat, m, frameMat]);
+    return { mesh, c, tex, m, home: new T.Vector3(.5 + (i - 2) * .625, 3.79, wallAt + .02), k: 0, v: 0, to: 0, lift: 0 };
   });
-  let pick = GARAGE.length - 1;
+  let words = 0, near = -1;
+  const paint = i => { drawPoster(posters[i].c, i, words); posters[i].tex.needsUpdate = true; };
+  const paintPosters = lang => { if (lang !== undefined) words = lang; posters.forEach((_, i) => paint(i)); };
+  window.POSTERS.forEach((c, i) => {
+    const im = new Image();
+    im.onload = () => {   // a page opened from a file may not hand its images to WebGL: the poster then keeps its big number on a plain ground
+      const g = document.createElement('canvas').getContext('2d'); g.drawImage(im, 0, 0);
+      try { g.getImageData(0, 0, 1, 1); } catch { return; }
+      c.art = im; paint(i);
+    };
+    im.src = `posters/${c.file}.webp`;
+  });
+  const take = (i, instant) => {   // i comes off the wall, every other one goes back; -1 sends all back
+    const go = snap => posters.forEach((o, j) => { o.to = +(j === i); if (snap) { o.k = o.to; o.v = 0; } });
+    if (!reduce || instant) return go(instant);
+    view.style.opacity = 0; setTimeout(() => { go(true); view.style.opacity = ''; }, 200);   // no flight: the picture fades
+  };
+  const still = new T.Quaternion(), fwd = new T.Vector3(), out = new T.Vector3();
+  const placePosters = dt => {
+    const f = frame(0), d = cam.position.distanceTo(look) * .5, tall = Math.min(f.h * .86, f.w * .86 * PH / PW) * 2 * d * TAN / H / PH;
+    cam.getWorldDirection(fwd); out.copy(cam.position).addScaledVector(fwd, d);
+    posters.forEach((o, i) => {
+      for (let n = 0; n < 2; n++) { o.v += (90 * (o.to - o.k) - 19 * o.v) * dt / 2; o.k += o.v * dt / 2; }   // a spring with no bounce: it can be sent back halfway
+      if (Math.abs(o.to - o.k) < .0005 && Math.abs(o.v) < .005) { o.k = o.to; o.v = 0; }
+      o.lift += ((i === near && !reduce ? .09 : 0) - o.lift) * (1 - Math.exp(-dt * 14));
+      const m = o.mesh; m.castShadow = o.k < .1; m.position.copy(o.home); m.position.z += o.lift; m.position.lerp(out, o.k);
+      m.quaternion.copy(still).slerp(cam.quaternion, o.k);
+      m.scale.setScalar(1 + (tall - 1) * o.k);
+      const own = tk.dark ? .3 : .12, lit = own + (.92 - own) * o.k;   // held up, it is read: its own light, whatever the room does
+      o.m.emissiveIntensity = lit; o.m.color.setScalar(1 - .9 * o.k);
+    });
+  };
+  const posterBox = i => {   // where a poster is on the screen: x, y, width, height
+    const xs = [], ys = [], { mesh } = posters[i]; mesh.updateMatrixWorld();
+    for (const x of [-PW / 2, PW / 2]) for (const y of [-PH / 2, PH / 2]) { v.set(x, y, 0).applyMatrix4(mesh.matrixWorld).project(cam); xs.push((v.x + 1) / 2 * W); ys.push((1 - v.y) / 2 * H); }
+    const x = Math.min(...xs), y = Math.min(...ys); return [x, y, Math.max(...xs) - x, Math.max(...ys) - y];
+  };
 
   /* ── Lamp, sakura branch in a vase, a letter stamped with the seal ── */
   const lampG = group(world, 1.02, D, -.8); lampG.rotation.y = 2.36; rough.push(lampG);
@@ -338,21 +346,18 @@ window.createDesk = function (view, { reduce, tokens, progress, frame, onHot, on
   hit(1, 1.9, 1.6, .4, 0, D + .8, -.6);
   hit(2, .95, .85, .85, 1.42, D + .35, -.4);
   hit(3, 1.14, .18, .95, 0, .09, .12, sushiG);
-  hit(4, .8, .4, .6, -1.42, D + .15, .52);
-  hit(5, 1.35, .14, .5, 0, D + .07, .3);
-  hit(6, .85, 1.25, .6, 0, 1.6, 1.32); hit(6, .62, .72, .62, 0, 2.42, 1.24);   // torso and head: the chair is not me
-  parked.forEach((g, i) => hit(10 + i, 3.4, 3, 7.6, 0, 1.5, 0, g));              // from 10 on: the cars of the garage
-  const anchors = [null, [0, D + 1.56, -.6], [1.42, D + .66, -.48], [1.78, D + .16, .5], [-1.42, D + .34, .52], [.25, D + .1, .22], [0, 2.78, 1.24]].map(a => a && new T.Vector3(...a));
-  const loose = { 2: hatG, 3: sushiG, 4: carG };   // these rise a little under the pointer
+  hit(4, 1.35, .14, .5, 0, D + .07, .3);
+  hit(5, .85, 1.25, .6, 0, 1.6, 1.32); hit(5, .62, .72, .62, 0, 2.42, 1.24);   // torso and head: the chair is not me
+  const anchors = [null, [0, D + 1.36, -.6], [1.42, D + .66, -.48], [1.78, D + .16, .5], [.25, D + .1, .22], [0, 2.78, 1.24]].map(a => a && new T.Vector3(...a));
+  const loose = { 2: hatG, 3: sushiG };   // these rise a little under the pointer
 
   /* ── Camera: one spot per section. dir is where it stands from its subject; r and h are the half
         width and half height the subject needs, so the distance follows the free space of the page. ── */
   const STOPS = [
-    { dir: [5.2, 3.3, 6.3], look: [.05, 1.85, .25], r: 2.1, h: 1.55 },
+    { dir: [5.2, 3.1, 6.6], look: [.12, 2.17, .1], r: 2.15, h: 2 },
     { dir: [.45, 1.9, 4.0], look: [0, 2.45, -.6], r: 1.0, h: .6 },   // over the shoulder, high enough for the head to stay off the screen
     { dir: [2.6, 1.1, 1.15], look: [1.42, 1.92, -.46], r: .95, h: .72 },
     { dir: [1.2, 1.5, 2.1], look: [1.38, 1.6, .47], r: .9, h: .6 },
-    { dir: [1.5, .42, 1.3], look: [GX, 1.3, OUT - 1.2], r: 4.1, h: 2.1 },   // the garage: the picked car, out of its bay
     { dir: [2.0, 2.3, .5], look: [.05, 1.6, .32], r: .95, h: .62 },
     { dir: [3.0, .45, -1.0], look: [0, 2.1, 1.15], r: .95, h: .95 },
   ].map(s => ({ dir: new T.Vector3(...s.dir).normalize(), look: new T.Vector3(...s.look), r: s.r, h: s.h }));
@@ -389,13 +394,9 @@ window.createDesk = function (view, { reduce, tokens, progress, frame, onHot, on
     for (const n in lights) lights[n].intensity += (L[n] - lights[n].intensity) * k;
     shiny.forEach(m => { m.envMapIntensity += (L.env - m.envMapIntensity) * k; });
     if (strip) strip.emissiveIntensity = lamp.intensity / LIGHT.dark.lamp;   // the light strip is off with the lamp
-    garage.visible = p > 3.02 && p < 4.98;
-    const roll = reduce ? 1 : 1 - Math.exp(-dt * 7);
-    parked.forEach((g, i) => { g.position.z += ((i === pick ? OUT : 0) - 1.2 - g.position.z) * roll; });
-    STOPS[4].look.x += (GX + parked[pick].position.x - STOPS[4].look.x) * roll;
     for (const i in loose) loose[i].position.y += (D + (+i === hot && !reduce ? .07 : 0) - loose[i].position.y) * (1 - Math.exp(-dt * 14));
     // at the contact spot the figure turns to the visitor and raises a hand
-    wave += (Math.min(1, Math.max(0, (p - 5.4) / .5)) - wave) * k;
+    wave += (Math.min(1, Math.max(0, (p - 4.4) / .5)) - wave) * k;
     const w = wave * wave * (3 - 2 * wave), type = reduce ? 0 : Math.sin(t * 9) * .035 * (1 - w);
     head.rotation.y = -w * .95; head.rotation.x = -w * .06; body.rotation.y = -w * .3;
     arms.forEach(({ sh, el, s }) => {
@@ -403,9 +404,9 @@ window.createDesk = function (view, { reduce, tokens, progress, frame, onHot, on
       sh.rotation.set(.9 + u, 0, s * -.24 * (1 - u));
       el.rotation.set(.45 * (1 - u) + type * s + u * (1.24 + (reduce ? 0 : Math.sin(t * 6.5) * .28)), 0, 0);
     });
-    pose();
+    pose(); placePosters(dt);
     renderer.render(scene, cam);
-    onTick(p);
+    onTick(p, Math.max(...posters.map(o => o.k)));
   };
 
   const size = () => {
@@ -415,7 +416,7 @@ window.createDesk = function (view, { reduce, tokens, progress, frame, onHot, on
   };
   const retheme = () => {
     tk = tokens();
-    pinkMat.color.set(tk.sakura); petalMat.color.set(tk.sakura); rim.color.set(tk.sakura); rugMat.color.set(tk.card).convertSRGBToLinear(); slabMat.color.set(tk.card).convertSRGBToLinear(); hankoMat.color.set(tk.hanko);
+    pinkMat.color.set(tk.sakura); petalMat.color.set(tk.sakura); rim.color.set(tk.sakura); rugMat.color.set(tk.card).convertSRGBToLinear(); hankoMat.color.set(tk.hanko);
     if (pinkKey) pinkKey.color.set(tk.sakura).convertSRGBToLinear();
     drawScreen(); drawLetter();
   };
@@ -425,8 +426,7 @@ window.createDesk = function (view, { reduce, tokens, progress, frame, onHot, on
   const ray = new T.Raycaster(), ndc = new T.Vector2();
   const hitAt = e => {
     ndc.set(e.clientX / W * 2 - 1, -(e.clientY / H) * 2 + 1); ray.setFromCamera(ndc, cam);
-    const h = ray.intersectObjects(hits)[0], i = h ? h.object.userData.i : -1;
-    return i >= 10 && !garage.visible ? -1 : i;
+    const h = ray.intersectObjects(hits)[0]; return h ? h.object.userData.i : -1;
   };
   let down = null;
   view.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; px = e.clientX / W * 2 - 1; py = e.clientY / H * 2 - 1; setHot(hitAt(e)); });
@@ -434,11 +434,37 @@ window.createDesk = function (view, { reduce, tokens, progress, frame, onHot, on
   view.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
   view.addEventListener('pointerup', e => {
     const tap = down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 8; down = null;
-    if (tap) { const i = hitAt(e); if (i >= 10) onCar(i - 10); else if (i > 0) onPick(i); }
+    if (tap) { const i = hitAt(e); if (i > 0) onPick(i); }
   });
   addEventListener('resize', size);
-  document.fonts?.ready.then(() => { engrave(); drawScreen(); drawLetter(); });
-  size(); engrave(); drawLetter(); pose(); requestAnimationFrame(tick);
+  document.fonts?.ready.then(() => { engrave(); drawScreen(); drawLetter(); paintPosters(); });
+  size(); engrave(); drawLetter(); paintPosters(); pose(); requestAnimationFrame(tick);
   // ponytail: draws every frame, even when nothing moves. Draw on change only if a phone's battery asks for it.
-  return { retheme, setScreen: drawScreen, setCar: i => { pick = i; }, setHot, project, size };
+  return { retheme, setScreen: drawScreen, paintPosters, take, posterBox, setNear: i => { near = i; }, setHot, project, size };
+};
+
+// The five car posters on the wall above the desk: an easter egg. createDesk hangs them and brings them forward.
+// drawPoster(canvas, i, lang) paints poster i. A new car is one entry of POSTERS and one image, 9:16, in posters/.
+// The images are Loan's, made with an image generator, and shown as they are; the words are added here, in both languages.
+window.POSTERS = [
+  { y: '2021', name: ['BMW 1 Series', 'BMW Série 1'], note: ['Dark grey', 'Gris foncé'], big: '1', file: '2021-1-series', ground: '#2D3644', ink: '#EDEAE4' },
+  { y: '2024', name: ['BMW 4 Series', 'BMW Série 4'], note: ['Gran Coupé', 'Gran Coupé'], big: '4', file: '2024-4-series', ground: '#152A47', ink: '#EDEAE4' },
+  { y: '2025', name: ['BMW 1 Series', 'BMW Série 1'], note: ['White', 'Blanc'], big: '1', file: '2025-1-series', ground: '#C4B9BB', ink: '#2B2326' },
+  { y: '2024', name: ['BMW iX1', 'BMW iX1'], note: ['Grey', 'Gris'], big: 'iX1', file: '2024-ix1', ground: '#1E2F52', ink: '#EDEAE4' },
+  { y: '2025', name: ['BMW i4', 'BMW i4'], note: ['Black', 'Noir'], big: 'i4', file: '2025-i4', ground: '#152541', ink: '#EDEAE4' },
+];
+window.drawPoster = (canvas, i, lang) => {
+  const g = canvas.getContext('2d'), W = 900, H = 1600, F = 28, p = window.POSTERS[i], sans = 'Geist, ui-sans-serif, system-ui, sans-serif';
+  const [make, ...rest] = p.name[lang].split(' '), model = rest.join(' ');
+  const fit = (txt, size, wide) => { do { g.font = `600 ${size}px ${sans}`; size -= 4; } while (g.measureText(txt).width > wide); };
+  const line = (txt, y, size, weight, gap) => { g.font = `${weight} ${size}px ${sans}`; g.letterSpacing = `${gap}px`; g.fillText(txt, W / 2 + ('letterSpacing' in CanvasRenderingContext2D.prototype ? gap / 2 : 0), y); g.letterSpacing = '0px'; };
+  canvas.width = W + 2 * F; canvas.height = H + 2 * F;
+  g.fillStyle = '#0C0C0E'; g.fillRect(0, 0, canvas.width, canvas.height); g.translate(F, F);   // the frame, around the whole picture
+  g.beginPath(); g.rect(0, 0, W, H); g.clip();
+  g.fillStyle = p.ground; g.fillRect(0, 0, W, H);
+  g.fillStyle = p.ink; g.textAlign = 'center';
+  if (p.art) { const k = Math.max(W / p.art.naturalWidth, H / p.art.naturalHeight), w = p.art.naturalWidth * k, h = p.art.naturalHeight * k; g.drawImage(p.art, (W - w) / 2, (H - h) / 2, w, h); }
+  else { g.globalAlpha = .5; fit(p.big, 760, W - 160); g.fillText(p.big, W / 2, 1080); g.globalAlpha = 1; }
+  line(make, 160, 46, 500, 18); line(model, 256, 72, 500, 12); line(p.y, 334, 44, 500, 12);
+  g.globalAlpha = .6; g.fillRect(W / 2 - 70, 384, 140, 3); g.globalAlpha = 1;
 };
