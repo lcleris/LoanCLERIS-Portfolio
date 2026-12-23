@@ -88,7 +88,7 @@ Status of this file (2026-12-17): the colours, type, motion and components marke
 
 ## Overview
 
-Yozakura: cherry blossoms viewed at night. A dark gray ground, large quiet type, and one blossom pink. The page is built like a set of framed objects, with its structure left visible: container rails, hatched separators, hard 4px corners, a fine grain on the ground. Colour and softness are spent in few places, on purpose: the blossom pink as whole fields, the round "liquid" shape on the two controls that move like liquid.
+Yozakura: cherry blossoms viewed at night. A dark gray ground, large quiet type, and one blossom pink. The page is built like a set of framed objects, with its structure left visible: container rails, hatched separators, hard 4px corners. Colour and softness are spent in few places, on purpose: the blossom pink as whole fields, the round "liquid" shape on the two controls that move like liquid.
 
 What the visitor meets are real things from Loan's life: the hanko seal, the engraved chopsticks, photos of the places worked and studied in. Decoration that could sit on anyone's site is refused.
 
@@ -143,8 +143,8 @@ Three families: Geist for everything in Latin script, Geist Mono for labels and 
 
 ## Layout
 
-- The page is five panels: intro, experience, background, stack, contact. Each panel is `min-height: var(--panel-h)` with `scroll-snap-align: start`, content vertically centred, padding `5.5rem` top and `3.5rem` bottom.
-- Scroll snap is native CSS on `<html>`: `y mandatory` when the viewport is at least `--breakpoint-wide` wide and 681px tall, `y proximity` otherwise. The 681px height has no token yet (`GAPS.md`), so the site applies the width condition alone. No scroll library, no scroll listener that moves the page.
+- The page is five panels: intro, experience, background, stack, contact. Each panel is `min-height: var(--panel-h)`, content vertically centred, padding `5.5rem` top and `3.5rem` bottom.
+- Scroll snap: one gesture is one stop, at every window size. A finger is snapped by native CSS: `y mandatory` on `<html>`, and each stop has `scroll-snap-align: start` and `scroll-snap-stop: always`. A wheel or a trackpad is moved by `src/rooms/snap.ts`, because the browser takes one notch of a wheel back to where it came from. A text taller than the window scrolls to its end before the next stop. Under reduced motion nothing snaps. No scroll library, and no other wheel or scroll listener that moves the page.
 - Content sits in a container `var(--container)` wide with side padding `max(var(--gutter), env(safe-area-inset-left))` and the same on the right.
 - Spacing uses multiples of `var(--spacing)` (4px): 1, 2, 3, 4, 6, 8, 12, 16, 24. Fluid gaps between columns use `clamp()` with both ends on that scale.
 - One breakpoint: `--breakpoint-wide` (821px). The class variants are `wide:` from 821px and `max-wide:` at 820px and below. From `wide` a panel may use two columns; below it every panel is one column. In a `.css` file, write `@media (width >= theme(--breakpoint-wide))`.
@@ -159,7 +159,7 @@ Three families: Geist for everything in Latin script, Geist Mono for labels and 
 
 Flat. No `box-shadow` for elevation anywhere. Depth comes from tone (`--card` on `--background`), from a 1px `--border` outline, and from layering (a photo behind text, the branch behind the showpiece). The single soft light on the page is `--glow` behind the hero showpiece.
 
-The ground carries a fine monochrome grain at `--grain-opacity` (built in `prototype/`, not reviewed).
+The ground is flat: no grain and no noise (Loan, 2026-12-23).
 
 ## Shapes
 
@@ -233,7 +233,7 @@ Do:
 Don't:
 
 - No glass: no `backdrop-filter` on surfaces, no translucent frosted cards.
-- No gradient text, no neon or coloured `box-shadow`, no glow apart from the single `--glow`.
+- No gradient text, no neon or coloured `box-shadow`, no glow apart from the single `--glow`. One exception, inside the 3D scene: the logos of the companies are neon signs on the walls of their rooms (`src/rooms/signs.ts`). The page around the scene has none.
 - No pill-shaped cards, no rounded-square icon tiles, no grid of identical feature cards.
 - No skill percentages or progress bars, no typewriter effect, no star ratings.
 - No emoji as icons, no stock illustration, no invented testimonial, client or project.
@@ -250,4 +250,4 @@ Don't:
 - `--sakura` and `--brand` hold the same value in the dark theme and different values in the light theme. Choose by usage: `--sakura` fills a surface, `--brand` colours text and thin marks.
 - `--faint` fails contrast for reading text in both themes. A date, a label or a link in `--faint` is a defect; use `--muted-foreground`.
 - The two light-theme blocks in `styles/tokens.css` hold the same values twice. A change to one is made to both in the same edit.
-- Rails, hatch, grain, the 4px frame radius and the Photo backdrop have not been seen by Loan in a build. Do not treat them as settled when Loan's feedback contradicts them.
+- Rails, hatch, the 4px frame radius and the Photo backdrop have not been seen by Loan in a build. Do not treat them as settled when Loan's feedback contradicts them.

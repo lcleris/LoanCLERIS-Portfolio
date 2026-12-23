@@ -98,15 +98,6 @@
     font: 400 var(--text-body) / var(--text-body--line-height) var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
-  body::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    opacity: var(--grain-opacity);
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
   ::selection {
     background: var(--sakura);
     color: var(--sakura-foreground);
@@ -153,6 +144,22 @@
   }
   @media (prefers-reduced-motion: reduce), (scripting: none) {
     min-height: 0;
+  }
+}
+/* One swipe is one stop. The area is as tall as the text (`--rest`, from src/rooms/page.ts), so
+   a text taller than the window still scrolls. src/rooms/snap.ts sets `data-snap`. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-snap] {
+    scroll-snap-type: y mandatory;
+  }
+  [data-snap] [data-stop]::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--rest);
+    pointer-events: none;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
   }
 }
 @utility stop-short {

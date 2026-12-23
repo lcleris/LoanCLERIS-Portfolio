@@ -8,9 +8,9 @@ const JOBS = [
     company: "Vertuoza",
     id: "vertuoza",
     sector: () => m.experience_vertuoza_sector(),
-    startYear: () => m.experience_now(),
+    startYear: () => "2026",
     text: () => m.experience_vertuoza_text(),
-    when: () => m.experience_now(),
+    when: () => "2026 →",
   },
   {
     city: "Tournai, BE",
@@ -19,7 +19,7 @@ const JOBS = [
     sector: () => m.experience_masana_sector(),
     startYear: () => "2023",
     text: () => m.experience_masana_text(),
-    when: () => "2023 →",
+    when: () => "2023 – 26",
   },
   {
     city: "Paris",
@@ -35,9 +35,9 @@ const JOBS = [
     company: "Candriam",
     id: "candriam",
     sector: () => m.experience_candriam_sector(),
-    startYear: () => "2019",
+    startYear: () => "2020",
     text: () => m.experience_candriam_text(),
-    when: () => "2019 – 20",
+    when: () => "2020",
   },
   {
     city: "Paris",

@@ -1,61 +1,10 @@
 import type { Leg } from "./journey"
-import type { Shot } from "./stops"
 import type { PerspectiveCamera } from "three"
 
 import { mix, seg, smooth } from "./journey"
-import { STOPS, WIDE } from "./stops"
+import { STOPS } from "./stops"
 
 const DEGREE = Math.PI / 180
-
-const shotsOf = ({ from, to }: Leg) => {
-  const a = STOPS[from]
-  const b = STOPS[to]
-  const shots: (readonly [number, Shot])[] = []
-
-  if (!a || !b) {
-    return shots
-  }
-
-  if (a.room === b.room) {
-    shots.push([0.14, a.rest], [0.92, b.rest])
-
-    return shots
-  }
-
-  shots.push([0.1, a.rest])
-
-  if (a.leave) {
-    shots.push([0.3, a.leave])
-  }
-
-  shots.push([0.54, WIDE])
-
-  if (b.arrive) {
-    shots.push([0.82, b.arrive])
-  }
-
-  shots.push([1, b.rest])
-
-  return shots
-}
-
-const valueAt = (
-  shots: readonly (readonly [number, Shot])[],
-  way: number,
-  index: 0 | 1 | 2 | 3 | 4 | 5
-) => {
-  const after = shots.findIndex(([at]) => at > way)
-  const next = shots[after]
-  const last = shots[after === -1 ? shots.length - 1 : after - 1]
-
-  if (!last) {
-    return next?.[1][index] ?? 0
-  }
-
-  return next
-    ? mix(last[1][index], next[1][index], smooth(seg(way, last[0], next[0])))
-    : last[1][index]
-}
 
 interface Look {
   height: number
@@ -69,13 +18,21 @@ export const point = (
   camera: PerspectiveCamera,
   { height, leg, lean, narrow, width }: Look
 ) => {
-  const shots = shotsOf(leg)
-  const x = valueAt(shots, leg.way, 0)
-  const y = valueAt(shots, leg.way, 1)
-  const z = valueAt(shots, leg.way, 2)
-  const tall = valueAt(shots, leg.way, 3)
-  const turn = (valueAt(shots, leg.way, 4) + lean.x * 11) * DEGREE
-  const rise = (valueAt(shots, leg.way, 5) + lean.y * 5) * DEGREE
+  const a = STOPS[leg.from]?.rest
+  const b = STOPS[leg.to]?.rest
+
+  if (!a || !b) {
+    return
+  }
+
+  // Straight from one rest to the next: the room changes, the camera comes no closer.
+  const way = smooth(seg(leg.way, 0.14, 0.92))
+  const x = mix(a[0], b[0], way)
+  const y = mix(a[1], b[1], way)
+  const z = mix(a[2], b[2], way)
+  const tall = mix(a[3], b[3], way)
+  const turn = (mix(a[4], b[4], way) + lean.x * 11) * DEGREE
+  const rise = (mix(a[5], b[5], way) + lean.y * 5) * DEGREE
   const aspect = width / height
 
   const view =

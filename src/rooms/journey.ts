@@ -111,12 +111,29 @@ export const legAt = (position: number, stops: number) => {
   } satisfies Leg
 }
 
+/**
+ * A text leaves while its room comes apart, and the next one comes with the walls of its own.
+ * The way back is the same change played backwards, so the two halves mirror each other.
+ */
 export const copyOpacity = (index: number, { from, to, way }: Leg) => {
   if (index === from) {
-    return from === to ? 1 : 1 - smooth(seg(way, 0.12, 0.3))
+    return from === to ? 1 : 1 - smooth(seg(way, 0.14, 0.4))
   }
 
-  return index === to ? smooth(seg(way, 0.88, 0.99)) : 0
+  return index === to ? smooth(seg(way, 0.6, 0.86)) : 0
+}
+
+/** How far a text is from its place, from -1 (above) to 1 (below): it goes the way of the page. */
+export const copyShift = (index: number, leg: Leg) => {
+  const { from, to } = leg
+
+  if (from === to || !(index === from || index === to)) {
+    return 0
+  }
+
+  const away = 1 - copyOpacity(index, leg)
+
+  return (index === from ? -away : away) * Math.sign(to - from)
 }
 
 export const roomChange = (way: number) => {

@@ -109,7 +109,7 @@ def select(group):
     bpy.context.view_layer.objects.active = group[0]
 
 
-def bake(group, name, size):
+def bake(group, name, size, margin=None):
     """Bakes one joined copy: Blender bakes the whole picture once for each object."""
     copies = []
     for item in group:
@@ -132,15 +132,19 @@ def bake(group, name, size):
         node.image = image
         material.node_tree.nodes.active = node
         targets.append((material, node))
-    bpy.ops.object.bake(type="COMBINED", pass_filter={"DIRECT", "INDIRECT", "DIFFUSE", "EMIT"}, margin=max(4, size // 256))
+    bpy.ops.object.bake(type="COMBINED", pass_filter={"DIRECT", "INDIRECT", "DIFFUSE", "EMIT"}, margin=max(4, size // 256) if margin is None else margin)
     for material, node in targets:
         material.node_tree.nodes.remove(node)
     pixels = np.empty(size * size * 4, np.float32)
     image.pixels.foreach_get(pixels)
-    np.save(f"{OUT}/{ROOM}-{name}.npy", pixels.reshape(size, size, 4)[::-1, :, :3].astype(np.float16))
     bpy.data.objects.remove(copy)
     for item, was in zip(group, hidden):
         item.hide_render = was
+    return pixels.reshape(size, size, 4)[::-1, :, :3].astype(np.float16)
+
+
+def save(name, light):
+    np.save(f"{OUT}/{ROOM}-{name}.npy", light)
 
 
 walls = [o for name, o in objects.items() if name in SHELL]
@@ -164,11 +168,31 @@ if "display" in objects:
         co = mesh.vertices[loop.vertex_index].co
         layer.data[loop.index].uv = (math.asin(co.x / radius) / half / 2 + 0.5, (co.z - low) / (high - low))
 
-bake(walls, "shell", ATLAS // 2)
-bake(standing, "things", ATLAS)
+# Baked without the thing beside it that moves in the page: its shadow would stay behind.
+APART = (("rug", "chair"), ("luna", "luna-head"), ("luna-head", "luna"), ("cat", "head"), ("head", "cat"))
+
+
+def hangs(name, root):
+    carrier = kit.things[name]["on"]
+    return name == root or bool(carrier) and hangs(carrier, root)
+
+
+save("shell", bake(walls, "shell", ATLAS // 2))
+light = bake(standing, "things", ATLAS)
+for still, root in APART:
+    if still in objects and root in objects:
+        moving = [o for name, o in objects.items() if name != still and hangs(name, root)]
+        for item in moving:
+            item.hide_render = True
+        # Two pixels past the edge, and no further: the next island starts at three.
+        alone = bake([objects[still]], still, ATLAS, 2)
+        light = np.where(alone.max(2, keepdims=True) > 0, alone, light)
+        for item in moving:
+            item.hide_render = False
+save("things", light)
 for item in objects.values():
     item.hide_render = item not in walls
-bake(walls, "empty", ATLAS // 2)
+save("empty", bake(walls, "empty", ATLAS // 2))
 
 # Every object hangs from an empty at the point it stands on: compression may move a mesh, never
 # the empty, and the site scales and turns the empties.
@@ -189,12 +213,21 @@ for name, item in objects.items():
     if carrier:
         pivots[name].parent = pivots[carrier]
         pivots[name].matrix_parent_inverse = pivots[carrier].matrix_world.inverted()
+    # After the bake: it joins copies of the objects, and that breaks their shapes.
+    thing = kit.things[name]
+    if thing["shapes"]:
+        item.shape_key_add(name="rest")
+    for shape, move in thing["shapes"].items():
+        key = item.shape_key_add(name=shape, from_mix=False)
+        for point in key.data:
+            point.co = Vector(move(*(point.co / thing["scale"]))) * thing["scale"]
 select([*objects.values(), *pivots.values()])
 bpy.ops.export_scene.gltf(
     filepath=f"{OUT}/{ROOM}.glb",
     export_format="GLB",
     use_selection=True,
     export_normals=False,
+    export_morph_normal=False,
     export_materials="NONE",
     export_yup=True,
 )

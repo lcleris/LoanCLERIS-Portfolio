@@ -1,6 +1,8 @@
 import math
+import os
 
 import bmesh
+import bpy
 import numpy as np
 from kit import *
 
@@ -43,8 +45,9 @@ def desk():
         box(0.66, 0.03, 0.215, 0, -0.49, 0.07 + i * 0.245, 0xFFFFFF, 0.012)
         box(0.24, 0.04, 0.035, 0, -0.515, 0.19 + i * 0.245, PINK, 0.014)
     tower()
-    cat("cat", (1.42, 1.38, 1.75), on="drawers")
-    office_chair("chair", (-1.0, 0.08, 0), 28, SUN)
+    cat("cat", (1.42, 1.43, 1.75), on="drawers")
+    jinx_chair((-0.92, -0.02, 0), 217)
+    loan()
     thing("shelf", (-1.82, 1.12, 1.62))
     box(0.3, 1.36, 0.05, 0, 0, 0, WHITE, 0.018)
     books(0, -0.63, 0.05, ((0.07, 0.34, VIOLET), (0.05, 0.3, WHITE), (0.08, 0.37, CORAL), (0.06, 0.32, MINT), (0.07, 0.28, SUN), (0.05, 0.35, INK)))
@@ -66,6 +69,7 @@ def desk():
         lathe([(0.09, 0), (0.098, 0.022), (0.09, 0.044)], 0, 0.08, 0.11 + i * 0.066, WOOD)
     tube([(0.2, -0.12, 0.87), (0.2, -0.12, 0.66)], 0.008, INK, 6)
     ball(0.062, 0.2, -0.12, 0.6, CORAL)
+    luna("luna", (1.33, -0.92, 0.94), 42, on="post", scale=1.04)
     thing("bowl", (0.42, -1.5, 0))
     lathe([(0, 0), (0.17, 0), (0.14, 0.09), (0.115, 0.09), (0.1, 0.04), (0, 0.04)], 0, 0, 0, SUN)
     ball(0.105, 0, 0, 0.035, CORAL, (1, 1, 0.45))
@@ -330,6 +334,31 @@ def home_care():
     plant("plant", (-1.62, -1.6, 0), 0x2F78B4, 8, 1.1)
 
 
+def wrapped(drawing, colours, r, width, middle, z):
+    """A flat drawing laid around a drum of radius `r`, one colour for each of its paths."""
+    before = set(bpy.data.objects)
+    bpy.ops.import_curve.svg(filepath=os.path.join(os.path.dirname(os.path.abspath(__file__)), drawing))
+    paths = sorted(set(bpy.data.objects) - before, key=lambda path: path.name)
+    for path in paths:
+        path.data.resolution_u = 4
+    bpy.context.view_layer.update()
+    corners = [corner for path in paths for corner in path.bound_box]
+    left, right, low = min(c[0] for c in corners), max(c[0] for c in corners), min(c[1] for c in corners)
+    size = width / (right - left)
+    for path, colour in zip(paths, colours, strict=True):
+        bm = bmesh.new()
+        bm.from_mesh(path.to_mesh())
+        for v in bm.verts:
+            a = math.radians(middle) + ((v.co.x - left) * size - width / 2) / r
+            v.co = (r * math.cos(a), r * math.sin(a), z + (v.co.y - low) * size)
+        bm.normal_update()
+        for face in bm.faces:
+            if face.normal.dot(face.calc_center_median() * Vector((1, 1, 0))) < 0:
+                face.normal_flip()
+        put(bm, colour)
+        bpy.data.objects.remove(path)
+
+
 def reactor():
     WALL, GLOW = 0x3C4CC8, 0x3FE0FF
 
@@ -356,6 +385,8 @@ def reactor():
     thing("pool", (0.12, -0.12, 0))
     lathe([(1.08, 0), (1.27, 0), (1.27, 0.34), (1.24, 0.38), (1.1, 0.38), (1.08, 0.34), (1.08, 0)], 0, 0, 0, WHITE, n=72)
     cyl(1.1, 0.02, 0, 0, 0.25, lit(0x18A8E8, 1.5), 0, n=64)
+    # Loan worked for Framatome too: its logo is on the wall of the pool, for whoever looks.
+    wrapped("framatome.svg", (0x09357A, 0x09357A, 0xFE5815), 1.276, 1.05, -82, 0.1)
     for i in range(-4, 5):
         for j in range(-4, 5):
             if i * i + j * j < 19:
@@ -746,7 +777,7 @@ def kitchen():
         cyl(0.13, 0.09, 0, y, 1.24, INK, 0.02, (0, 90, 0))
         cyl(0.05, 0.1, 0, y, 1.235, SUN, 0.01, (0, 90, 0))
     box(0.05, 0.03, 0.05, 0.1, -0.262, 1.1, lit(0xFF4B4B, 4), 0.008)
-    thing("live", (-1.42, 1.94, 2.58))
+    thing("live", (-1.42, 1.94, 1.5))
     box(0.8, 0.12, 0.3, 0, 0, 0, INK, 0.04)
     box(0.7, 0.03, 0.2, 0, -0.06, 0.05, lit(0xFF5A52, 1.7), 0.02)
     ball(0.045, -0.24, -0.075, 0.15, lit(0xFFFFFF, 2), (1, 0.3, 1))
@@ -886,23 +917,38 @@ def workshop():
             for k in range(3):
                 box(0.012, 0.29, 0.1, -0.31 + i * 0.2 + k * 0.05, 0, 0.245 + j * 0.135, 0xE9F3FF, 0)
     box(0.13, 0.24, 0.22, -0.44, 0, 0.22, WHITE, 0.02)
-    thing("snake", (0.22, 1.46, 0.92), on="bench")
-    coil = [(0.19 * (1 - k * 0.35) * math.cos(k * 14), 0.19 * (1 - k * 0.35) * math.sin(k * 14), 0.05 + k * 0.3) for k in np.linspace(0, 1, 60)]
-    tube(coil[:32], 0.05, 0x4584D6, 14)
-    tube(coil[30:], 0.05, SUN, 14)
-    ball(0.075, *coil[-1], SUN, (1.25, 1, 0.8), (0, 0, 80))
-    for s in (-0.03, 0.03):
-        ball(0.014, coil[-1][0] + s, coil[-1][1] - 0.06, coil[-1][2] + 0.03, INK)
-    thing("vue", (0.78, 1.55, 0.92), on="bench")
-    outer = [(0, 0), (0.29, 0.5), (0.17, 0.5), (0, 0.2), (-0.17, 0.5), (-0.29, 0.5)]
-    prism(outer, 0.12, 0x41B883, 0.012)
-    prism([(0, 0.215), (0.16, 0.5), (0.07, 0.5), (0, 0.375), (-0.07, 0.5), (-0.16, 0.5)], 0.12, 0x35495E, 0.008)
-    thing("vice", (1.42, 1.3, 0.92), -20, on="bench")
-    box(0.26, 0.3, 0.07, 0, 0, 0, SLATE, 0.015)
-    box(0.22, 0.09, 0.22, 0, -0.11, 0.06, SLATE)
-    box(0.22, 0.09, 0.22, 0, 0.1, 0.06, SLATE)
-    tube([(0, -0.3, 0.17), (0, 0.1, 0.17)], 0.024, 0xCFC3E6, 10)
-    tube([(-0.12, -0.29, 0.17), (0.12, -0.29, 0.17)], 0.014, CORAL, 8)
+    thing("crab", (0.2, 1.36, 0.92), -14, on="bench")
+    RUST = 0xF0642E
+    ball(0.17, 0, 0, 0.16, RUST, (1.35, 0.85, 0.72))
+    for k in range(7):
+        a = math.radians(30 + k * 20)
+        ball(0.035, 0.215 * math.cos(a), 0.02, 0.16 + 0.125 * math.sin(a), RUST, (1, 1.4, 1), n=14)
+    for s in (-1, 1):
+        for k in range(3):
+            tube(curve([(s * 0.14, -0.02 + k * 0.05, 0.1), (s * 0.25, -0.04 + k * 0.07, 0.12), (s * 0.29, -0.05 + k * 0.08, 0.015)], 6), 0.02, 0xD9501F, 8)
+        tube(curve([(s * 0.18, -0.06, 0.16), (s * 0.29, -0.1, 0.2), (s * 0.29, -0.12, 0.3)], 6), 0.026, RUST, 8)
+        ball(0.07, s * 0.29, -0.12, 0.34, RUST, (0.9, 0.6, 1.05), n=14)
+        ball(0.045, s * 0.25, -0.12, 0.42, RUST, (0.55, 0.6, 1.2), (0, s * 18, 0), n=14)
+        ball(0.04, s * 0.33, -0.12, 0.415, RUST, (0.55, 0.6, 1.2), (0, -s * 18, 0), n=14)
+        ball(0.042, s * 0.06, -0.125, 0.22, INK, (1, 0.6, 1.15), n=14)
+        ball(0.014, s * 0.06 + 0.012, -0.152, 0.238, 0xFFFFFF, n=14)
+    tube(curve([(-0.035, -0.148, 0.15), (0, -0.155, 0.135), (0.035, -0.148, 0.15)], 6), 0.008, INK, 6)
+    thing("typescript", (0.78, 1.55, 0.92), on="bench")
+    box(0.5, 0.42, 0.5, 0, 0, 0, 0x3178C6, 0.045)
+    box(0.18, 0.03, 0.045, -0.105, -0.215, 0.27, 0xFFFFFF, 0.008)
+    box(0.05, 0.03, 0.21, -0.105, -0.215, 0.08, 0xFFFFFF, 0.008)
+    tube(curve([(0.185, -0.215, 0.262), (0.14, -0.215, 0.292), (0.075, -0.215, 0.275), (0.075, -0.215, 0.215), (0.125, -0.215, 0.187), (0.18, -0.215, 0.158), (0.175, -0.215, 0.1), (0.115, -0.215, 0.083), (0.06, -0.215, 0.115)], 6), 0.024, 0xFFFFFF, 10)
+    thing("palm", (1.36, 1.42, 0.92), on="bench")
+    cyl(0.25, 0.035, 0, 0, 0, SKY, 0.012)
+    ball(0.17, 0, 0, 0.035, 0xFFE0A3, (1.15, 1.15, 0.42))
+    trunk = [(0.02, 0, 0.09), (-0.03, 0, 0.2), (-0.02, 0, 0.32), (0.05, 0, 0.43)]
+    tube(curve(trunk, 6), 0.03, 0x9A6A48, 10)
+    for k in range(6):
+        a = math.radians(k * 60 + 20)
+        c, s = math.cos(a), math.sin(a)
+        ball(0.12, 0.05 + 0.1 * c, 0.1 * s, 0.445, LEAF, (1.15, 0.4, 0.22), (0, 24, math.degrees(a)), n=16)
+    for a, b in ((0.02, -0.04), (0.085, -0.03)):
+        ball(0.028, a, b, 0.41, CORAL, n=14)
     thing("git", (1.12, 1.93, 1.75))
     box(1.5, 0.05, 0.86, 0, 0, 0, INK, 0.03)
     for pts, colour in (([(-0.6, 0.2), (0.6, 0.2)], WHITE), ([(-0.35, 0.2), (-0.15, 0.44), (0.2, 0.44), (0.4, 0.2)], PINK), ([(-0.15, 0.44), (0.0, 0.66), (0.42, 0.66)], MINT)):
@@ -997,7 +1043,7 @@ def porch():
     thing("mat", (0.48, 1.16, 0.12), on="porch")
     box(0.86, 0.42, 0.03, 0, 0, 0, SUN, 0.012)
     box(0.74, 0.3, 0.032, 0, 0, 0, 0xE89A3C, 0.008)
-    cat("cat", (0.98, 1.2, 0.12), 12, True, on="porch")
+    cat("cat", (0.98, 1.2, 0.12), 12, "sit", on="porch")
     thing("parcels", (-0.22, 1.36, 0.0), 12)
     box(0.44, 0.38, 0.34, 0, 0, 0, WOOD, 0.015)
     box(0.07, 0.385, 0.345, 0, 0, 0, 0xFFF3DC, 0.012)

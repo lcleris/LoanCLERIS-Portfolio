@@ -486,49 +486,78 @@ const graduationCap: Figure = {
   swing: 0.42,
 }
 
-const LETTERS = new Map(
-  Object.entries({
-    A: ["010", "101", "111", "101", "101"],
-    C: ["011", "100", "100", "100", "011"],
-    E: ["111", "100", "110", "100", "111"],
-    N: ["111", "101", "101", "101", "101"],
-    R: ["110", "101", "110", "101", "101"],
-    S: ["011", "100", "010", "001", "110"],
-    T: ["111", "010", "010", "010", "010"],
-    X: ["101", "101", "010", "101", "101"],
-  })
-)
+const TILE = 0.215
+const FLOORS = [0.14, 0.74, 1.34] as const
+const PLATE = 25
+const TILES = PLATE * FLOORS.length
+const PLATE_COLOURS = [VIOLET, MINT, WHITE] as const
 
-const LINES = [
-  ["REACT", INK],
-  ["NEXT", PINK],
-  ["TS", VIOLET],
+/** What stands on the floors: floor, x, z, width, height, depth, colour. */
+const BLOCKS = [
+  // The infrastructure: containers.
+  [0, 2, 0, 0.18, 0.16, 0.18, SKY],
+  [0, 2, 2, 0.18, 0.16, 0.18, CORAL],
+  [0, 1, 2, 0.18, 0.16, 0.18, WHITE],
+  [0, -1, 2, 0.18, 0.16, 0.18, SUN],
+  // The API: its services.
+  [1, 1.5, -0.5, 0.34, 0.1, 0.58, INK],
+  [1, -1.5, 2, 0.13, 0.1, 0.13, WHITE],
+  [1, -0.5, 2, 0.13, 0.1, 0.13, SUN],
+  [1, 0.5, 2, 0.13, 0.1, 0.13, WHITE],
+  // The interface: a window with its three dots, a side bar, a picture and two cards.
+  [2, -2, -2, 0.09, 0.05, 0.09, CORAL],
+  [2, -1.4, -2, 0.09, 0.05, 0.09, SUN],
+  [2, -0.8, -2, 0.09, 0.05, 0.09, GREEN],
+  [2, -1.75, 0.5, 0.2, 0.05, 0.74, LILAC],
+  [2, 0.65, -0.35, 0.72, 0.05, 0.42, PINK],
+  [2, -0.1, 1.45, 0.34, 0.05, 0.28, SKY],
+  [2, 1.5, 1.45, 0.34, 0.05, 0.28, SKY],
 ] as const
 
-const PIXEL = 0.124
-
-const words: Figure = {
+// The data goes up through the floors, one key at each side the camera sees.
+const layers: Figure = {
   at: new Vector3(0.16, 0.112, 0.3),
-  live: ({ place }, _, time) => {
-    place.z += Math.sin(time * 1.4 + place.x * 2.4 + place.y) * 0.03
-  },
-  poses: build((add) => {
-    for (const [line, [word, colour]] of LINES.entries()) {
-      for (const [index, letter] of word.split("").entries()) {
-        for (const [x, y] of cellsOf(LETTERS.get(letter) ?? [])) {
-          add(
-            (index * 4 + x - 9) * PIXEL,
-            0.09 + ((2 - line) * 6 + y) * PIXEL,
-            0,
-            colour,
-            PIXEL * 0.97
-          )
-        }
-      }
+  live: ({ place, size }, i, time) => {
+    const floor = i < TILES ? Math.floor(i / PLATE) : BLOCKS[i - TILES]?.[0]
+
+    if (floor !== undefined) {
+      place.y += Math.sin(time * 1.1 + floor * 0.9) * 0.025
+
+      return
     }
-  }),
-  shadow: { radius: 1.08, y: 0.1145 },
-  swing: 0.1,
+
+    const way = (time * 0.32 + noise(i, 5)) % 1
+
+    place.y = mix(FLOORS[0], FLOORS[2], way)
+    size.multiplyScalar(clamp(Math.sin(way * Math.PI) * 4))
+  },
+  poses: [
+    ...FLOORS.flatMap((y, floor) =>
+      Array.from({ length: PLATE }, (_, i) => {
+        const x = (i % 5) - 2
+        const z = Math.floor(i / 5) - 2
+
+        return makePose(
+          [x * TILE, y, z * TILE],
+          [TILE * 0.96, 0.08, TILE * 0.96],
+          floor === 2 && z === -2 ? INK : PLATE_COLOURS[floor]
+        )
+      })
+    ),
+    ...BLOCKS.map(([floor, x, z, width, height, depth, colour]) =>
+      makePose(
+        [x * TILE, FLOORS[floor] + 0.04 + height / 2, z * TILE],
+        [width, height, depth],
+        colour
+      )
+    ),
+    ...[-1.5, 0, 1.5].flatMap((side) => [
+      makePose([2.9 * TILE, 0.7, side * TILE], 0.085, SUN),
+      makePose([side * TILE, 0.7, 2.9 * TILE], 0.085, CORAL),
+    ]),
+  ],
+  rest: 1.2,
+  shadow: { radius: 0.92, y: 0.1145 },
 }
 
 const FLAP = [
@@ -573,9 +602,9 @@ export const FIGURES = {
   graduationCap,
   heart,
   keyboard,
+  layers,
   network,
   service,
-  words,
 }
 
 const SWING = new Quaternion()

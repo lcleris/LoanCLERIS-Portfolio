@@ -34,6 +34,7 @@ export const createPage = () => {
 
       // A text taller than the window scrolls to its end, then stays.
       copy.style.top = `${-over}px`
+      section.style.setProperty("--rest", `${copy.offsetHeight}px`)
 
       return { end: start + over, start }
     })
@@ -50,6 +51,7 @@ export const createPage = () => {
   }
 
   return {
+    at: () => at,
     copies: stops.map(({ copy }) => copy),
     /**
      * Call once per frame, before anything reads the scroll. It measures again when the page

@@ -40,7 +40,7 @@ Loan trained and worked as a cook (FERRANDI Paris, the kitchens of TF1 Group) be
 - The two languages are compiled by Paraglide (Loan, 2026-12-18). Each has its own URL, `/` in English and `/fr` in French, and both are prerendered. Loan has not confirmed the URL for each language (`GAPS.md`).
 - Not decided: whether the new stack stays on Vercel (`GAPS.md`).
 - Not decided: how the hero 3D scene is produced (see `GAPS.md`).
-- Not confirmed by Loan: the description and dates of the Vertuoza role, the end date at masana care, and the years at FERRANDI (the prototype says 2014 to 2017, the live site says 2017 to 2019).
+- The dates and the text of the six jobs are Loan's choice (2026-12-23). Framatome has no job of its own: its logo is an easter egg on the pool of the Orano room. The years at FERRANDI, 2014 to 2017, are those of Loan's LinkedIn profile.
 
 ## Brand Commitments
 
@@ -57,7 +57,7 @@ Stated by Loan during the redesign rounds of 2026-12-17:
 
 ## Evidence on Hand
 
-- Portrait: `assets/images/loan_carre.jpeg`. Wider photos: `assets/images/loan_bg.jpeg`, `assets/images/loan_bg.jpg`.
+- Portrait: `assets/images/loan_portrait.jpg`, from the photo Loan gave on 2026-12-23. The one before: `assets/images/loan_carre.jpeg`. Wider photos: `assets/images/loan_bg.jpeg`, `assets/images/loan_bg.jpg`.
 - Company banners: `assets/images/entreprises/` holds Candriam, Cognacq-Jay, Framatome, Orano and TF1. None for Vertuoza or masana care.
 - No photos of the schools (ESGI, EFFICOM, AFORP, FERRANDI Paris).
 - Copy in both languages: `en.json` and `fr.json` in each ported panel of `src/panels/`, and `prototype/index.html` for the panels not ported yet. `i18n/_locale.json` is the copy of the old site, and the two disagree (`GAPS.md`, "Content").

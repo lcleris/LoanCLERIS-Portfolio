@@ -25,7 +25,6 @@
   --sweep-1: #FFE3EA;
   --sweep-2: #FFC2D1;
   --sweep-3: #FF9FB8;
-  --grain-opacity: .06;
 
   /* type */
   --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -96,7 +95,6 @@
     --hanko: #D13438;
     --glow: rgba(255, 143, 171, .3);
     --branch: #33262D;
-    --grain-opacity: .04;
   }
 }
 :root[data-theme="light"] {
@@ -114,5 +112,4 @@
   --hanko: #D13438;
   --glow: rgba(255, 143, 171, .3);
   --branch: #33262D;
-  --grain-opacity: .04;
 }

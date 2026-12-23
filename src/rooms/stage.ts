@@ -7,16 +7,9 @@ import { Color } from "three"
 
 import { readTheme, subscribeTheme } from "../theme/theme"
 import { point } from "./camera"
+import { createCopies } from "./copies"
 import { followPage } from "./follow"
-import {
-  copyOpacity,
-  ease,
-  heavy,
-  mix,
-  roomChange,
-  seg,
-  smooth,
-} from "./journey"
+import { ease, heavy, mix, roomChange, seg, smooth } from "./journey"
 import { createKeys } from "./key-cloud"
 import { listenToKeyboard } from "./keyboard"
 import { LIVES } from "./lives"
@@ -25,6 +18,7 @@ import { createPosters } from "./posters"
 import { loadRoom } from "./room"
 import { createSet, GLOW_DISTANCE } from "./set"
 import { createShelf } from "./shelf"
+import { listenToWheel } from "./snap"
 import { ROOMS, STOPS } from "./stops"
 
 const WHOLE: Standing = { floor: 1, go: 0, land: 1, onTop: false, walls: 1 }
@@ -63,35 +57,21 @@ const standingOf = (way: number) => {
   ] satisfies [Standing, Standing]
 }
 
-const fadeCopy = (copy: HTMLElement, shown: number) => {
-  const opacity = String(Math.round(shown * 1000) / 1000)
-
-  if (copy.style.opacity !== opacity) {
-    copy.style.opacity = opacity
-    copy.style.pointerEvents = Number(opacity) > 0.5 ? "" : "none"
-  }
-}
-
 export const startStage = (canvas: HTMLCanvasElement) => {
   const set = createSet(canvas)
   const { camera, glow, renderer, scene, under, world } = set
   const page = createPage()
   const { copies } = page
+  const texts = createCopies(copies)
   const still = matchMedia("(prefers-reduced-motion: reduce)")
   const narrow = matchMedia(NARROW)
   const names = [...new Set(STOPS.map(({ room }) => room))]
 
   const signs = new Map(
-    names.map((name, i) => {
+    names.map((name) => {
       const stop = STOPS.findIndex(({ room }) => room === name)
 
-      return [
-        name,
-        {
-          name: copies[stop]?.parentElement?.dataset.sign ?? "",
-          number: i + 1,
-        },
-      ] as const
+      return [name, copies[stop]?.parentElement?.dataset.sign ?? ""] as const
     })
   )
 
@@ -102,10 +82,8 @@ export const startStage = (canvas: HTMLCanvasElement) => {
   })
 
   const furnish = async (name: RoomName) => {
-    const sign = signs.get(name) ?? { name, number: 0 }
-
     const [room] = await Promise.all([
-      loadRoom(renderer, name, sign),
+      loadRoom(renderer, name, signs.get(name) ?? ""),
       name === "desk" ? posters.load() : null,
     ])
 
@@ -213,12 +191,10 @@ export const startStage = (canvas: HTMLCanvasElement) => {
     const b = ROOMS[roomAt(leg.to) ?? "desk"].glow
     const size = 2 * Math.tan((camera.fov * Math.PI) / 360) * GLOW_DISTANCE
 
-    glow.material.color
-      .set(a)
-      .lerp(colour.set(b), smooth(seg(leg.way, 0.2, 0.9)))
-    glow.material.opacity = mix(0.3, 0.34, dark) * born
-    glow.scale.setScalar(size * Math.max(1.3, (width / height) * 0.95))
-    under.material.opacity = mix(0.24, 0.5, dark) * born
+    glow.color.set(a).lerp(colour.set(b), smooth(seg(leg.way, 0.2, 0.9)))
+    glow.opacity.value = mix(0.3, 0.34, dark) * born
+    glow.mesh.scale.setScalar(size * Math.max(1.3, (width / height) * 0.95))
+    under.opacity.value = mix(0.24, 0.5, dark) * born
   }
 
   // On a phone a poster takes the whole window: the text and the fade of the canvas make room.
@@ -226,12 +202,7 @@ export const startStage = (canvas: HTMLCanvasElement) => {
     const covered = narrow.matches ? smooth(seg(out, 0, 0.6)) : 0
 
     canvas.style.setProperty("--covered", String(covered))
-
-    for (const [i, copy] of copies.entries()) {
-      const shown = still.matches ? 1 : copyOpacity(i, leg)
-
-      fadeCopy(copy, i === 0 ? shown * (1 - covered) : shown)
-    }
+    texts.draw(leg, { at: page.at(), covered, still: still.matches })
   }
 
   // Without motion, only a change is drawn.
@@ -341,6 +312,7 @@ export const startStage = (canvas: HTMLCanvasElement) => {
   }
 
   const stopKeyboard = listenToKeyboard(page.rests, still)
+  const stopWheel = listenToWheel(page.rests, still)
 
   // `resize` comes before the frame and the observer after it: both are needed.
   addEventListener("resize", page.stale)
@@ -354,7 +326,9 @@ export const startStage = (canvas: HTMLCanvasElement) => {
     observer.disconnect()
     unsubscribe()
     stopKeyboard()
+    stopWheel()
     posters.stop()
+    texts.stop()
     removeEventListener("resize", page.stale)
     still.removeEventListener("change", redraw)
     canvas.removeEventListener("webglcontextrestored", redraw)

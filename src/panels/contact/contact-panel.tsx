@@ -6,7 +6,7 @@ import { SlideToCopy } from "./slide-to-copy"
 
 const LINKS = [
   { href: "https://www.linkedin.com/in/loan-cleris/", name: "LinkedIn" },
-  { href: "https://github.com/TheHikuro", name: "GitHub" },
+  { href: "https://github.com/lcleris", name: "GitHub" },
   { href: "https://www.instagram.com/loan_cleris/", name: "Instagram" },
 ] as const
 
@@ -51,9 +51,8 @@ export const ContactPanel = () => (
         </a>
       ))}
     </nav>
-    <footer className="flex flex-wrap gap-x-6 gap-y-1 font-mono text-label text-muted-foreground">
-      <span>© 2026 Loan Cleris</span>
-      <span>{m.contact_colophon()}</span>
+    <footer className="font-mono text-label text-muted-foreground">
+      © 2026 Loan Cleris
     </footer>
   </Stop>
 )

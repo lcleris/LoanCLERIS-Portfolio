@@ -3,6 +3,7 @@ import { expect, test } from "bun:test"
 import {
   clampRests,
   copyOpacity,
+  copyShift,
   ease,
   legAt,
   nextEdge,
@@ -90,6 +91,24 @@ test("one text at a time is readable, and each one is at its own stop", () => {
     const seen = RESTS.filter((_, i) => copyOpacity(i, leg) > 0)
 
     expect(seen.length).toBeLessThan(2)
+  }
+})
+
+test("a text goes the way of the page, and the way back takes as long", () => {
+  const leg = { from: 1, to: 2, way: 0.3 }
+  const back = { from: 2, to: 1, way: 0.3 }
+
+  expect(copyShift(1, leg)).toBeLessThan(0)
+  expect(copyShift(2, leg)).toBe(1)
+  expect(copyShift(1, back)).toBe(-1)
+  expect(copyShift(2, back)).toBeGreaterThan(0)
+  expect(copyShift(1, legAt(1, RESTS.length))).toBeCloseTo(0)
+  expect(copyShift(3, legAt(3, RESTS.length))).toBe(0)
+
+  for (let way = 0; way <= 1; way += 0.05) {
+    expect(copyOpacity(1, { ...leg, way })).toBeCloseTo(
+      copyOpacity(2, { ...leg, way: 1 - way })
+    )
   }
 })
 
