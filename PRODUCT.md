@@ -40,7 +40,7 @@ Loan trained and worked as a cook (FERRANDI Paris, the kitchens of TF1 Group) be
 - The two languages are compiled by Paraglide (Loan, 2026-12-18). Each has its own URL, `/` in English and `/fr` in French, and both are prerendered. Loan has not confirmed the URL for each language (`GAPS.md`).
 - Not decided: whether the new stack stays on Vercel (`GAPS.md`).
 - Not decided: how the hero 3D scene is produced (see `GAPS.md`).
-- The dates and the text of the six jobs are Loan's choice (2026-12-23). The years at FERRANDI, 2014 to 2017, are those of Loan's LinkedIn profile.
+- The dates and the text of the six jobs are Loan's choice (2026-12-23). Framatome has no job of its own: its logo is an easter egg on the pool of the Orano room. The years at FERRANDI, 2014 to 2017, are those of Loan's LinkedIn profile.
 
 ## Brand Commitments
 

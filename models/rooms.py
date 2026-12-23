@@ -1,6 +1,8 @@
 import math
+import os
 
 import bmesh
+import bpy
 import numpy as np
 from kit import *
 
@@ -332,6 +334,31 @@ def home_care():
     plant("plant", (-1.62, -1.6, 0), 0x2F78B4, 8, 1.1)
 
 
+def wrapped(drawing, colours, r, width, middle, z):
+    """A flat drawing laid around a drum of radius `r`, one colour for each of its paths."""
+    before = set(bpy.data.objects)
+    bpy.ops.import_curve.svg(filepath=os.path.join(os.path.dirname(os.path.abspath(__file__)), drawing))
+    paths = sorted(set(bpy.data.objects) - before, key=lambda path: path.name)
+    for path in paths:
+        path.data.resolution_u = 4
+    bpy.context.view_layer.update()
+    corners = [corner for path in paths for corner in path.bound_box]
+    left, right, low = min(c[0] for c in corners), max(c[0] for c in corners), min(c[1] for c in corners)
+    size = width / (right - left)
+    for path, colour in zip(paths, colours, strict=True):
+        bm = bmesh.new()
+        bm.from_mesh(path.to_mesh())
+        for v in bm.verts:
+            a = math.radians(middle) + ((v.co.x - left) * size - width / 2) / r
+            v.co = (r * math.cos(a), r * math.sin(a), z + (v.co.y - low) * size)
+        bm.normal_update()
+        for face in bm.faces:
+            if face.normal.dot(face.calc_center_median() * Vector((1, 1, 0))) < 0:
+                face.normal_flip()
+        put(bm, colour)
+        bpy.data.objects.remove(path)
+
+
 def reactor():
     WALL, GLOW = 0x3C4CC8, 0x3FE0FF
 
@@ -358,6 +385,8 @@ def reactor():
     thing("pool", (0.12, -0.12, 0))
     lathe([(1.08, 0), (1.27, 0), (1.27, 0.34), (1.24, 0.38), (1.1, 0.38), (1.08, 0.34), (1.08, 0)], 0, 0, 0, WHITE, n=72)
     cyl(1.1, 0.02, 0, 0, 0.25, lit(0x18A8E8, 1.5), 0, n=64)
+    # Loan worked for Framatome too: its logo is on the wall of the pool, for whoever looks.
+    wrapped("framatome.svg", (0x09357A, 0x09357A, 0xFE5815), 1.276, 1.05, -82, 0.1)
     for i in range(-4, 5):
         for j in range(-4, 5):
             if i * i + j * j < 19:
