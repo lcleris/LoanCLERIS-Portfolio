@@ -191,12 +191,10 @@ export const startStage = (canvas: HTMLCanvasElement) => {
     const b = ROOMS[roomAt(leg.to) ?? "desk"].glow
     const size = 2 * Math.tan((camera.fov * Math.PI) / 360) * GLOW_DISTANCE
 
-    glow.material.color
-      .set(a)
-      .lerp(colour.set(b), smooth(seg(leg.way, 0.2, 0.9)))
-    glow.material.opacity = mix(0.3, 0.34, dark) * born
-    glow.scale.setScalar(size * Math.max(1.3, (width / height) * 0.95))
-    under.material.opacity = mix(0.24, 0.5, dark) * born
+    glow.color.set(a).lerp(colour.set(b), smooth(seg(leg.way, 0.2, 0.9)))
+    glow.opacity.value = mix(0.3, 0.34, dark) * born
+    glow.mesh.scale.setScalar(size * Math.max(1.3, (width / height) * 0.95))
+    under.opacity.value = mix(0.24, 0.5, dark) * born
   }
 
   // On a phone a poster takes the whole window: the text and the fade of the canvas make room.

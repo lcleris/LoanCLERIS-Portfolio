@@ -1,44 +1,43 @@
 import {
-  CanvasTexture,
+  Color,
   DirectionalLight,
   Group,
   HemisphereLight,
   Mesh,
-  MeshBasicMaterial,
   PerspectiveCamera,
   PlaneGeometry,
   Scene,
+  ShaderMaterial,
   WebGLRenderer,
 } from "three"
 
-import { smooth } from "./journey"
-
 export const GLOW_DISTANCE = 60
 
-const spot = () => {
-  const canvas = document.createElement("canvas")
-  const pen = canvas.getContext("2d")
+const VERTEX =
+  "varying vec2 at;void main(){at=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}"
 
-  canvas.width = 256
-  canvas.height = 256
+// Worked out for each pixel: a stretched picture of the fade shows its own pixels. Half a step
+// of noise, too small to see, breaks the bands an 8-bit colour makes in a fade this wide.
+const FRAGMENT =
+  "varying vec2 at;uniform vec3 color;uniform float opacity;void main(){float a=(1.-smoothstep(0.,1.,length(at-.5)*2.))*opacity;if(a<=0.)discard;gl_FragColor=vec4(color,a);\n#include <colorspace_fragment>\ngl_FragColor.rgb*=a;gl_FragColor+=(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)/255.;}"
 
-  if (pen) {
-    const fade = pen.createRadialGradient(128, 128, 0, 128, 128, 128)
+const createSpot = (size: number, tint: number) => {
+  const color = new Color(tint)
+  const opacity = { value: 0 }
 
-    for (let i = 0; i <= 8; i += 1) {
-      const alpha = Math.round((1 - smooth(i / 8)) * 100)
+  const mesh = new Mesh(
+    new PlaneGeometry(size, size),
+    new ShaderMaterial({
+      depthWrite: false,
+      fragmentShader: FRAGMENT,
+      premultipliedAlpha: true,
+      transparent: true,
+      uniforms: { color: { value: color }, opacity },
+      vertexShader: VERTEX,
+    })
+  )
 
-      fade.addColorStop(
-        i / 8,
-        `color-mix(in srgb, white ${alpha}%, transparent)`
-      )
-    }
-
-    pen.fillStyle = fade
-    pen.fillRect(0, 0, 256, 256)
-  }
-
-  return new CanvasTexture(canvas)
+  return { color, mesh, opacity }
 }
 
 export const createSet = (canvas: HTMLCanvasElement) => {
@@ -47,22 +46,8 @@ export const createSet = (canvas: HTMLCanvasElement) => {
   const camera = new PerspectiveCamera(20, 1, 1, 80)
   const world = new Group()
   const sun = new DirectionalLight(0xff_f0_e0, 1.95)
-  const soft = spot()
-
-  const glow = new Mesh(
-    new PlaneGeometry(1, 1),
-    new MeshBasicMaterial({ depthWrite: false, map: soft, transparent: true })
-  )
-
-  const under = new Mesh(
-    new PlaneGeometry(9, 9),
-    new MeshBasicMaterial({
-      color: 0x14_08_2a,
-      depthWrite: false,
-      map: soft,
-      transparent: true,
-    })
-  )
+  const glow = createSpot(1, 0xff_ff_ff)
+  const under = createSpot(9, 0x14_08_2a)
 
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
   renderer.shadowMap.enabled = true
@@ -80,16 +65,16 @@ export const createSet = (canvas: HTMLCanvasElement) => {
     top: 3,
   })
   world.add(sun, sun.target)
-  under.rotation.x = -Math.PI / 2
-  under.position.y = -0.75
-  under.renderOrder = -1
-  glow.position.z = -GLOW_DISTANCE
-  glow.renderOrder = -2
-  camera.add(glow)
+  under.mesh.rotation.x = -Math.PI / 2
+  under.mesh.position.y = -0.75
+  under.mesh.renderOrder = -1
+  glow.mesh.position.z = -GLOW_DISTANCE
+  glow.mesh.renderOrder = -2
+  camera.add(glow.mesh)
   scene.add(
     new HemisphereLight(0xe6_dc_ff, 0xff_c9_d8, 2.32),
     world,
-    under,
+    under.mesh,
     camera
   )
 

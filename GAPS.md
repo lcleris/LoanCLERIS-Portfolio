@@ -15,7 +15,6 @@ The gap index: one line per thing the design system lacks, written at the moment
 - Pointer in the rooms: only the car posters answer a click. Other "easter eggs" on the desk (Loan, 2026-12-22) are not decided.
 - Car posters on a phone: at 390px a poster on the wall is 23px wide, and its button 27px. A finger can open the one beside it.
 - Theme toggle: a round icon button (moon in dark, sun in light), the change carried by the Sweep. The site has it as `prototype/` built it. Loan has not reviewed the form or the labels.
-- Grain: built in `prototype/`, not reviewed by Loan.
 - Engraving face: the name on the chopsticks in `prototype/scene.js` is drawn in Yusei Magic, a font `DESIGN.md` does not declare.
 - Email without JavaScript: the address is in the HTML of the contact panel but stays invisible until Slide to copy completes, so a visitor whose scripts fail cannot read it.
 - Skip link: nine tab stops of the top bar and the pager come before the content, as in the prototype. No link jumps past them.

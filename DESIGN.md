@@ -88,7 +88,7 @@ Status of this file (2026-12-17): the colours, type, motion and components marke
 
 ## Overview
 
-Yozakura: cherry blossoms viewed at night. A dark gray ground, large quiet type, and one blossom pink. The page is built like a set of framed objects, with its structure left visible: container rails, hatched separators, hard 4px corners, a fine grain on the ground. Colour and softness are spent in few places, on purpose: the blossom pink as whole fields, the round "liquid" shape on the two controls that move like liquid.
+Yozakura: cherry blossoms viewed at night. A dark gray ground, large quiet type, and one blossom pink. The page is built like a set of framed objects, with its structure left visible: container rails, hatched separators, hard 4px corners. Colour and softness are spent in few places, on purpose: the blossom pink as whole fields, the round "liquid" shape on the two controls that move like liquid.
 
 What the visitor meets are real things from Loan's life: the hanko seal, the engraved chopsticks, photos of the places worked and studied in. Decoration that could sit on anyone's site is refused.
 
@@ -159,7 +159,7 @@ Three families: Geist for everything in Latin script, Geist Mono for labels and 
 
 Flat. No `box-shadow` for elevation anywhere. Depth comes from tone (`--card` on `--background`), from a 1px `--border` outline, and from layering (a photo behind text, the branch behind the showpiece). The single soft light on the page is `--glow` behind the hero showpiece.
 
-The ground carries a fine monochrome grain at `--grain-opacity` (built in `prototype/`, not reviewed).
+The ground is flat: no grain and no noise (Loan, 2026-12-23).
 
 ## Shapes
 
@@ -250,4 +250,4 @@ Don't:
 - `--sakura` and `--brand` hold the same value in the dark theme and different values in the light theme. Choose by usage: `--sakura` fills a surface, `--brand` colours text and thin marks.
 - `--faint` fails contrast for reading text in both themes. A date, a label or a link in `--faint` is a defect; use `--muted-foreground`.
 - The two light-theme blocks in `styles/tokens.css` hold the same values twice. A change to one is made to both in the same edit.
-- Rails, hatch, grain, the 4px frame radius and the Photo backdrop have not been seen by Loan in a build. Do not treat them as settled when Loan's feedback contradicts them.
+- Rails, hatch, the 4px frame radius and the Photo backdrop have not been seen by Loan in a build. Do not treat them as settled when Loan's feedback contradicts them.
