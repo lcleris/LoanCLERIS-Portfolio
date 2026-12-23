@@ -19,7 +19,7 @@ const count = (deltas: readonly number[], ms = 16) => {
   return deltas.filter((delta, i) => starts(delta, i * ms)).length
 }
 
-// A swipe speeds up at its start: `listenToWheel` is gliding by then and does not look.
+// A swipe speeds up at its start: `listenToWheel` does not look by then.
 const MOMENTUM = swipe(60).slice(4)
 
 test("the momentum of a swipe is no new gesture, even when a slow frame joins events", () => {

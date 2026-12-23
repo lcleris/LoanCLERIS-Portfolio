@@ -7,8 +7,8 @@ const PAUSE_MS = 150
 /** Less than this is a hand that rests on a trackpad. */
 const MEANT = 8
 
-/** A glide that something else stopped is given up after this. */
-const GLIDE_MS = 1200
+/** A swipe that speeds up at its start is still one swipe. */
+const HOLD_MS = 700
 
 /**
  * A trackpad sends its momentum for a second after the fingers left. Returns whether a wheel
@@ -68,13 +68,10 @@ export const listenToWheel = (
   still: MediaQueryList
 ) => {
   const starts = createGesture()
-  let aim: number | null = null
-  let left = 0
+  let left = -Infinity
+  let went = 0
   let spent = false
   let travel = 0
-
-  const glides = (now: number) =>
-    aim !== null && Math.abs(scrollY - aim) > 1 && now - left < GLIDE_MS
 
   const turn = (event: WheelEvent) => {
     if (still.matches || !isPlain(event)) {
@@ -85,9 +82,9 @@ export const listenToWheel = (
     const way = deltaY > 0 ? 1 : -1
     const all = rests()
     const edge = nextEdge(scrollY, all, way)
-    const back = aim !== null && (aim - scrollY) * way < 0
+    const held = way === went && timeStamp - left < HOLD_MS
 
-    if (starts(deltaY, timeStamp) && (back || !glides(timeStamp))) {
+    if (starts(deltaY, timeStamp) && !held) {
       spent = false
       travel = 0
     }
@@ -118,9 +115,10 @@ export const listenToWheel = (
 
     if (Math.abs(travel) >= MEANT) {
       spent = true
-      aim = edge
       left = timeStamp
-      scrollTo({ behavior: "smooth", top: edge })
+      went = way
+      // The rooms and the texts are the glide (follow.ts, copies.ts).
+      scrollTo({ behavior: "instant", top: edge })
     }
   }
 

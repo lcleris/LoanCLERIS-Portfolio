@@ -9,6 +9,8 @@ const KEEPS_PAGE_KEYS =
 // Space also presses these. PageUp and PageDown on them scroll the page.
 const KEEPS_SPACE = `${KEEPS_PAGE_KEYS}, button, summary, [role='button'], [role='switch'], [role='checkbox'], [role='tab']`
 
+const REPEAT_MS = 700
+
 const wayOf = ({ key, shiftKey }: KeyboardEvent) => {
   if (key === " ") {
     return shiftKey ? -1 : 1
@@ -35,7 +37,7 @@ export const listenToKeyboard = (
 ) => {
   const listening = new AbortController()
   const { signal } = listening
-  let aim = 0
+  let left = -Infinity
   let held: Element | null = null
 
   const page = (event: KeyboardEvent) => {
@@ -62,13 +64,13 @@ export const listenToKeyboard = (
 
     event.preventDefault()
 
-    // A held key waits for the glide to arrive: a new one for each repeat would barely move.
-    if (event.repeat && Math.abs(scrollY - aim) > 1) {
+    // A held key lets each stop be seen.
+    if (event.repeat && event.timeStamp - left < REPEAT_MS) {
       return
     }
 
-    aim = edge
-    scrollTo({ behavior: still.matches ? "instant" : "smooth", top: edge })
+    left = event.timeStamp
+    scrollTo({ behavior: "instant", top: edge })
   }
 
   const reveal = (target: HTMLElement) => {

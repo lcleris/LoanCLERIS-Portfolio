@@ -7,17 +7,9 @@ import { Color } from "three"
 
 import { readTheme, subscribeTheme } from "../theme/theme"
 import { point } from "./camera"
+import { createCopies } from "./copies"
 import { followPage } from "./follow"
-import {
-  copyOpacity,
-  ease,
-  heavy,
-  legAt,
-  mix,
-  roomChange,
-  seg,
-  smooth,
-} from "./journey"
+import { ease, heavy, mix, roomChange, seg, smooth } from "./journey"
 import { createKeys } from "./key-cloud"
 import { listenToKeyboard } from "./keyboard"
 import { LIVES } from "./lives"
@@ -65,20 +57,12 @@ const standingOf = (way: number) => {
   ] satisfies [Standing, Standing]
 }
 
-const fadeCopy = (copy: HTMLElement, shown: number) => {
-  const opacity = String(Math.round(shown * 1000) / 1000)
-
-  if (copy.style.opacity !== opacity) {
-    copy.style.opacity = opacity
-    copy.style.pointerEvents = Number(opacity) > 0.5 ? "" : "none"
-  }
-}
-
 export const startStage = (canvas: HTMLCanvasElement) => {
   const set = createSet(canvas)
   const { camera, glow, renderer, scene, under, world } = set
   const page = createPage()
   const { copies } = page
+  const texts = createCopies(copies)
   const still = matchMedia("(prefers-reduced-motion: reduce)")
   const narrow = matchMedia(NARROW)
   const names = [...new Set(STOPS.map(({ room }) => room))]
@@ -219,18 +203,8 @@ export const startStage = (canvas: HTMLCanvasElement) => {
   const clear = (leg: Leg, out: number) => {
     const covered = narrow.matches ? smooth(seg(out, 0, 0.6)) : 0
 
-    const scrolled = legAt(page.at(), STOPS.length)
-
     canvas.style.setProperty("--covered", String(covered))
-
-    for (const [i, copy] of copies.entries()) {
-      // The page glides ahead of the rooms: a text is gone before it slides under the top bar.
-      const shown = still.matches
-        ? 1
-        : Math.min(copyOpacity(i, leg), copyOpacity(i, scrolled))
-
-      fadeCopy(copy, i === 0 ? shown * (1 - covered) : shown)
-    }
+    texts.draw(leg, { at: page.at(), covered, still: still.matches })
   }
 
   // Without motion, only a change is drawn.
@@ -356,6 +330,7 @@ export const startStage = (canvas: HTMLCanvasElement) => {
     stopKeyboard()
     stopWheel()
     posters.stop()
+    texts.stop()
     removeEventListener("resize", page.stale)
     still.removeEventListener("change", redraw)
     canvas.removeEventListener("webglcontextrestored", redraw)
