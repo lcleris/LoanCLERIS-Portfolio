@@ -109,7 +109,7 @@ def select(group):
     bpy.context.view_layer.objects.active = group[0]
 
 
-def bake(group, name, size):
+def bake(group, name, size, margin=None):
     """Bakes one joined copy: Blender bakes the whole picture once for each object."""
     copies = []
     for item in group:
@@ -132,15 +132,19 @@ def bake(group, name, size):
         node.image = image
         material.node_tree.nodes.active = node
         targets.append((material, node))
-    bpy.ops.object.bake(type="COMBINED", pass_filter={"DIRECT", "INDIRECT", "DIFFUSE", "EMIT"}, margin=max(4, size // 256))
+    bpy.ops.object.bake(type="COMBINED", pass_filter={"DIRECT", "INDIRECT", "DIFFUSE", "EMIT"}, margin=max(4, size // 256) if margin is None else margin)
     for material, node in targets:
         material.node_tree.nodes.remove(node)
     pixels = np.empty(size * size * 4, np.float32)
     image.pixels.foreach_get(pixels)
-    np.save(f"{OUT}/{ROOM}-{name}.npy", pixels.reshape(size, size, 4)[::-1, :, :3].astype(np.float16))
     bpy.data.objects.remove(copy)
     for item, was in zip(group, hidden):
         item.hide_render = was
+    return pixels.reshape(size, size, 4)[::-1, :, :3].astype(np.float16)
+
+
+def save(name, light):
+    np.save(f"{OUT}/{ROOM}-{name}.npy", light)
 
 
 walls = [o for name, o in objects.items() if name in SHELL]
@@ -164,11 +168,25 @@ if "display" in objects:
         co = mesh.vertices[loop.vertex_index].co
         layer.data[loop.index].uv = (math.asin(co.x / radius) / half / 2 + 0.5, (co.z - low) / (high - low))
 
-bake(walls, "shell", ATLAS // 2)
-bake(standing, "things", ATLAS)
+def turns(name):
+    return name == "chair" or bool(kit.things[name]["on"]) and turns(kit.things[name]["on"])
+
+
+save("shell", bake(walls, "shell", ATLAS // 2))
+light = bake(standing, "things", ATLAS)
+if ROOM == "desk":
+    turning = [o for name, o in objects.items() if turns(name)]
+    # Loan turns with the chair: a shadow of the shoes would stay behind on the rug.
+    for item in turning:
+        item.hide_render = True
+    rug = bake([objects["rug"]], "rug", ATLAS, 0)
+    light = np.where(rug.max(2, keepdims=True) > 0, rug, light)
+    for item in turning:
+        item.hide_render = False
+save("things", light)
 for item in objects.values():
     item.hide_render = item not in walls
-bake(walls, "empty", ATLAS // 2)
+save("empty", bake(walls, "empty", ATLAS // 2))
 
 # Every object hangs from an empty at the point it stands on: compression may move a mesh, never
 # the empty, and the site scales and turns the empties.

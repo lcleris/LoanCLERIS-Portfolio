@@ -9,7 +9,7 @@ The gap index: one line per thing the design system lacks, written at the moment
 - Rooms: the scene of the page since 2026-12-23 (`src/rooms/`). `DESIGN.md` has no entry for it, for the Stop (a stretch of page whose text stays while the scene changes) or for the Timeline (the six jobs with their years, at the bottom of the window while one of them is on screen). Their entries and statuses wait for Loan.
 - Components the site no longer uses: Panel, Eyebrow, Experience list, Detail card, Chip, Photo backdrop, Sakura branch, Petals, Sushi board, Desk scene and Menu button are still in `DESIGN.md`. Loan decides which entries go.
 - Rules of `DESIGN.md` the approved style breaks: the rails and the hatch, the Eyebrow with its Japanese label, one glow for the page, the panel entrance at 20% visibility, the Sweep on the hero action (it now carries the theme only), and the rules on a second 3D scene and on amber. The portrait with its stamp moved from the background to the contact panel.
-- Figure of Loan: Loan asked for a 3D version of Loan (2026-12-22). In this style it is a toy figure in the rooms. It waits for photos (front, side, back) and the clothes Loan wants.
+- Figure of Loan: the toy figure in the chair of the desk room (`loan` in `models/kit.py`) follows one photo, from the front and to the waist. The jeans, the shoes and the back of the head are invented; Loan corrects them.
 - Symfony in the workshop: the toolbox names it, and no object of the room stands for it.
 - Short phone on its side: at 844x390 the end of the name in the intro passes under the seal of the top bar.
 - Pointer in the rooms: only the car posters answer a click. Other "easter eggs" on the desk (Loan, 2026-12-22) are not decided.

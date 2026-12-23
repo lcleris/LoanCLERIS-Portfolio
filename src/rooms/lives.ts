@@ -14,7 +14,7 @@ import {
   PlaneGeometry,
 } from "three"
 
-import { mix, noise, seg } from "./journey"
+import { mix, noise, seg, smooth } from "./journey"
 import { TOSS_RATE } from "./keys"
 
 interface Moment {
@@ -26,15 +26,48 @@ interface Moment {
 export type Life = (moment: Moment) => void
 
 const watch =
-  (room: Room, reach: number) =>
+  (room: Room, reach: number, name = "head") =>
   ({ pointer, time }: Moment) => {
-    const head = room.part("head")
+    const head = room.part(name)
 
     if (head) {
       head.rotation.y = pointer * reach + Math.sin(time * 0.5) * 0.1
       head.rotation.z = Math.sin(time * 0.7) * 0.04
     }
   }
+
+const SHIFT = 18
+
+/** Loan greets the visitor, turns to the desk to type, which shows the back of the chair, and returns. */
+const office = (room: Room) => {
+  const looks = [
+    watch(room, 0.7),
+    watch(room, 0.5, "calico-head"),
+    watch(room, 0.5, "face"),
+  ]
+
+  const chair = room.part("chair")
+  const forearm = room.part("forearm")
+
+  return (moment: Moment) => {
+    const at = moment.time % SHIFT
+    const works = smooth(seg(at, 8, 9.6)) * (1 - smooth(seg(at, 15, 16.6)))
+    const greets = seg(at, 0.6, 1) * (1 - seg(at, 3.4, 4))
+
+    for (const look of looks) {
+      look(moment)
+    }
+
+    if (chair) {
+      chair.rotation.y = works * 2.7 + moment.pointer * 0.2 * (1 - works)
+    }
+
+    if (forearm) {
+      forearm.rotation.x = works * (-1.35 + Math.sin(moment.time * 14) * 0.05)
+      forearm.rotation.z = greets * Math.sin(moment.time * 9) * 0.28
+    }
+  }
+}
 
 const crane = (room: Room, key: BufferGeometry) => {
   const arm = room.part("jib")
@@ -157,7 +190,7 @@ export const LIVES: Partial<
   Record<RoomName, (room: Room, key: BufferGeometry) => Life>
 > = {
   contact: garden,
-  desk: (room) => watch(room, 0.7),
+  desk: office,
   orano: (room) => turning(room.part("wheel"), "y", 0.35),
   school: (room) => turning(room.part("earth"), "y", 0.5),
   tf1: stove,
