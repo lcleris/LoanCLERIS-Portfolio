@@ -81,6 +81,6 @@ A gap entry is one line under "Open" in `GAPS.md`: `- <Thing>: <what it must do>
 
 - Work on a branch. Do not commit on `main` or on `staging`.
 - Version 2.0 is collected on `staging`. Create a work branch from `staging` and open its pull request into `staging`, never into `main`.
-- `main` is production. It gets a merge from `staging` after Loan has checked the `staging` preview on Vercel.
-- A push to `staging` or `main` deploys: Vercel builds the preview of `staging` and no other branch (`vercel.json`), and a push to `main` publishes to `loan-cleris.com` through the `hostinger` branch (`PRODUCT.md`, "Capabilities and Constraints"). Never edit the `hostinger` branch by hand. Push or merge only when Loan asks.
+- `main` is production. It gets a merge from `staging` after Loan has checked `staging` on Vercel (`loan-cleris-portfolio.vercel.app`).
+- A push to `staging` or `main` deploys: Vercel builds `staging`, its production branch, and no other branch (`vercel.json`), and a push to `main` publishes to `loan-cleris.com` through the `hostinger` branch (`PRODUCT.md`, "Capabilities and Constraints"). Never edit the `hostinger` branch by hand. Push or merge only when Loan asks.
 - Commit only when Loan asks.
