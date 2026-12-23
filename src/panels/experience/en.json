@@ -1,17 +1,16 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "experience_title": "Experience",
-  "experience_now": "Now",
   "experience_vertuoza_sector": "Construction software",
-  "experience_vertuoza_text": "I build the web interfaces of Vertuoza's management software for construction companies.",
+  "experience_vertuoza_text": "Front-end developer on management software for construction companies, with React, React Native and TypeScript.",
   "experience_masana_sector": "E-health",
-  "experience_masana_text": "Human-centred e-health for home care: sharing vital parameters, organising teleconsultations and following medication adherence, while taking work off healthcare professionals' plates.",
+  "experience_masana_text": "React Native developer on a home-care app: vital signs, teleconsultations and medication tracking, with less work for care teams.",
   "experience_orano_sector": "Nuclear energy",
-  "experience_orano_text": "Three years of work-study in the Factory U team, shipping internal tools. This is where React and TypeScript became daily tools, along with SCSS and design-system engineering.",
+  "experience_orano_text": "Three years of work-study building internal tools with the Factory U team. React and TypeScript became my daily tools here.",
   "experience_candriam_sector": "Asset management",
-  "experience_candriam_text": "Designed and built a Python project to analyse transcripts (text mining, semantic analysis, statistical measurement), then classified data in Bloomberg.",
+  "experience_candriam_text": "I built a Python tool that analyses transcripts by topic, meaning and statistics, then classified data in Bloomberg.",
   "experience_cognacq_jay_sector": "Healthcare foundation",
-  "experience_cognacq_jay_text": "My first job in IT. Network basics: TCP/IP, DHCP and DNS.",
+  "experience_cognacq_jay_text": "My first job in IT, after the kitchens: user support, managing the computers, security and a first taste of building software.",
   "experience_tf1_sector": "Kitchen apprenticeship",
-  "experience_tf1_text": "Apprentice cook in the group's kitchens. I came out more autonomous and more responsible, with a lasting respect for how kitchen and front of house talk to each other."
+  "experience_tf1_text": "Yes, really: I was an apprentice cook in the group's kitchens. I learned to be autonomous, and how much kitchen and front of house depend on each other."
 }
