@@ -8,14 +8,16 @@ const CARS = [
   { file: "2025-i4", name: () => "BMW i4", year: "2025" },
 ] as const
 
+// The order of this list is the combination that lights the wall (src/rooms/combination.ts).
 export const Posters = () => (
-  <fieldset aria-label={m.intro_wall()} className="poster-wall" data-posters>
-    {CARS.map(({ file, name, year }) => (
+  <fieldset aria-label={m.intro_wall()} className="scene-layer" data-posters>
+    {CARS.map(({ file, name, year }, i) => (
       <button
         aria-label={m.intro_poster({ name: name(), year })}
         aria-pressed="false"
-        className="poster"
+        className="scene-button poster"
         data-name={name()}
+        data-place={i}
         data-poster={file}
         data-year={year}
         key={file}

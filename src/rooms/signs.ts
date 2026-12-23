@@ -241,7 +241,7 @@ const paintWall = (name: string, mark?: Mark) =>
     }
   })
 
-const neonFlicker = (landed: number) =>
+export const neonFlicker = (landed: number) =>
   landed < 0.88
     ? smooth(seg(landed, 0.72, 0.76)) * (1 - 0.8 * seg(landed, 0.8, 0.82))
     : 0.2 + 0.8 * smooth(seg(landed, 0.88, 0.94))

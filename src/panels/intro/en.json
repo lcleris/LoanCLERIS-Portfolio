@@ -6,5 +6,10 @@
   "intro_wall": "On the wall",
   "intro_poster": "Poster: {name}, {year}",
   "intro_series_1": "BMW 1 Series",
-  "intro_series_4": "BMW 4 Series"
+  "intro_series_4": "BMW 4 Series",
+  "intro_secrets": "In the room",
+  "intro_bowl": "Cat bowl",
+  "intro_hello": "Say hello to Loan",
+  "intro_hint_look": "Hey! Have a look around.",
+  "intro_hint_cats": "The cats never come when I call. They do know the sound of their bowl."
 }

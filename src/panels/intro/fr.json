@@ -6,5 +6,10 @@
   "intro_wall": "Au mur",
   "intro_poster": "Affiche\u00a0: {name}, {year}",
   "intro_series_1": "BMW Série 1",
-  "intro_series_4": "BMW Série 4"
+  "intro_series_4": "BMW Série 4",
+  "intro_secrets": "Dans la pièce",
+  "intro_bowl": "Gamelle des chats",
+  "intro_hello": "Dire bonjour à Loan",
+  "intro_hint_look": "Salut\u00a0! Regardez autour de vous.",
+  "intro_hint_cats": "Les chats ne viennent jamais quand je les appelle. Mais ils connaissent le bruit de leur gamelle."
 }
