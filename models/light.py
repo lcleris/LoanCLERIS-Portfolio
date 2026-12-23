@@ -6,6 +6,7 @@ The models are then packed: bun x @gltf-transform/cli@4.2.1 meshopt <bake folder
 assets/rooms/<room>.glb --quantize-texcoord 14 --quantize-position 14
 """
 
+import os
 import sys
 
 import cv2
@@ -28,8 +29,14 @@ def fill(light, known):
 
 for name in names:
     for kind in ("shell", "things", "empty"):
+        if not os.path.exists(f"{source}/{name}-{kind}.npy"):
+            continue
         light = np.load(f"{source}/{name}-{kind}.npy").astype(np.float32)
         known = cv2.erode((light.max(2) > 0.0045).astype(np.uint8), square if kind == "things" else wide).astype(np.float32)[..., None]
+        # A dark corner takes the light beside it: further off, another thing glows in the picture.
+        far, nearest = cv2.distanceTransformWithLabels(1 - known[..., 0].astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+        beside = light[known[..., 0] > 0][nearest - 1]
+        known, light = np.maximum(known, far[..., None] < 3), np.where(known > 0, light, beside)
         light = fill(light * known, known)
         clean = np.log1p(light)
         light = np.expm1(cv2.bilateralFilter(cv2.medianBlur(clean, 3), 7, 0.06, 3)) * 1.22
@@ -41,4 +48,4 @@ for name in names:
         if kind != "things":
             dark = cv2.dilate((picture.max(2) < 58).astype(np.uint8), square)
             picture = cv2.inpaint(picture, dark, 3, cv2.INPAINT_TELEA)
-        cv2.imwrite(f"{out}/{name}-{kind}.webp", picture, [cv2.IMWRITE_WEBP_QUALITY, 86])
+        cv2.imwrite(f"{out}/{name}-{kind}.webp", picture, [cv2.IMWRITE_WEBP_QUALITY, 84 if name == "cats" else 86])

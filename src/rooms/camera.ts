@@ -1,4 +1,5 @@
 import type { Leg } from "./journey"
+import type { Shot } from "./stops"
 import type { PerspectiveCamera } from "three"
 
 import { mix, seg, smooth } from "./journey"
@@ -8,6 +9,8 @@ const DEGREE = Math.PI / 180
 
 interface Look {
   height: number
+  // A shot of its own, and how far the camera has gone to it.
+  detour?: { shot?: Shot; way: number }
   leg: Leg
   lean: { x: number; y: number }
   narrow: boolean
@@ -16,7 +19,7 @@ interface Look {
 
 export const point = (
   camera: PerspectiveCamera,
-  { height, leg, lean, narrow, width }: Look
+  { detour, height, leg, lean, narrow, width }: Look
 ) => {
   const a = STOPS[leg.from]?.rest
   const b = STOPS[leg.to]?.rest
@@ -26,12 +29,19 @@ export const point = (
   }
 
   const way = smooth(seg(leg.way, 0.14, 0.92))
-  const x = mix(a[0], b[0], way)
-  const y = mix(a[1], b[1], way)
-  const z = mix(a[2], b[2], way)
-  const tall = mix(a[3], b[3], way)
-  const turn = (mix(a[4], b[4], way) + lean.x * 11) * DEGREE
-  const rise = (mix(a[5], b[5], way) + lean.y * 5) * DEGREE
+
+  const on = (i: 0 | 1 | 2 | 3 | 4 | 5) => {
+    const planned = mix(a[i], b[i], way)
+
+    return mix(planned, detour?.shot?.[i] ?? planned, detour?.way ?? 0)
+  }
+
+  const x = on(0)
+  const y = on(1)
+  const z = on(2)
+  const tall = on(3)
+  const turn = (on(4) + lean.x * 11) * DEGREE
+  const rise = (on(5) + lean.y * 5) * DEGREE
   const aspect = width / height
 
   const view =

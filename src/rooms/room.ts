@@ -23,7 +23,7 @@ const FILES = import.meta.glob<string>("../../assets/rooms/*", {
   query: "?url",
 })
 
-const fileOf = (name: string) => {
+export const fileOf = (name: string) => {
   const url = FILES[`../../assets/rooms/${name}`]
 
   if (url === undefined) {
@@ -39,16 +39,16 @@ const WALL_VERTEX =
 const WALL_FRAGMENT =
   "varying vec2 at;uniform sampler2D full,empty;uniform float furnished,shown;uniform vec3 tint;void main(){vec3 light=mix(texture2D(empty,at).rgb,texture2D(full,at).rgb,furnished)*tint;gl_FragColor=vec4(light,shown);\n#include <colorspace_fragment>\n}"
 
-const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+export const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
 
 // A bitmap is decoded off the main thread. An <img> is decoded when it is sent to the graphics
 // card, which stops the page for up to 100 ms.
-const pictures = new ImageBitmapLoader().setOptions({
+export const pictures = new ImageBitmapLoader().setOptions({
   colorSpaceConversion: "none",
   premultiplyAlpha: "none",
 })
 
-const createPicture = () => {
+export const createPicture = () => {
   const texture = new Texture<ImageBitmap>()
 
   // The models follow glTF, where a picture starts at its top left corner.
@@ -65,6 +65,8 @@ export interface Standing {
   land: number
   onTop: boolean
   walls: number
+  // The one thing that stays when the rest goes.
+  stays?: string
 }
 
 export interface Room {
@@ -183,6 +185,7 @@ export const loadRoom = async (
     go,
     land: landed,
     onTop,
+    stays,
     walls: up,
   }: Standing) => {
     const furnished =
@@ -223,7 +226,9 @@ export const loadRoom = async (
 
       const size =
         land(seg(landed, wait * 0.5, wait * 0.5 + 0.45)) *
-        (1 - smooth(seg(go, (1 - wait) * 0.35, (1 - wait) * 0.35 + 0.6)))
+        (item.name === stays
+          ? 1
+          : 1 - smooth(seg(go, (1 - wait) * 0.35, (1 - wait) * 0.35 + 0.6)))
 
       item.visible = size > 0.002
       item.scale.setScalar(Math.max(size, 0.001))

@@ -2,7 +2,7 @@ import type { PANELS } from "../frame/panels"
 import type { Leg } from "./journey"
 import type { FIGURES } from "./keys"
 
-type Shot = readonly [number, number, number, number, number, number]
+export type Shot = readonly [number, number, number, number, number, number]
 
 interface Stop {
   id: string

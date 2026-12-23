@@ -1,3 +1,4 @@
+import type { View } from "./overlay"
 import type { Room } from "./room"
 import type { Color, PerspectiveCamera, WebGLRenderer } from "three"
 
@@ -15,8 +16,11 @@ import {
   Vector3,
 } from "three"
 
-import { isKeyboardClick } from "../keyboard-click/keyboard-click"
-import { gapShare, mix, seg, spring } from "./journey"
+import { nextLit, shuffled } from "./combination"
+import { listenToHolds } from "./hold"
+import { clamp, gapShare, mix, seg, spring } from "./journey"
+import { layOver } from "./overlay"
+import { neonFlicker } from "./signs"
 
 const FULL = import.meta.glob<string>("../../assets/posters/*.webp", {
   eager: true,
@@ -41,6 +45,12 @@ const STEP = 0.6
 const MIDDLE = { x: 0.42, y: 2.52 }
 
 const LAYOUT_WIDTH = 900
+
+const NEON = "#4fc4ff"
+const NEON_CORE = "#f1faff"
+const NEON_MARGIN = 0.16
+const NEON_MS = 450
+const SHINE_MS = 1400
 
 const LIGHT_PICTURES = new Set(["2025-1-series"])
 
@@ -80,7 +90,54 @@ const shadowTexture = () => {
   return new CanvasTexture(canvas)
 }
 
-const createPoster = (button: HTMLElement, shadow: CanvasTexture) => {
+const neonTexture = () => {
+  const canvas = document.createElement("canvas")
+  const pen = canvas.getContext("2d")
+  const pixels = 512
+  const margin = NEON_MARGIN * pixels
+  const tube = FRAME * pixels
+
+  canvas.width = (OUTER_WIDTH + 2 * NEON_MARGIN) * pixels
+  canvas.height = (OUTER_HEIGHT + 2 * NEON_MARGIN) * pixels
+
+  if (pen) {
+    const path = new Path2D()
+
+    path.roundRect(
+      margin + tube / 2,
+      margin + tube / 2,
+      OUTER_WIDTH * pixels - tube,
+      OUTER_HEIGHT * pixels - tube,
+      tube / 2
+    )
+    pen.shadowColor = NEON
+    pen.strokeStyle = NEON
+    pen.lineWidth = tube
+
+    for (const blur of [70, 36, 14]) {
+      pen.shadowBlur = blur
+      pen.stroke(path)
+    }
+
+    pen.shadowBlur = 6
+    pen.lineWidth = tube * 0.4
+    pen.strokeStyle = NEON_CORE
+    pen.stroke(path)
+  }
+
+  const texture = new CanvasTexture(canvas)
+
+  texture.colorSpace = SRGBColorSpace
+
+  return texture
+}
+
+interface Shared {
+  neon: CanvasTexture
+  shadow: CanvasTexture
+}
+
+const createPoster = (button: HTMLElement, { neon, shadow }: Shared) => {
   const { name = "", poster: file = "", year = "" } = button.dataset
   const canvas = document.createElement("canvas")
   const texture = new CanvasTexture(canvas)
@@ -107,10 +164,24 @@ const createPoster = (button: HTMLElement, shadow: CanvasTexture) => {
     })
   )
 
+  const tube = new Mesh(
+    new PlaneGeometry(
+      OUTER_WIDTH + 2 * NEON_MARGIN,
+      OUTER_HEIGHT + 2 * NEON_MARGIN
+    ),
+    new MeshBasicMaterial({
+      depthWrite: false,
+      map: neon,
+      opacity: 0,
+      transparent: true,
+    })
+  )
+
   texture.colorSpace = SRGBColorSpace
   texture.anisotropy = 8
   picture.position.z = DEPTH / 2 + 0.002
-  print.add(frame, picture)
+  tube.position.z = DEPTH / 2 + 0.006
+  print.add(frame, picture, tube)
   holder.add(print)
 
   const paint = (image: HTMLImageElement) => {
@@ -159,20 +230,17 @@ const createPoster = (button: HTMLElement, shadow: CanvasTexture) => {
     out: { at: 0, speed: 0 },
     paint,
     picture,
+    place: Number(button.dataset.place),
+    power: 0,
     print,
     shade,
     sharp: false,
     texture,
+    tube,
   }
 }
 
 type Poster = ReturnType<typeof createPoster>
-
-interface View {
-  height: number
-  narrow: boolean
-  width: number
-}
 
 const aimOf = (
   camera: PerspectiveCamera,
@@ -206,19 +274,34 @@ const aimOf = (
     .premultiply(camera.matrixWorld)
 }
 
-export const createPosters = (renderer: WebGLRenderer, redraw: () => void) => {
-  const layer = document.querySelector<HTMLElement>("[data-posters]")
-  const shadow = shadowTexture()
+interface Answers {
+  redraw: () => void
+  // Every frame is lit, in the right order.
+  solved: () => void
+}
 
-  const posters = [
+export const createPosters = (
+  renderer: WebGLRenderer,
+  { redraw, solved }: Answers
+) => {
+  const layer = document.querySelector<HTMLElement>("[data-posters]")
+  const shared = { neon: neonTexture(), shadow: shadowTexture() }
+
+  const inOrder = [
     ...(layer?.querySelectorAll<HTMLElement>("[data-poster]") ?? []),
-  ].map((button) => createPoster(button, shadow))
+  ]
+    .map((button) => createPoster(button, shared))
+    .toSorted((a, b) => a.place - b.place)
+
+  const posters = shuffled(inOrder.length).flatMap((i) => inOrder[i] ?? [])
+
+  // Tab follows the wall from left to right, and does not give the answer away.
+  layer?.append(...posters.map(({ button }) => button))
 
   const listening = new AbortController()
   const { signal } = listening
   const aim = new Matrix4()
   const inside = new Matrix4()
-  const corner = new Vector3()
   const place = new Vector3()
   const size = new Vector3()
   const turn = new Quaternion()
@@ -228,6 +311,9 @@ export const createPosters = (renderer: WebGLRenderer, redraw: () => void) => {
   let near: Poster | undefined
   let takenAt = 0
   let snap = false
+  let lit = 0
+  let wrong: Poster | undefined
+  let shone = 0
 
   const sharpen = async (poster: Poster) => {
     if (poster.sharp) {
@@ -254,10 +340,6 @@ export const createPosters = (renderer: WebGLRenderer, redraw: () => void) => {
     snap = instant
     takenAt = scrollY
 
-    for (const { button } of posters) {
-      button.ariaPressed = String(button === held?.button)
-    }
-
     if (poster) {
       sharpen(poster).catch(reportError)
     }
@@ -272,6 +354,27 @@ export const createPosters = (renderer: WebGLRenderer, redraw: () => void) => {
     near = poster
     sharpen(poster).catch(reportError)
   }
+
+  const press = (poster: Poster | undefined, instant: boolean) => {
+    if (held || !poster) {
+      take(undefined, instant)
+
+      return
+    }
+
+    const before = wrong ? 0 : lit
+
+    lit = nextLit(before, poster.place)
+    wrong = undefined
+
+    if (lit === 0) {
+      // The wrong tube comes on with the others, then they all go out (`step`).
+      lit = before
+      wrong = poster
+    }
+  }
+
+  listenToHolds({ find: ownerOf, hold: take, press }, signal)
 
   const leave = () => {
     near = undefined
@@ -293,15 +396,6 @@ export const createPosters = (renderer: WebGLRenderer, redraw: () => void) => {
     button.addEventListener("blur", leave, { signal })
   }
 
-  addEventListener(
-    "click",
-    (event: MouseEvent) => {
-      const poster = ownerOf(event.target)
-
-      take(poster === held ? undefined : poster, isKeyboardClick(event))
-    },
-    { signal }
-  )
   addEventListener(
     "keydown",
     ({ key }: KeyboardEvent) => {
@@ -333,30 +427,56 @@ export const createPosters = (renderer: WebGLRenderer, redraw: () => void) => {
     holder.scale.setScalar(1).lerp(size, out.at)
     holder.updateWorldMatrix(false, false)
 
-    const points = CORNERS.map(([x, y]) => {
-      corner.set(x, y, 0).applyMatrix4(holder.matrixWorld).project(camera)
+    layOver(
+      button,
+      CORNERS.map(([x, y]) =>
+        new Vector3(x, y, 0).applyMatrix4(holder.matrixWorld)
+      ),
+      camera,
+      view
+    )
+    button.style.zIndex = poster === held ? "1" : ""
+  }
 
-      return [
-        ((corner.x + 1) / 2) * view.width,
-        ((1 - corner.y) / 2) * view.height,
-      ] as const
-    })
+  const light = (ms: number, still: boolean) => {
+    if (wrong?.power === 1) {
+      lit = 0
+      wrong = undefined
+    }
 
-    const left = Math.min(...points.map(([x]) => x))
-    const top = Math.min(...points.map(([, y]) => y))
+    // All five shine for a moment, then their light goes into the car (drive.ts).
+    shone = lit === posters.length ? shone + ms : 0
 
-    Object.assign(button.style, {
-      height: `${Math.max(...points.map(([, y]) => y)) - top}px`,
-      transform: `translate(${left}px, ${top}px)`,
-      width: `${Math.max(...points.map(([x]) => x)) - left}px`,
-      zIndex: poster === held ? "1" : "",
-    })
+    if (shone > SHINE_MS) {
+      lit = 0
+      solved()
+    }
+
+    for (const poster of posters) {
+      const { button, tube } = poster
+      const on = poster.place < lit || poster === wrong
+      const pressed = String(on)
+
+      if (button.ariaPressed !== pressed) {
+        button.ariaPressed = pressed
+        redraw()
+      }
+
+      poster.power = clamp(
+        poster.power + ((on ? 1 : -1) * Math.min(ms, 100)) / NEON_MS
+      )
+      tube.material.opacity = still
+        ? Number(on)
+        : neonFlicker(mix(0.72, 0.94, poster.power))
+    }
   }
 
   const fill = () => {
     for (const { texture } of posters) {
       renderer.initTexture(texture)
     }
+
+    renderer.initTexture(shared.neon)
   }
 
   return {
@@ -409,6 +529,8 @@ export const createPosters = (renderer: WebGLRenderer, redraw: () => void) => {
       for (const { texture } of posters) {
         texture.dispose()
       }
+
+      shared.neon.dispose()
     },
     step: (atDesk: boolean, ms: number, still: boolean) => {
       if (!atDesk || Math.abs(scrollY - takenAt) > innerHeight * 0.08) {
@@ -433,6 +555,10 @@ export const createPosters = (renderer: WebGLRenderer, redraw: () => void) => {
       }
 
       snap = false
+
+      if (atDesk) {
+        light(ms, still)
+      }
 
       const farthestOffWall = Math.max(0, ...posters.map(({ out }) => out.at))
 

@@ -16,12 +16,15 @@ import { LIVES } from "./lives"
 import { createPage } from "./page"
 import { createPosters } from "./posters"
 import { loadRoom } from "./room"
+import { createSecrets, hereAt } from "./secrets"
 import { createSet, GLOW_DISTANCE } from "./set"
 import { createShelf } from "./shelf"
 import { listenToWheel } from "./snap"
 import { ROOMS, STOPS, turnsRoom } from "./stops"
 
 const WHOLE: Standing = { floor: 1, go: 0, land: 1, onTop: false, walls: 1 }
+
+const NIGHT = new Color(0xd6_da_ff)
 
 const NARROW = "(width < 821px)"
 
@@ -53,6 +56,24 @@ const standingOf = (way: number) => {
   ] satisfies [Standing, Standing]
 }
 
+// The room of an act: all of it goes but the chair Loan sits in.
+const emptied = (away: number) =>
+  ({
+    floor: 1 - smooth(seg(away, 0.55, 0.95)),
+    go: away,
+    land: 1,
+    onTop: false,
+    stays: "foot",
+    walls: 1 - heavy(seg(away, 0.3, 0.9)),
+  }) satisfies Standing
+
+const standingAt = (leg: Leg, away: number) => {
+  const [leaving, coming] =
+    roomAt(leg.from) === roomAt(leg.to) ? [WHOLE, WHOLE] : standingOf(leg.way)
+
+  return [away > 0 ? emptied(away) : leaving, coming] as const
+}
+
 export const startStage = (canvas: HTMLCanvasElement) => {
   const set = createSet(canvas)
   const { camera, glow, renderer, scene, under, world } = set
@@ -73,8 +94,15 @@ export const startStage = (canvas: HTMLCanvasElement) => {
 
   const keys = createKeys()
 
-  const posters = createPosters(renderer, () => {
+  const wake = () => {
     dirty = true
+  }
+
+  const secrets = createSecrets(renderer, wake)
+
+  const posters = createPosters(renderer, {
+    redraw: wake,
+    solved: secrets.drive,
   })
 
   const furnish = async (name: RoomName) => {
@@ -88,6 +116,7 @@ export const startStage = (canvas: HTMLCanvasElement) => {
     }
 
     posters.hang(room)
+    secrets.furnish(room)
 
     return {
       ...room,
@@ -151,10 +180,10 @@ export const startStage = (canvas: HTMLCanvasElement) => {
       : seg(now, loaded.bornAt, loaded.bornAt + loaded.build)
   }
 
-  const standRooms = (leg: Leg, now: number) => {
+  const standRooms = (leg: Leg, now: number, away: number) => {
     const a = roomAt(leg.from)
     const b = roomAt(leg.to)
-    const [leaving, coming] = a === b ? [WHOLE, WHOLE] : standingOf(leg.way)
+    const [leaving, coming] = standingAt(leg, away)
 
     for (const [name, loaded] of shelf.ready()) {
       const { life, room } = loaded
@@ -256,10 +285,20 @@ export const startStage = (canvas: HTMLCanvasElement) => {
     lean.x = mix(lean.x, lean.goalX, gapShare(0.06, ms))
     lean.y = mix(lean.y, lean.goalY, gapShare(0.06, ms))
 
-    clearForPoster(
-      leg,
-      posters.step(leg.from === 0 && leg.way < 0.1, ms, still.matches)
-    )
+    const atDesk = leg.from === 0 && leg.way < 0.1
+    const here = hereAt(leg.from, leg.way)
+
+    secrets.step({
+      atDesk,
+      covered: posters.held() !== undefined,
+      now,
+      still: still.matches,
+    })
+
+    const act = secrets.playing()
+    const mood = secrets.mood(here)
+
+    clearForPoster(leg, posters.step(atDesk && !act, ms, still.matches))
 
     if (still.matches && !needsStillRedraw(leg.from)) {
       return
@@ -268,20 +307,25 @@ export const startStage = (canvas: HTMLCanvasElement) => {
     const born = bornOf(shelf.first(), now)
     const { turn } = roomChange(leg.way)
 
-    tint.setRGB(mix(1, 0.9, dark), mix(1, 0.87, dark), mix(1, 0.97, dark))
+    tint
+      .setRGB(mix(1, 0.9, dark), mix(1, 0.87, dark), mix(1, 0.97, dark))
+      .lerp(NIGHT, mood.night)
     world.rotation.y =
       (turnsRoom(leg)
         ? -turn * Math.PI * 2 * Math.sign(leg.to - leg.from)
         : 0) + (shelf.first() ? (1 - heavy(born)) * 1.1 : 0)
-    standRooms(leg, now)
+    standRooms(leg, now, mood.away)
+    secrets.pose({ here, ms, now: now - start, still: still.matches })
     keys.tint(tint)
     keys.draw({
       born,
+      detour: { figure: act?.figure, way: mood.keys },
       leg,
       still: still.matches,
       time: (now - start) / 1000,
     })
     point(camera, {
+      detour: { shot: act?.shot, way: mood.near },
       height,
       lean: still.matches ? { x: 0, y: 0 } : lean,
       leg,
@@ -289,6 +333,8 @@ export const startStage = (canvas: HTMLCanvasElement) => {
       width,
     })
     posters.place(camera, { height, narrow: narrow.matches, width })
+    secrets.place(camera, { height, narrow: narrow.matches, width })
+    secrets.tint(tint)
     posters.tint(tint)
     paint(leg, shelf.first() ? 1 : 0)
     renderer.render(scene, camera)
@@ -332,6 +378,7 @@ export const startStage = (canvas: HTMLCanvasElement) => {
     stopKeyboard()
     stopWheel()
     posters.stop()
+    secrets.stop()
     texts.stop()
     removeEventListener("resize", page.stale)
     still.removeEventListener("change", redraw)

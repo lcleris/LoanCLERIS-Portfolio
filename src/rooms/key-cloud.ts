@@ -113,8 +113,32 @@ const figureAt = (stop: number) => {
   return figure
 }
 
+interface Detour {
+  figure?: Figure
+  way: number
+}
+
+const takeDetour = (
+  i: number,
+  { figure, way }: Detour,
+  time: number,
+  still: boolean
+) => {
+  if (!figure || way <= 0) {
+    return
+  }
+
+  const own = noise(i, 9)
+
+  poseKey(figure, i, time, still, scratch.to)
+
+  fly(i, smooth(seg(way, own * 0.4, 0.6 + own * 0.4)), false, 0)
+}
+
 interface Moving {
   born: number
+  // A figure that is not of the journey, and how far the keys have gone to it.
+  detour?: Detour
   leg: Leg
   still: boolean
   time: number
@@ -152,7 +176,7 @@ export const createKeys = () => {
     }
   }
 
-  const draw = ({ born, leg, still, time }: Moving) => {
+  const draw = ({ born, detour, leg, still, time }: Moving) => {
     const a = figureAt(leg.from)
     const b = figureAt(leg.to)
     const far = STOPS[leg.from]?.room !== STOPS[leg.to]?.room
@@ -170,6 +194,10 @@ export const createKeys = () => {
       } else if (w > 0) {
         poseKey(b, i, time, still, scratch.to)
         fly(i, w, far, swirl)
+      }
+
+      if (detour) {
+        takeDetour(i, detour, time, still)
       }
 
       const { colour, place, size, turn } = scratch.from

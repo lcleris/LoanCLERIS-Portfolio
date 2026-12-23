@@ -5,6 +5,7 @@ import bmesh
 import bpy
 import numpy as np
 from kit import *
+from cats import cats
 
 
 def desk():
@@ -39,11 +40,7 @@ def desk():
     for s in (-1, 1):
         cyl(0.1, 0.055, s * 0.2, 0.02, 0.2675, WHITE, 0.02, (0, 90, 0))
         cyl(0.088, 0.06, s * 0.15, 0.02, 0.265, PINK, 0.025, (0, 90, 0))
-    thing("drawers", (1.42, 1.42, 0))
-    box(0.76, 0.98, 0.8, 0, 0, 0.03, WHITE, 0.025)
-    for i in range(3):
-        box(0.66, 0.03, 0.215, 0, -0.49, 0.07 + i * 0.245, 0xFFFFFF, 0.012)
-        box(0.24, 0.04, 0.035, 0, -0.515, 0.19 + i * 0.245, PINK, 0.014)
+    drawers()
     tower()
     cat("cat", (1.42, 1.43, 1.75), on="drawers")
     jinx_chair((-0.92, -0.02, 0), 217)
@@ -109,6 +106,32 @@ def curved_screen():
     for p, q in zip(cuts, cuts[1:]):
         bm.faces.new((p[0], q[0], q[1], p[1]))
     put(bm, lit(0xB9A5FF, 1.6))
+
+
+def drawers():
+    at = (1.42, 1.42, 0)
+    thing("drawers", at)
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1, matrix=Matrix.Diagonal((0.76, 0.98, 0.8, 1)))
+    front = min(bm.faces, key=lambda face: face.calc_center_median().y)
+    bmesh.ops.inset_region(bm, faces=[front], thickness=0.04)
+    pushed = bmesh.ops.extrude_discrete_faces(bm, faces=[front])["faces"][0]
+    bmesh.ops.translate(bm, verts=pushed.verts, vec=(0, 0.945, 0))
+    put(bm, WHITE, 0.012, (0, 0, 0.43))
+    # Dark inside: the gap round a closed drawer must read as a line.
+    for s in (-1, 1):
+        box(0.006, 0.93, 0.72, s * 0.337, -0.01, 0.07, SLATE, 0)
+    for z in (0.07, 0.784):
+        box(0.68, 0.93, 0.006, 0, -0.01, z, SLATE, 0)
+    box(0.68, 0.006, 0.72, 0, 0.452, 0.07, SLATE, 0)
+    for i, name in enumerate(("drawer-3", "drawer-2", "drawer-1")):
+        thing(name, (at[0], at[1], 0.075 + i * 0.24), on="drawers")
+        box(0.67, 0.035, 0.228, 0, -0.485, 0, 0xFFFFFF, 0.012)
+        box(0.24, 0.04, 0.035, 0, -0.518, 0.12, PINK, 0.014)
+        box(0.64, 0.86, 0.02, 0, -0.04, 0.012, VIOLET, 0.004)
+        for s in (-1, 1):
+            box(0.02, 0.86, 0.15, s * 0.31, -0.04, 0.02, LILAC, 0.006)
+        box(0.61, 0.02, 0.15, 0, 0.38, 0.02, LILAC, 0.006)
 
 
 def tower():
@@ -1079,4 +1102,5 @@ ROOMS = (
     ("school", school),
     ("stack", workshop),
     ("contact", porch),
+    ("cats", cats),
 )

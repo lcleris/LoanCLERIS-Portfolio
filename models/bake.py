@@ -3,7 +3,8 @@
 blender -b --factory-startup --python models/bake.py -- <room> <out folder> [--look]
 
 Writes <room>.glb and three pictures of light as .npy (the room, the room emptied, what stands in
-it), which models/light.py turns into .webp. `--look` renders one still of the models and stops.
+it), which models/light.py turns into .webp. `cats` has no walls, and so the last picture only.
+`--look` renders one still of the models and stops.
 """
 
 import math
@@ -67,9 +68,24 @@ def area(at, towards, power, size, colour):
     lamp.rotation_euler = (Vector(towards) - Vector(at)).to_track_quat("-Z", "Y").to_euler()
 
 
-area((3.4, -3.2, 6.2), (0, 0.2, 0.4), 430, 1.5, (1, 0.93, 0.86))
-area((-1.5, -6, 2.5), (0, 0, 0.8), 95, 4, (0.78, 0.72, 1))
-area((6.5, 0, 2), (0, 0, 0.8), 70, 4, (1, 0.8, 0.85))
+def sun(at, power, size, colour):
+    light = bpy.data.lights.new("sun", "SUN")
+    light.energy, light.angle, light.color = power, math.radians(size), colour
+    lamp = bpy.data.objects.new("sun", light)
+    scene.collection.objects.link(lamp)
+    lamp.rotation_euler = Vector(at).to_track_quat("Z", "Y").to_euler()
+
+
+if ROOM == "cats":
+    # The lamps of a room, from too far to tell one cat from the next, and one below: a cat leaps.
+    sun((3.4, -3.2, 6.2), 2.3, 12, (1, 0.93, 0.86))
+    sun((-1.5, -6, 2.5), 0.9, 35, (0.78, 0.72, 1))
+    sun((6.5, 0, 2), 0.6, 35, (1, 0.8, 0.85))
+    sun((-2, -1, -5), 0.7, 60, (1, 0.84, 0.9))
+else:
+    area((3.4, -3.2, 6.2), (0, 0.2, 0.4), 430, 1.5, (1, 0.93, 0.86))
+    area((-1.5, -6, 2.5), (0, 0, 0.8), 95, 4, (0.78, 0.72, 1))
+    area((6.5, 0, 2), (0, 0, 0.8), 70, 4, (1, 0.8, 0.85))
 scene.world = bpy.data.worlds.new("world")
 scene.world.use_nodes = True
 sky = scene.world.node_tree.nodes["Background"]
@@ -150,6 +166,8 @@ def save(name, light):
 walls = [o for name, o in objects.items() if name in SHELL]
 standing = [o for name, o in objects.items() if name not in (*SHELL, "display")]
 for group, margin in ((walls, 0.004), (standing, 0.0015)):
+    if not group:
+        continue
     select(group)
     for item in group:
         item.data.uv_layers.new(name="UVMap")
@@ -168,8 +186,22 @@ if "display" in objects:
         co = mesh.vertices[loop.vertex_index].co
         layer.data[loop.index].uv = (math.asin(co.x / radius) / half / 2 + 0.5, (co.z - low) / (high - low))
 
-# Baked without the thing beside it that moves in the page: its shadow would stay behind.
-APART = (("rug", "chair"), ("luna", "luna-head"), ("luna-head", "luna"), ("cat", "head"), ("head", "cat"))
+# Baked without the things beside it that move in the page: their shadow would stay behind.
+APART = {
+    "rug": ("chair", "luna"),
+    "chair": ("loan",),
+    "tower": ("cat",),
+    "post": ("luna",),
+    "luna": ("luna-head",),
+    "luna-head": ("luna",),
+    "cat": ("head",),
+    "head": ("cat",),
+}
+# They leave the room for good, at times: no shadow of them on its walls.
+LEAVING = ("loan", "cat", "luna") if ROOM == "desk" else ()
+# Baked with these pulled out: no light reaches the inside of a closed drawer.
+DRAWERS = ("drawer-1", "drawer-2", "drawer-3")
+PULLED = {"drawers": DRAWERS, **{name: (name,) for name in DRAWERS}}
 
 
 def hangs(name, root):
@@ -177,22 +209,56 @@ def hangs(name, root):
     return name == root or bool(carrier) and hangs(carrier, root)
 
 
-save("shell", bake(walls, "shell", ATLAS // 2))
+def keep_coat(item, by):
+    """A coat is painted by its place in the room: it goes along with the thing that wears it."""
+    for material in item.data.materials:
+        tree = material.node_tree
+        for link in [link for link in tree.links if link.from_node.type == "NEW_GEOMETRY"]:
+            back = tree.nodes.new("ShaderNodeVectorMath")
+            back.operation = "SUBTRACT"
+            back.inputs[1].default_value = (by, 0, 0)
+            target = link.to_socket
+            tree.links.new(link.from_socket, back.inputs[0])
+            tree.links.new(back.outputs[0], target)
+
+
+if walls:
+    gone = [o for name, o in objects.items() if any(hangs(name, root) for root in LEAVING)]
+    for item in gone:
+        item.hide_render = True
+    save("shell", bake(walls, "shell", ATLAS // 2))
+    for item in gone:
+        item.hide_render = False
+# Each part of a cat moves on its own: lit far from the others, it keeps no shadow of them.
+spread = standing if ROOM == "cats" else ()
+for i, item in enumerate(spread):
+    item.location.x += 4 * i
+    keep_coat(item, 4 * i)
 light = bake(standing, "things", ATLAS)
-for still, root in APART:
-    if still in objects and root in objects:
-        moving = [o for name, o in objects.items() if name != still and hangs(name, root)]
-        for item in moving:
-            item.hide_render = True
-        # Two pixels past the edge, and no further: the next island starts at three.
-        alone = bake([objects[still]], still, ATLAS, 2)
-        light = np.where(alone.max(2, keepdims=True) > 0, alone, light)
-        for item in moving:
-            item.hide_render = False
+for i, item in enumerate(spread):
+    item.location.x -= 4 * i
+bpy.context.view_layer.update()
+for still in objects:
+    away, pulled = APART.get(still, ()), [objects[name] for name in PULLED.get(still, ()) if name in objects]
+    moving = [o for name, o in objects.items() if name != still and any(hangs(name, root) for root in away)]
+    if not moving and not pulled:
+        continue
+    for item in moving:
+        item.hide_render = True
+    for item in pulled:
+        item.location.y -= 0.5
+    # Two pixels past the edge, and no further: the next island starts at three.
+    alone = bake([objects[still]], still, ATLAS, 2)
+    light = np.where(alone.max(2, keepdims=True) > 0, alone, light)
+    for item in moving:
+        item.hide_render = False
+    for item in pulled:
+        item.location.y += 0.5
 save("things", light)
-for item in objects.values():
-    item.hide_render = item not in walls
-save("empty", bake(walls, "empty", ATLAS // 2))
+if walls:
+    for item in objects.values():
+        item.hide_render = item not in walls
+    save("empty", bake(walls, "empty", ATLAS // 2))
 
 # Every object hangs from an empty at the point it stands on: compression may move a mesh, never
 # the empty, and the site scales and turns the empties.
