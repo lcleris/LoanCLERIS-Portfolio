@@ -131,7 +131,7 @@ const createPoster = (button: HTMLElement, shadow: CanvasTexture) => {
       text: string,
       { gap, size, y }: { gap: number; size: number; y: number }
     ) => {
-      pen.font = `500 ${size}px Geist, system-ui, sans-serif`
+      pen.font = `500 ${size}px "Atkinson Hyperlegible Next", system-ui, sans-serif`
       pen.letterSpacing = `${gap}px`
       pen.fillText(text, (LAYOUT_WIDTH + gap) / 2, y)
     }
@@ -353,7 +353,14 @@ export const createPosters = (renderer: WebGLRenderer, redraw: () => void) => {
     })
   }
 
+  const fill = () => {
+    for (const { texture } of posters) {
+      renderer.initTexture(texture)
+    }
+  }
+
   return {
+    fill,
     hang: (room: Room) => {
       wall = room.part("right")
 
@@ -371,13 +378,15 @@ export const createPosters = (renderer: WebGLRenderer, redraw: () => void) => {
     },
     held: () => held,
     load: async () => {
-      await document.fonts.load("500 46px Geist").catch(() => null)
+      await document.fonts
+        .load('500 46px "Atkinson Hyperlegible Next"')
+        .catch(() => null)
       await Promise.all(
-        posters.map(async ({ file, paint, texture }) => {
+        posters.map(async ({ file, paint }) => {
           paint(await open(SMALL[`../../assets/posters/wall/${file}.webp`]))
-          renderer.initTexture(texture)
         })
       )
+      fill()
     },
     place: (camera: PerspectiveCamera, view: View) => {
       if (!wall || layer?.style.visibility !== "visible") {

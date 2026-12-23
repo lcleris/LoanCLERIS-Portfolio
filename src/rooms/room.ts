@@ -1,14 +1,15 @@
 import type { RoomName } from "./stops"
-import type { Texture, WebGLRenderer } from "three"
+import type { WebGLRenderer } from "three"
 
 import {
   Color,
   Group,
+  ImageBitmapLoader,
   Mesh,
   MeshBasicMaterial,
   ShaderMaterial,
   SRGBColorSpace,
-  TextureLoader,
+  Texture,
 } from "three"
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js"
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js"
@@ -39,10 +40,16 @@ const WALL_FRAGMENT =
   "varying vec2 at;uniform sampler2D full,empty;uniform float furnished,shown;uniform vec3 tint;void main(){vec3 light=mix(texture2D(empty,at).rgb,texture2D(full,at).rgb,furnished)*tint;gl_FragColor=vec4(light,shown);\n#include <colorspace_fragment>\n}"
 
 const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
-const pictures = new TextureLoader()
 
-const picture = async (name: string) => {
-  const texture = await pictures.loadAsync(fileOf(name))
+// A bitmap is decoded off the main thread. An <img> is decoded when it is sent to the graphics
+// card, which stops the page for up to 100 ms.
+const pictures = new ImageBitmapLoader().setOptions({
+  colorSpaceConversion: "none",
+  premultiplyAlpha: "none",
+})
+
+const createPicture = () => {
+  const texture = new Texture<ImageBitmap>()
 
   // The models follow glTF, where a picture starts at its top left corner.
   texture.flipY = false
@@ -61,7 +68,7 @@ export interface Standing {
 }
 
 export interface Room {
-  bornAt: number
+  fill: () => Promise<void>
   group: Group
   part: (name: string) => Group["children"][number] | undefined
   release: () => void
@@ -76,13 +83,37 @@ export const loadRoom = async (
   name: RoomName,
   label: string
 ) => {
-  const [model, full, empty, things, display] = await Promise.all([
+  const full = createPicture()
+  const empty = createPicture()
+  const things = createPicture()
+  const display = name === "desk" ? createPicture() : null
+
+  const files = new Map([
+    [`${name}-shell.webp`, full],
+    [`${name}-empty.webp`, empty],
+    [`${name}-things.webp`, things],
+  ])
+
+  if (display) {
+    files.set("desk-display.webp", display)
+  }
+
+  const fetchPictures = async () => {
+    await Promise.all(
+      [...files].map(async ([file, texture]) => {
+        texture.image = await pictures.loadAsync(fileOf(file))
+        texture.needsUpdate = true
+        renderer.initTexture(texture)
+      })
+    )
+  }
+
+  const [model] = await Promise.all([
     gltf.loadAsync(fileOf(`${name}.glb`)),
-    picture(`${name}-shell.webp`),
-    picture(`${name}-empty.webp`),
-    picture(`${name}-things.webp`),
-    name === "desk" ? picture("desk-display.webp") : null,
-    document.fonts.load("600 100px Geist").catch(() => null),
+    fetchPictures(),
+    document.fonts
+      .load('600 100px "Atkinson Hyperlegible Next"')
+      .catch(() => null),
   ])
 
   const group = new Group()
@@ -103,7 +134,6 @@ export const loadRoom = async (
   })
 
   const ground = walls.clone()
-  const textures: Texture[] = [full, empty, things]
 
   // `clone` copies the uniforms: the ground shares the pictures and the tint, not the fade.
   Object.assign(ground.uniforms, {
@@ -132,10 +162,6 @@ export const loadRoom = async (
     }
   })
 
-  if (display) {
-    textures.push(display)
-  }
-
   const floor = group.getObjectByName("floor")
 
   const standing = group.children.filter(
@@ -144,11 +170,12 @@ export const loadRoom = async (
 
   const sign = createSign(name, label)
 
-  textures.push(...sign.textures)
   group.getObjectByName("right")?.add(sign.group)
 
-  for (const texture of textures) {
-    renderer.initTexture(texture)
+  const sendSign = () => {
+    for (const texture of sign.textures) {
+      renderer.initTexture(texture)
+    }
   }
 
   const stand = ({
@@ -203,13 +230,25 @@ export const loadRoom = async (
     }
   }
 
+  sendSign()
+
   const room: Room = {
-    bornAt: performance.now(),
+    fill: async () => {
+      await fetchPictures()
+      sendSign()
+    },
     group,
     part: (part) => group.getObjectByName(part),
     release: () => {
-      for (const texture of textures) {
+      group.visible = false
+
+      for (const texture of sign.textures) {
         texture.dispose()
+      }
+
+      for (const texture of files.values()) {
+        texture.dispose()
+        texture.image.close()
       }
     },
     stand,
