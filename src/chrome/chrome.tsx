@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react"
 import { ScriptOnce } from "@tanstack/react-router"
 
+import { useInView } from "../frame/in-view"
 import { PANELS } from "../frame/panels"
 import { Hanko } from "../hanko/hanko"
 import { m } from "../paraglide/messages.js"
@@ -28,56 +28,13 @@ const MARK_HASH_DOT =
 const PRESS =
   "transition-transform duration-(--duration-press) ease-out-quad active:scale-97 motion-reduce:transition-none"
 
-// The panel that crosses the middle of the viewport. One observer feeds the pager and the
-// language links.
-const usePanelInView = () => {
-  const [inView, setInView] = useState<PanelId>("intro")
-
-  useEffect(() => {
-    const spy = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const id = PANELS.find((panel) => panel === entry.target.id)
-
-          if (entry.isIntersecting && id) {
-            setInView(id)
-          }
-        }
-      },
-      { rootMargin: "-50% 0px -50% 0px" }
-    )
-
-    for (const id of PANELS) {
-      const section = document.querySelector(`#${id}`)
-
-      if (section) {
-        spy.observe(section)
-      }
-    }
-
-    return () => {
-      spy.disconnect()
-    }
-  }, [])
-
-  return inView
-}
-
-// DESIGN.md, "Layout": the top bar and the pager are the only fixed elements. Every control is a
-// link or a button that works before hydration; scrolling to a panel is the browser's own.
 export const Chrome = () => {
-  const inView = usePanelInView()
-
-  // styles/app.css scrolls smoothly once this is set. A page opened on a hash, `/fr#background`
-  // after a language change, has jumped to its panel by then: it must not travel there.
-  useEffect(() => {
-    document.documentElement.dataset.smoothScroll = ""
-  }, [])
+  const inView = useInView(PANELS, "intro")
 
   return (
     <>
       <header className="pointer-events-none fixed inset-x-0 z-30 bar-top">
-        <div className="wrap flex items-center justify-between py-4">
+        <div className="flex items-center justify-between bleed py-4">
           <a
             aria-label={m.chrome_top()}
             className={`pointer-events-auto relative block before:absolute before:-inset-1 ${PRESS}`}

@@ -87,23 +87,8 @@
 
 @layer base {
   html {
-    scroll-snap-type: y proximity;
     scrollbar-color: var(--faint) var(--background);
   }
-  @media (width >= theme(--breakpoint-wide)) {
-    html {
-      scroll-snap-type: y mandatory;
-    }
-  }
-  /* A pager dot and the seal are plain links to a panel: the browser does the scrolling. The
-     chrome sets the attribute once the page is hydrated, so a page opened on a hash jumps to its
-     panel and does not travel there from the top. */
-  @media (prefers-reduced-motion: no-preference) {
-    html[data-smooth-scroll] {
-      scroll-behavior: smooth;
-    }
-  }
-  /* The ground: grain under the panels (z 0, panels are z 1), rails above them (z 2). */
   body {
     position: relative;
     isolation: isolate;
@@ -122,19 +107,6 @@
     opacity: var(--grain-opacity);
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
-  @media (width >= theme(--breakpoint-wide)) {
-    body::after {
-      --rail: max(calc(var(--gutter) / 2), calc((100% - var(--container)) / 2));
-      content: "";
-      position: absolute;
-      inset-block: 0;
-      left: var(--rail);
-      right: var(--rail);
-      z-index: 2;
-      pointer-events: none;
-      border-inline: 1px solid var(--border);
-    }
-  }
   ::selection {
     background: var(--sakura);
     color: var(--sakura-foreground);
@@ -148,22 +120,123 @@
   }
 }
 
-/* The container of DESIGN.md, "Layout": `--container` wide, with the gutter or the safe area on each side. */
-@utility wrap {
+@utility bleed {
   width: 100%;
-  max-width: var(--container);
-  margin-inline: auto;
   padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
   padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
 }
 
-@utility hatch {
-  height: 12px;
-  background: repeating-linear-gradient(
-    135deg,
-    var(--border) 0 1px,
-    transparent 1px 6px
-  );
+@utility rooms-canvas {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 0;
+  width: 100%;
+  height: 100lvh;
+  pointer-events: none;
+  [data-flat] & {
+    display: none;
+  }
+  @media (width < theme(--breakpoint-wide)) {
+    /* `--covered`, from src/rooms/stage.ts, goes to 1 while a poster is off the wall. */
+    mask-image: linear-gradient(
+      black calc(46% + 54% * var(--covered, 0)),
+      transparent calc(68% + 54% * var(--covered, 0))
+    );
+  }
+}
+@utility stop {
+  position: relative;
+  z-index: 1;
+  min-height: calc(var(--panel-h) * var(--stop-run, 1.9));
+  [data-flat] & {
+    min-height: 0;
+  }
+  @media (prefers-reduced-motion: reduce), (scripting: none) {
+    min-height: 0;
+  }
+}
+@utility stop-short {
+  --stop-run: 1.5;
+}
+@utility stop-last {
+  position: relative;
+  z-index: 1;
+}
+@utility stop-copy {
+  display: grid;
+  align-content: end;
+  min-height: var(--panel-h);
+  padding-block: calc(var(--spacing) * 20) calc(var(--spacing) * 8);
+  padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+  section:has(> .timeline) & {
+    padding-bottom: calc(var(--spacing) * 20);
+  }
+  /* src/rooms/page.ts lowers `top` when the text is taller than the window. */
+  position: sticky;
+  top: 0;
+  @media (width >= theme(--breakpoint-wide)) {
+    align-content: center;
+  }
+  /* A laptop window: the intro and its buttons fit in 625px without a scroll. */
+  @media (width >= theme(--breakpoint-wide)) and (height < 45rem) {
+    padding-block: calc(var(--spacing) * 16) calc(var(--spacing) * 3);
+  }
+}
+@utility stop-column {
+  @media (width >= theme(--breakpoint-wide)) {
+    max-width: min(34vw, 34rem);
+  }
+  /* Two selectors, to win over the `gap` classes of stop.tsx. */
+  @media (width >= theme(--breakpoint-wide)) and (height < 45rem) {
+    [data-copy] > & {
+      gap: calc(var(--spacing) * 2);
+    }
+  }
+}
+/* A clear button over each poster of the scene. src/rooms/posters.ts shows and places them. */
+@utility poster-wall {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  visibility: hidden;
+  pointer-events: none;
+}
+@utility poster {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: calc(var(--spacing) * -3) calc(var(--spacing) * -0.5);
+  }
+  /* Two rings: the wall is pink, and one ring of `--brand` does not show on it. */
+  &:focus-visible {
+    outline-color: var(--sakura);
+    box-shadow: 0 0 0 4px var(--sakura-foreground);
+  }
+}
+@utility timeline {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: end;
+  overflow: clip;
+  pointer-events: none;
+  > ol {
+    position: sticky;
+    bottom: 0;
+    height: calc(var(--spacing) * 17);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--background);
+    outline: calc(var(--spacing) * 3) solid var(--background);
+    pointer-events: auto;
+  }
 }
 
 /* Slide to copy (DESIGN.md, "Components"). The timings, the gradient stops and the distances
@@ -247,33 +320,6 @@
   }
 }
 
-/* Panel entrance (DESIGN.md, "Motion", "Panel entrance"). Each group of a panel carries `enter`
-   and, for the second and third group, `delay-100` or `delay-200`. One distance for every group,
-   3 steps of the spacing scale (12px). It moves with `translate`, not `transform`, so no
-   transform class on the same element is overridden. Reduced motion keeps a fade of 400ms. */
-
-/* Panels two to five. Panel sets `data-entrance` on its section from script, only when the section
-   is below the fold, and removes it the first time it is 20% visible. The group is hidden at once
-   and fades in on the removal: the transition lives in the visible state. Without the script
-   nothing is ever hidden. */
-@utility enter {
-  transition-property: opacity, translate;
-  transition-duration: var(--duration-enter);
-  transition-timing-function: var(--ease-out);
-  [data-entrance] & {
-    opacity: 0;
-    translate: 0 calc(var(--spacing) * 3);
-    transition-property: none;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    transition-duration: 400ms;
-    [data-entrance] & {
-      translate: none;
-    }
-  }
-}
-
-/* The intro plays on load, by CSS alone: `backwards` holds the first frame through the delay. */
 @utility enter-load {
   animation: enter-rise var(--duration-enter) var(--ease-out) backwards;
   &.delay-100 {
@@ -372,45 +418,4 @@
 ::view-transition-group(lang-lens) {
   animation-duration: var(--duration-move);
   animation-timing-function: var(--ease-in-out);
-}
-
-/* Sakura branch (DESIGN.md, "Components", "Sakura branch"). */
-/* The branch fades in on load and does not move: `enter-load` would move it. */
-@utility fade-load {
-  animation: enter-fade var(--duration-enter) ease backwards;
-  @media (prefers-reduced-motion: reduce) {
-    animation-duration: 400ms;
-  }
-}
-
-/* Photo backdrop (DESIGN.md, "Layout", "Photo backdrop"). */
-@utility photo-img {
-  object-position: 50% 40%;
-}
-/* From `wide` the photo covers the panel and a mask keeps it to the right part. Below, it is a
-   band at the bottom of the panel and needs no mask. */
-@utility photo-fade-x {
-  @media (width >= theme(--breakpoint-wide)) {
-    mask-image: linear-gradient(to right, transparent 44%, black 88%);
-  }
-}
-/* Sharp at the top, blurred lower down, gone at the bottom edge. The blurred copy overscans by
-   24px so the blur does not fade at the edges. */
-@utility photo-sharp {
-  mask-image: linear-gradient(black 30%, transparent 64%);
-  @media (width < theme(--breakpoint-wide)) {
-    mask-image: linear-gradient(
-      transparent,
-      black 30%,
-      black 50%,
-      transparent 80%
-    );
-  }
-}
-@utility photo-blur {
-  filter: blur(18px);
-  mask-image: linear-gradient(transparent 26%, black 60%, transparent 96%);
-  @media (width < theme(--breakpoint-wide)) {
-    mask-image: linear-gradient(transparent 40%, black 72%, transparent);
-  }
 }

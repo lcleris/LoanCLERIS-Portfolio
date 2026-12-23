@@ -13,3 +13,6 @@ project.inlang/cache
 
 # impeccable
 .impeccable/hook.cache.json
+
+# Python
+__pycache__
