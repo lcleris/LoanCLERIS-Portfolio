@@ -1,6 +1,6 @@
 # Loan Cleris | Portfolio
 
-The portfolio of Loan Cleris, front-end engineer. `PRODUCT.md` says who it is for, `DESIGN.md` holds the design system, and `AGENTS.md` holds the rules for working in the repository.
+The portfolio of Loan Cleris, software engineer. `PRODUCT.md` says who it is for, `DESIGN.md` holds the design system, and `AGENTS.md` holds the rules for working in the repository.
 
 ## Install
 
