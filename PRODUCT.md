@@ -36,9 +36,8 @@ Loan trained and worked as a cook (FERRANDI Paris, the kitchens of TF1 Group) be
 - The code is vertical: it is grouped by panel, never by kind of file (`AGENTS.md`, "Where a file goes").
 - The package manager is bun (Loan, 2026-12-17).
 - Styles are Tailwind 4 classes generated from the tokens (`styles/app.css`). The lint config requires Tailwind; Loan has not confirmed it (`GAPS.md`).
-- Vercel deploys this repository: `main` to production at `loan-cleris-portfolio.vercel.app`, each pushed branch to a preview. Version 2.0 is collected on the `staging` branch and checked on its preview before one merge to `main` (Loan, 2026-12-18). `vercel.json` sets the build: no framework preset, `bun run build`, static output in `dist/client`.
+- Hostinger serves production at `loan-cleris.com`, and Vercel serves the preview of `staging` (Loan, 2026-12-23). A push to `main` runs `.github/workflows/publish.yml`, which builds the site and pushes the pages to the `hostinger` branch; Hostinger deploys that branch. Hostinger cannot build the site itself, because its build machine refuses the local connection the prerender needs. `vercel.json` sets the Vercel build: no framework preset, `bun run build`, static output in `dist/client`.
 - The two languages are compiled by Paraglide (Loan, 2026-12-18). Each has its own URL, `/` in English and `/fr` in French, and both are prerendered. Loan has not confirmed the URL for each language (`GAPS.md`).
-- Not decided: whether the new stack stays on Vercel (`GAPS.md`).
 - Not decided: how the hero 3D scene is produced (see `GAPS.md`).
 - The dates and the text of the six jobs are Loan's choice (2026-12-23). Framatome has no job of its own: its logo is an easter egg on the pool of the Orano room. The years at FERRANDI, 2014 to 2017, are those of Loan's LinkedIn profile.
 

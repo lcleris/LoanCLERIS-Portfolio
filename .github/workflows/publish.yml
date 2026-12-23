@@ -1,0 +1,37 @@
+name: Publish
+
+# Hostinger cannot build the site: its build machine refuses every connection to a local port, and
+# the prerender needs one. So the pages are built here, and Hostinger deploys the `hostinger`
+# branch each time it changes.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      - name: Push the built pages to the hostinger branch
+        working-directory: dist/client
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          # Vercel builds each pushed branch. This file tells it to leave this one alone.
+          echo '{"git":{"deploymentEnabled":false}}' > vercel.json
+          git init -q -b hostinger
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "build: $GITHUB_SHA"
+          git push -f "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git" hostinger
