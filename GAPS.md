@@ -19,7 +19,7 @@ The gap index: one line per thing the design system lacks, written at the moment
 - Skip link: nine tab stops of the top bar and the pager come before the content, as in the prototype. No link jumps past them.
 - Language toggle on a second route: its two links point to `/` and `/fr`. With a second route they must point to the current page in the other language.
 - Droplet button, pointer click: the page goes to the first job with no `#experience` in the address, and keyboard focus stays on the button. A keyboard press uses the browser's own jump and has neither defect.
-- Copied address at 360px: in French the done state of Slide to copy cuts the address with an ellipsis ("contact@loan-cleris.…"), as the prototype does. The clipboard holds the full address.
+- Copied address at 360px: in French the done state of Slide to copy cuts the address with an ellipsis, as the prototype does. The clipboard holds the full address.
 
 ### Tokens
 
