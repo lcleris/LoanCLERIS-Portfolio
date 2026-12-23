@@ -1,7 +1,6 @@
 import { Stop } from "../../frame/stop"
 import { m } from "../../paraglide/messages.js"
 
-// Years and school names are the same in both languages. The diploma is a message, called at render.
 const SCHOOLS = [
   { diploma: m.background_esgi, school: "ESGI", years: "2021 – 2023" },
   { diploma: m.background_efficom, school: "EFFICOM", years: "2019 – 2021" },

@@ -56,20 +56,18 @@ export const createShelf = (
       [...slots].flatMap(([name, slot]) =>
         slot.state === "ready" ? [[name, slot] as const] : []
       ),
-    // The rooms of the leg never queue: on a slow network, a jump would wait for rooms that
-    // were left behind.
     update: (
-      leg: ReadonlySet<RoomName>,
+      onScreen: ReadonlySet<RoomName>,
       near: ReadonlySet<RoomName>,
       now: number
     ) => {
-      for (const name of leg) {
+      for (const name of onScreen) {
         if (!visiting.has(name) && slots.get(name)?.state === "failed") {
           slots.delete(name)
         }
       }
 
-      visiting = leg
+      visiting = onScreen
 
       const due = (name: RoomName) => {
         const slot = slots.get(name)
@@ -77,7 +75,7 @@ export const createShelf = (
         return !slot || (slot.state === "failed" && now >= slot.again)
       }
 
-      for (const name of leg) {
+      for (const name of onScreen) {
         if (due(name)) {
           load(name).catch(reportError)
         }

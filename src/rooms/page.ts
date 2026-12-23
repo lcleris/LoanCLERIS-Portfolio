@@ -22,17 +22,13 @@ export const createPage = () => {
   let at = 0
   let stale = true
 
-  // The last offset is read each time: the bar of a phone folds without a layout change.
   const rests = () => clampRests(measured, root.scrollHeight - innerHeight)
 
-  // Returns whether a stop moved. A folding bar fires `resize` and moves none, and on iOS a
-  // scroll set then would stop the fling.
   const measure = () => {
     const next = stops.map(({ copy, section }) => {
       const start = Math.round(section.getBoundingClientRect().top + scrollY)
       const over = Math.max(0, copy.offsetHeight - innerHeight)
 
-      // A text taller than the window scrolls to its end, then stays.
       copy.style.top = `${-over}px`
       section.style.setProperty("--rest", `${copy.offsetHeight}px`)
 
@@ -53,12 +49,11 @@ export const createPage = () => {
   return {
     at: () => at,
     copies: stops.map(({ copy }) => copy),
-    /**
-     * Call once per frame, before anything reads the scroll. It measures again when the page
-     * changed, and puts the visitor back where the last frame saw them: by now the browser may
-     * have clamped or anchored the scroll. Returns whether it measured.
-     */
-    read: () => {
+    rests,
+    stale: () => {
+      stale = true
+    },
+    sync: () => {
       const measures = stale || height !== root.scrollHeight
 
       if (measures && measure()) {
@@ -68,10 +63,6 @@ export const createPage = () => {
       at = positionAt(scrollY, rests())
 
       return measures
-    },
-    rests,
-    stale: () => {
-      stale = true
     },
   }
 }

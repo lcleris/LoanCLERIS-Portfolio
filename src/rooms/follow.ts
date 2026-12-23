@@ -1,31 +1,25 @@
 import type { Rest } from "./journey"
 
-import { clamp, ease, legAt, mix, positionAt, seg } from "./journey"
+import { clamp, gapShare, legAt, mix, positionAt, seg } from "./journey"
 import { STOPS } from "./stops"
 
 const JUMP_MS = 2100
+const SCROLL_RESTORE_MS = 600
 
-/** Further than this, the scene goes straight there. */
-const JUMP = 1.5
+const JUMP_FROM_STOPS = 1.5
 
-/** This close to a stop only the text moves. */
-const NEAR = 0.1
+const NEAR_STOPS = 0.1
 
-/** The browser may glide to where it jumps: until this part of a jump, its end can still change. */
-const AIM = 0.2
+const RETARGET_UNTIL = 0.2
 
-/**
- * The page glides to a stop faster than the rooms can change: a change takes its whole time,
- * and less when the next stop is asked for before the end.
- */
 const paceOf = (gap: number, position: number, ms: number) => {
-  const near = Math.abs(position - Math.round(position)) < NEAR
+  const near = Math.abs(position - Math.round(position)) < NEAR_STOPS
 
   const most = near
-    ? NEAR
+    ? NEAR_STOPS
     : (Math.max(1, Math.abs(gap)) * clamp(ms, 0, 100)) / JUMP_MS
 
-  return clamp(gap * ease(0.11, ms), -most, most)
+  return clamp(gap * gapShare(0.11, ms), -most, most)
 }
 
 export const followPage = (rests: () => readonly Rest[]) => {
@@ -48,15 +42,14 @@ export const followPage = (rests: () => readonly Rest[]) => {
       last = now
       goal = read()
 
-      // The browser restores the scroll of a page it reloads: that is not a jump.
-      if (still || now - born < 600) {
+      if (still || now - born < SCROLL_RESTORE_MS) {
         position = still ? Math.round(goal) : goal
         leg = legAt(position, STOPS.length)
 
         return
       }
 
-      if (jump === null && Math.abs(goal - position) > JUMP) {
+      if (jump === null && Math.abs(goal - position) > JUMP_FROM_STOPS) {
         const from = Math.round(position)
         const to = Math.round(goal)
 
@@ -73,7 +66,7 @@ export const followPage = (rests: () => readonly Rest[]) => {
       if (jump) {
         const run = seg(now, jump.start, jump.start + JUMP_MS)
 
-        if (run < AIM && Math.round(goal) !== jump.from) {
+        if (run < RETARGET_UNTIL && Math.round(goal) !== jump.from) {
           jump.to = Math.round(goal)
         }
 

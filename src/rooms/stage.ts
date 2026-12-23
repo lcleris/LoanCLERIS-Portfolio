@@ -9,7 +9,7 @@ import { readTheme, subscribeTheme } from "../theme/theme"
 import { point } from "./camera"
 import { createCopies } from "./copies"
 import { followPage } from "./follow"
-import { ease, heavy, mix, roomChange, seg, smooth } from "./journey"
+import { gapShare, heavy, mix, roomChange, seg, smooth } from "./journey"
 import { createKeys } from "./key-cloud"
 import { listenToKeyboard } from "./keyboard"
 import { LIVES } from "./lives"
@@ -136,7 +136,7 @@ export const startStage = (canvas: HTMLCanvasElement) => {
     dirty = true
   }
 
-  page.read()
+  page.sync()
   resize()
 
   const journey = followPage(page.rests)
@@ -197,16 +197,14 @@ export const startStage = (canvas: HTMLCanvasElement) => {
     under.opacity.value = mix(0.24, 0.5, dark) * born
   }
 
-  // On a phone a poster takes the whole window: the text and the fade of the canvas make room.
-  const clear = (leg: Leg, out: number) => {
+  const clearForPoster = (leg: Leg, out: number) => {
     const covered = narrow.matches ? smooth(seg(out, 0, 0.6)) : 0
 
     canvas.style.setProperty("--covered", String(covered))
     texts.draw(leg, { at: page.at(), covered, still: still.matches })
   }
 
-  // Without motion, only a change is drawn.
-  const drawsStill = (stop: number) => {
+  const needsStillRedraw = (stop: number) => {
     const rooms = shelf.ready().length
     const poster = posters.held()
 
@@ -241,7 +239,7 @@ export const startStage = (canvas: HTMLCanvasElement) => {
 
     last = now
 
-    if (page.read()) {
+    if (page.sync()) {
       resize()
     }
 
@@ -250,13 +248,16 @@ export const startStage = (canvas: HTMLCanvasElement) => {
     const leg = journey.leg()
 
     shelf.update(roomsOf([leg.from, leg.to]), around(leg), now)
-    dark = still.matches ? theme : mix(dark, theme, ease(0.08, ms))
-    lean.x = mix(lean.x, lean.goalX, ease(0.06, ms))
-    lean.y = mix(lean.y, lean.goalY, ease(0.06, ms))
+    dark = still.matches ? theme : mix(dark, theme, gapShare(0.08, ms))
+    lean.x = mix(lean.x, lean.goalX, gapShare(0.06, ms))
+    lean.y = mix(lean.y, lean.goalY, gapShare(0.06, ms))
 
-    clear(leg, posters.step(leg.from === 0 && leg.way < 0.1, ms, still.matches))
+    clearForPoster(
+      leg,
+      posters.step(leg.from === 0 && leg.way < 0.1, ms, still.matches)
+    )
 
-    if (still.matches && !drawsStill(leg.from)) {
+    if (still.matches && !needsStillRedraw(leg.from)) {
       return
     }
 
@@ -306,7 +307,6 @@ export const startStage = (canvas: HTMLCanvasElement) => {
 
   const observer = new ResizeObserver(page.stale)
 
-  // The copies too: a text can grow inside a section that does not.
   for (const element of [document.body, canvas, ...copies]) {
     observer.observe(element)
   }

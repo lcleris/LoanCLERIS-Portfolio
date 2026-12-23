@@ -13,16 +13,13 @@ import {
 import { seg, smooth } from "./journey"
 import { ROOMS } from "./stops"
 
-// One tube of a neon: its path in the space of the mark, and its colour. Two colours run
-// from the left of the mark to its right.
 interface Tube {
   colours: readonly [number, number?]
   path: string
 }
 
 interface Mark {
-  // On a low wall the name stands beside the mark, not under it.
-  beside?: boolean
+  nameBeside?: boolean
   box: readonly [x: number, y: number, width: number, height: number]
   thick: number
   tubes: readonly Tube[]
@@ -30,11 +27,10 @@ interface Mark {
 
 const WEAVE = 0x4f_c4_ff
 
-// The marks follow the official logos of the companies, one path for each line of glass.
 const MARKS: Partial<Record<RoomName, Mark>> = {
   candriam: {
-    beside: true,
     box: [-150, -150, 300, 300],
+    nameBeside: true,
     thick: 11,
     tubes: [
       {
@@ -44,8 +40,8 @@ const MARKS: Partial<Record<RoomName, Mark>> = {
     ],
   },
   "cognacq-jay": {
-    beside: true,
     box: [405, 65, 435, 435],
+    nameBeside: true,
     thick: 30,
     tubes: [
       {
@@ -108,10 +104,9 @@ const MARKS: Partial<Record<RoomName, Mark>> = {
   },
 }
 
-// The picture of a sign, in its own pixels, and the border its light needs around it.
 const WIDTH = 1024
 const HEIGHT = 512
-const EDGE = 200
+const GLOW_MARGIN = 200
 const PIXEL = 1.9 / WIDTH
 
 const css = (colour: number, white = 0) =>
@@ -121,11 +116,11 @@ const paint = (draw: (pen: CanvasRenderingContext2D) => void) => {
   const canvas = document.createElement("canvas")
   const pen = canvas.getContext("2d")
 
-  canvas.width = WIDTH + EDGE * 2
-  canvas.height = HEIGHT + EDGE * 2
+  canvas.width = WIDTH + GLOW_MARGIN * 2
+  canvas.height = HEIGHT + GLOW_MARGIN * 2
 
   if (pen) {
-    pen.translate(EDGE, EDGE)
+    pen.translate(GLOW_MARGIN, GLOW_MARGIN)
     draw(pen)
   }
 
@@ -183,7 +178,6 @@ const paintLight = (mark: Mark) =>
     for (const tube of mark.tubes) {
       const path = new Path2D(tube.path)
 
-      // A wide glow on the wall, then the glass, then its white heart.
       for (const [blur, alpha] of [
         [190, 0.8],
         [100, 0.9],
@@ -220,7 +214,7 @@ const nameAt = (mark?: Mark) => {
 
   const width = mark.box[2] * sizeOf(mark)
 
-  return mark.beside === true
+  return mark.nameBeside === true
     ? ({ align: "left", x: 22 + width + 56, y: 176 } as const)
     : ({ align: "center", x: 22 + width / 2, y: 400 } as const)
 }
@@ -247,8 +241,7 @@ const paintWall = (name: string, mark?: Mark) =>
     }
   })
 
-// The neon catches once, then holds.
-const power = (landed: number) =>
+const neonFlicker = (landed: number) =>
   landed < 0.88
     ? smooth(seg(landed, 0.72, 0.76)) * (1 - 0.8 * seg(landed, 0.8, 0.82))
     : 0.2 + 0.8 * smooth(seg(landed, 0.88, 0.94))
@@ -275,7 +268,8 @@ export const createSign = (room: RoomName, name: string) => {
     group,
     light: (landed: number, go: number) => {
       if (light) {
-        light.material.opacity = power(landed) * (1 - smooth(seg(go, 0, 0.3)))
+        light.material.opacity =
+          neonFlicker(landed) * (1 - smooth(seg(go, 0, 0.3)))
       }
     },
     textures: [wall, light].flatMap((mesh) => mesh?.material.map ?? []),

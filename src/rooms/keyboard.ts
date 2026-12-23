@@ -6,10 +6,9 @@ import { STOPS } from "./stops"
 const KEEPS_PAGE_KEYS =
   "input, textarea, select, [contenteditable]:not([contenteditable='false']), [role='slider']"
 
-// Space also presses these. PageUp and PageDown on them scroll the page.
 const KEEPS_SPACE = `${KEEPS_PAGE_KEYS}, button, summary, [role='button'], [role='switch'], [role='checkbox'], [role='tab']`
 
-const REPEAT_MS = 700
+const HELD_KEY_STOP_MS = 700
 
 const wayOf = ({ key, shiftKey }: KeyboardEvent) => {
   if (key === " ") {
@@ -27,10 +26,6 @@ const wayOf = ({ key, shiftKey }: KeyboardEvent) => {
   return key === "PageUp" ? -1 : null
 }
 
-/**
- * Keys and focus move from rest to rest: left to the browser, they stop between two stops,
- * where no text shows.
- */
 export const listenToKeyboard = (
   rests: () => readonly Rest[],
   still: MediaQueryList
@@ -64,8 +59,7 @@ export const listenToKeyboard = (
 
     event.preventDefault()
 
-    // A held key lets each stop be seen.
-    if (event.repeat && event.timeStamp - left < REPEAT_MS) {
+    if (event.repeat && event.timeStamp - left < HELD_KEY_STOP_MS) {
       return
     }
 
@@ -112,7 +106,6 @@ export const listenToKeyboard = (
       return
     }
 
-    // The browser scrolls to what it focused only after this event.
     requestAnimationFrame(() => {
       reveal(target)
     })

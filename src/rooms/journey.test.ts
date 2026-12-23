@@ -4,7 +4,7 @@ import {
   clampRests,
   copyOpacity,
   copyShift,
-  ease,
+  gapShare,
   legAt,
   nextEdge,
   positionAt,
@@ -13,7 +13,6 @@ import {
   spring,
 } from "./journey"
 
-// The second text is 300 px taller than the window: it rests from its start to its end.
 const RESTS = [
   { end: 0, start: 0 },
   { end: 2200, start: 1900 },
@@ -46,7 +45,6 @@ test("a position gives back the scroll that has it", () => {
 })
 
 test("the last stop is reached where the page cannot scroll any further", () => {
-  // The bar of the phone folded: the window grew, and the page ends 80 px early.
   const rests = clampRests(RESTS, 4620)
 
   expect(positionAt(4620, rests)).toBe(3)
@@ -64,21 +62,20 @@ test("paging goes to the next or previous start or end of a rest", () => {
   expect(nextEdge(0, RESTS, -1)).toBeUndefined()
 })
 
-// The part of a gap still open after half a second of frames.
-const left = (hz: number) => {
+const gapAfterHalfSecond = (hz: number) => {
   let gap = 1
 
   for (let frame = 0; frame < hz / 2; frame += 1) {
-    gap -= gap * ease(0.11, 1000 / hz)
+    gap -= gap * gapShare(0.11, 1000 / hz)
   }
 
   return gap
 }
 
 test("smoothing takes the same time on a 60 Hz and on a 120 Hz screen", () => {
-  expect(left(60)).toBeCloseTo(0.89 ** 30, 10)
-  expect(left(120)).toBeCloseTo(left(60), 10)
-  expect(ease(0.11, 5000)).toBe(ease(0.11, 100))
+  expect(gapAfterHalfSecond(60)).toBeCloseTo(0.89 ** 30, 10)
+  expect(gapAfterHalfSecond(120)).toBeCloseTo(gapAfterHalfSecond(60), 10)
+  expect(gapShare(0.11, 5000)).toBe(gapShare(0.11, 100))
 })
 
 test("one text at a time is readable, and each one is at its own stop", () => {

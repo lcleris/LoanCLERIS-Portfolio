@@ -1,6 +1,5 @@
 import { m } from "../../paraglide/messages.js"
 
-// `file` names the picture in assets/posters/ and its small copy in assets/posters/wall/.
 const CARS = [
   { file: "2021-1-series", name: () => m.intro_series_1(), year: "2021" },
   { file: "2024-4-series", name: () => m.intro_series_4(), year: "2024" },

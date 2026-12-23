@@ -16,10 +16,8 @@ export const GLOW_DISTANCE = 60
 const VERTEX =
   "varying vec2 at;void main(){at=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}"
 
-// Worked out for each pixel: a stretched picture of the fade shows its own pixels. Half a step
-// of noise, too small to see, breaks the bands an 8-bit colour makes in a fade this wide.
 const FRAGMENT =
-  "varying vec2 at;uniform vec3 color;uniform float opacity;void main(){float a=(1.-smoothstep(0.,1.,length(at-.5)*2.))*opacity;if(a<=0.)discard;gl_FragColor=vec4(color,a);\n#include <colorspace_fragment>\ngl_FragColor.rgb*=a;gl_FragColor+=(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)/255.;}"
+  "varying vec2 at;uniform vec3 color;uniform float opacity;float ditherNoise(){return fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;}void main(){float a=(1.-smoothstep(0.,1.,length(at-.5)*2.))*opacity;if(a<=0.)discard;gl_FragColor=vec4(color,a);\n#include <colorspace_fragment>\ngl_FragColor.rgb*=a;gl_FragColor+=ditherNoise()/255.;}"
 
 const createSpot = (size: number, tint: number) => {
   const color = new Color(tint)
