@@ -25,7 +25,6 @@ export const point = (
     return
   }
 
-  // Straight from one rest to the next: the room changes, the camera comes no closer.
   const way = smooth(seg(leg.way, 0.14, 0.92))
   const x = mix(a[0], b[0], way)
   const y = mix(a[1], b[1], way)

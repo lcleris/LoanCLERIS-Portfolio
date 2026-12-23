@@ -12,16 +12,11 @@ import {
 import { Chrome } from "../chrome/chrome"
 import { getLocale } from "../paraglide/runtime.js"
 import { Rooms } from "../rooms/rooms"
+import { RESTORE_THEME } from "../theme/theme"
 
 const FONTS =
   "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Shippori+Mincho:wght@500;700&display=swap"
 
-// A stored theme is set on <html> before the first paint: the prerendered page cannot know it.
-// The key and the attribute are the ones the theme toggle writes (src/chrome/theme-toggle.tsx).
-const STORED_THEME =
-  "try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}"
-
-// `suppressHydrationWarning`: that script adds `data-theme` to the element React hydrates.
 const RootDocument = ({ children }: { children: ReactNode }) => (
   <html lang={getLocale()} suppressHydrationWarning>
     <head>
@@ -65,6 +60,6 @@ export const Route = createRootRoute({
       },
       { title: "Loan Cleris" },
     ],
-    scripts: [{ children: STORED_THEME }],
+    scripts: [{ children: RESTORE_THEME }],
   }),
 })

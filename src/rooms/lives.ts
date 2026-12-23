@@ -18,7 +18,7 @@ import {
 } from "three"
 
 import { mix, noise, seg, smooth } from "./journey"
-import { TOSS_RATE } from "./keys"
+import { TOSSES_PER_SECOND } from "./keys"
 
 interface Moment {
   landed: number
@@ -29,33 +29,37 @@ interface Moment {
 export type Life = (moment: Moment) => void
 
 const watch =
-  (room: Room, reach: number, name: string) =>
+  (room: Room, pointerReach: number, name: string) =>
   ({ pointer, time }: Moment) => {
     const head = room.part(name)
 
     if (head) {
-      head.rotation.y = pointer * reach + Math.sin(time * 0.5) * 0.1
+      head.rotation.y = pointer * pointerReach + Math.sin(time * 0.5) * 0.1
       head.rotation.z = Math.sin(time * 0.7) * 0.04
     }
   }
 
 interface Nap {
   body: string
-  /** Seconds between two stretches, and before the first. */
-  every: number
-  first: number
+  everySeconds: number
+  firstSeconds: number
   head: string
-  /** The head at the end of a stretch: how far it moves, and how it is turned. */
-  moves: [number, number, number]
-  /** How far the head follows the pointer. */
-  reach: number
-  turns: [number, number, number]
+  stretchMove: [number, number, number]
+  pointerReach: number
+  stretchTurn: [number, number, number]
 }
 
-/** A cat asleep: it breathes, flicks its tail, and stretches from time to time. */
 const nap = (
   room: Room,
-  { body, every, first, head, moves, reach, turns }: Nap
+  {
+    body,
+    everySeconds,
+    firstSeconds,
+    head,
+    stretchMove,
+    pointerReach,
+    stretchTurn,
+  }: Nap
 ) => {
   const cat = room.part(body)
   const face = room.part(head)
@@ -76,20 +80,20 @@ const nap = (
 
   const rest = face?.position.clone() ?? new Vector3()
   const asleep = face?.quaternion.clone() ?? new Quaternion()
-  const awake = new Quaternion().setFromEuler(new Euler(...turns))
-  const reached = new Vector3(...moves).add(rest)
+  const awake = new Quaternion().setFromEuler(new Euler(...stretchTurn))
+  const reached = new Vector3(...stretchMove).add(rest)
 
   return ({ pointer, time }: Moment) => {
-    const at = (time + every - first) % every
+    const at = (time + everySeconds - firstSeconds) % everySeconds
     const stretch = smooth(seg(at, 0, 1.2)) * (1 - smooth(seg(at, 2.6, 4)))
-    const flicks = Math.sin(seg((time + first) % 7, 0, 1.6) * Math.PI)
+    const flicks = Math.sin(seg((time + firstSeconds) % 7, 0, 1.6) * Math.PI)
 
     const pose = {
       flick: flicks * (0.7 + 0.3 * Math.sin(time * 7)) * (1 - stretch),
       stretch,
     }
 
-    cat?.scale.set(1, 1 + Math.sin(time * 1.7 + first) * 0.022, 1)
+    cat?.scale.set(1, 1 + Math.sin(time * 1.7 + firstSeconds) * 0.022, 1)
 
     for (const { amounts, places } of forms) {
       for (const [name, amount] of Object.entries(pose)) {
@@ -103,33 +107,32 @@ const nap = (
 
     face?.position.lerpVectors(rest, reached, stretch)
     face?.quaternion.slerpQuaternions(asleep, awake, stretch)
-    face?.rotateY(pointer * reach + Math.sin(time * 0.5) * 0.06)
+    face?.rotateY(pointer * pointerReach + Math.sin(time * 0.5) * 0.06)
   }
 }
 
 const SHIFT = 18
 
-/** Loan greets the visitor, turns to the desk to type, which shows the back of the chair, and returns. */
 const office = (room: Room) => {
   const looks = [
     watch(room, 0.5, "face"),
     nap(room, {
       body: "luna",
-      every: 21,
-      first: 5,
+      everySeconds: 21,
+      firstSeconds: 5,
       head: "luna-head",
-      moves: [0.03, 0.09, 0.03],
-      reach: 0.1,
-      turns: [-0.35, 0.1, -0.2],
+      pointerReach: 0.1,
+      stretchMove: [0.03, 0.09, 0.03],
+      stretchTurn: [-0.35, 0.1, -0.2],
     }),
     nap(room, {
       body: "cat",
-      every: 26,
-      first: 11,
+      everySeconds: 26,
+      firstSeconds: 11,
       head: "head",
-      moves: [0, -0.02, 0.05],
-      reach: 0.5,
-      turns: [-0.5, 0, 0],
+      pointerReach: 0.5,
+      stretchMove: [0, -0.02, 0.05],
+      stretchTurn: [-0.5, 0, 0],
     }),
   ]
 
@@ -205,7 +208,8 @@ const stove = (room: Room) => {
   room.group.add(...puffs)
 
   return ({ landed, time }: Moment) => {
-    const tilt = Math.sin(seg((time * TOSS_RATE) % 1, 0, 0.22) * Math.PI) * 0.32
+    const tilt =
+      Math.sin(seg((time * TOSSES_PER_SECOND) % 1, 0, 0.22) * Math.PI) * 0.32
 
     if (pan) {
       pan.rotation.x = -tilt * 0.7
@@ -249,12 +253,12 @@ const garden = (room: Room) => {
 
   const sleeps = nap(room, {
     body: "cat",
-    every: 17,
-    first: 6,
+    everySeconds: 17,
+    firstSeconds: 6,
     head: "head",
-    moves: [0, 0.07, 0.05],
-    reach: 0.6,
-    turns: [-0.55, 0, 0],
+    pointerReach: 0.6,
+    stretchMove: [0, 0.07, 0.05],
+    stretchTurn: [-0.55, 0, 0],
   })
 
   petals.frustumCulled = false

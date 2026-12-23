@@ -2,7 +2,8 @@ import type { CSSProperties, MouseEvent } from "react"
 
 import { useId, useRef, useState } from "react"
 
-import { Goo } from "../../goo/goo"
+import { GooFilter } from "../../goo/goo"
+import { isKeyboardClick } from "../../keyboard-click/keyboard-click"
 import { m } from "../../paraglide/messages.js"
 
 const MERGE_MS = 200
@@ -26,11 +27,9 @@ export const DropletButton = () => {
   const go = (event: MouseEvent<HTMLAnchorElement>) => {
     const node = drop.current
 
-    // A click made from the keyboard has no pointer detail: the jump is instant, and the native
-    // hash navigation keeps focus where a keyboard user expects it.
     if (
       node === null ||
-      event.detail === 0 ||
+      isKeyboardClick(event) ||
       matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
       return
@@ -93,7 +92,7 @@ export const DropletButton = () => {
       >
         {m.intro_quiet()}
       </a>
-      <Goo id={gooId} />
+      <GooFilter id={gooId} />
     </div>
   )
 }

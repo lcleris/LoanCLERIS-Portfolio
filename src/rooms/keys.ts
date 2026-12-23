@@ -4,8 +4,7 @@ import { clamp, mix, noise } from "./journey"
 
 export const KEYS = 96
 
-/** Tosses of the pan per second. */
-export const TOSS_RATE = 0.62
+export const TOSSES_PER_SECOND = 0.62
 
 const INK = 0x2a_24_38
 const WHITE = 0xf7_f2_f6
@@ -356,7 +355,7 @@ const tileColour = (column: number, row: number, i: number) => {
 }
 
 const toss = ({ place, turn }: Pose, i: number, time: number) => {
-  const beat = (time * TOSS_RATE) % 1
+  const beat = (time * TOSSES_PER_SECOND) % 1
   const flight = clamp((beat - 0.08 - noise(i, 1) * 0.1) / 0.62)
   const height = Math.sin(flight * Math.PI)
   const angle = noise(i, 2) * TAU
@@ -401,8 +400,7 @@ const service: Figure = {
 
     return pose
   }),
-  // A third of the way through a toss: the food is in the air.
-  rest: 0.32 / TOSS_RATE,
+  rest: 0.32 / TOSSES_PER_SECOND,
 }
 
 const disc = (radius: number, edge = false) => {
@@ -492,19 +490,21 @@ const PLATE = 25
 const TILES = PLATE * FLOORS.length
 const PLATE_COLOURS = [VIOLET, MINT, WHITE] as const
 
-/** What stands on the floors: floor, x, z, width, height, depth, colour. */
-const BLOCKS = [
-  // The infrastructure: containers.
+const CONTAINERS = [
   [0, 2, 0, 0.18, 0.16, 0.18, SKY],
   [0, 2, 2, 0.18, 0.16, 0.18, CORAL],
   [0, 1, 2, 0.18, 0.16, 0.18, WHITE],
   [0, -1, 2, 0.18, 0.16, 0.18, SUN],
-  // The API: its services.
+] as const
+
+const SERVICES = [
   [1, 1.5, -0.5, 0.34, 0.1, 0.58, INK],
   [1, -1.5, 2, 0.13, 0.1, 0.13, WHITE],
   [1, -0.5, 2, 0.13, 0.1, 0.13, SUN],
   [1, 0.5, 2, 0.13, 0.1, 0.13, WHITE],
-  // The interface: a window with its three dots, a side bar, a picture and two cards.
+] as const
+
+const INTERFACE = [
   [2, -2, -2, 0.09, 0.05, 0.09, CORAL],
   [2, -1.4, -2, 0.09, 0.05, 0.09, SUN],
   [2, -0.8, -2, 0.09, 0.05, 0.09, GREEN],
@@ -514,7 +514,8 @@ const BLOCKS = [
   [2, 1.5, 1.45, 0.34, 0.05, 0.28, SKY],
 ] as const
 
-// The data goes up through the floors, one key at each side the camera sees.
+const BLOCKS = [...CONTAINERS, ...SERVICES, ...INTERFACE] as const
+
 const layers: Figure = {
   at: new Vector3(0.16, 0.112, 0.3),
   live: ({ place, size }, i, time) => {

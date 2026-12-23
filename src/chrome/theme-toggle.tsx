@@ -3,22 +3,11 @@ import type { MouseEvent } from "react"
 
 import { useSyncExternalStore } from "react"
 
+import { isKeyboardClick } from "../keyboard-click/keyboard-click"
 import { m } from "../paraglide/messages.js"
 import { sweep } from "../sweep/sweep"
-import { readTheme, subscribeTheme } from "../theme/theme"
+import { applyTheme, readTheme, subscribeTheme } from "../theme/theme"
 
-const applyTheme = (theme: Theme) => {
-  document.documentElement.dataset.theme = theme
-
-  try {
-    localStorage.setItem("theme", theme)
-  } catch {
-    // Storage is blocked: the choice holds for this page only.
-  }
-}
-
-// The ground of the other theme, read from the tokens without painting it: the attribute is back
-// before the browser renders a frame.
 const groundOf = (theme: Theme) => {
   const root = document.documentElement
   const stored = root.dataset.theme
@@ -39,10 +28,8 @@ const groundOf = (theme: Theme) => {
 const toggleTheme = (event: MouseEvent<HTMLButtonElement>) => {
   const next = readTheme() === "dark" ? "light" : "dark"
 
-  // DESIGN.md, "Motion": a keyboard-triggered change is instant, and reduced motion removes the
-  // Sweep. A click made from the keyboard has no pointer detail.
   if (
-    event.detail === 0 ||
+    isKeyboardClick(event) ||
     matchMedia("(prefers-reduced-motion: reduce)").matches
   ) {
     applyTheme(next)
@@ -56,7 +43,6 @@ const toggleTheme = (event: MouseEvent<HTMLButtonElement>) => {
     applyTheme(next)
   }
 
-  // A Sweep that breaks must not leave the visitor on the old theme.
   sweep(
     { x: box.left + box.width / 2, y: box.top + box.height / 2 },
     apply,
@@ -64,11 +50,8 @@ const toggleTheme = (event: MouseEvent<HTMLButtonElement>) => {
   ).catch(apply)
 }
 
-// Both icons share one cell and cross-fade (DESIGN.md, "Motion": a fade stays under reduced motion).
 const ICON = "col-start-1 row-start-1 size-4 transition"
 
-// The icon is chosen in CSS: the page is prerendered, and no server knows the visitor's theme.
-// The label is the one thing that waits for hydration.
 export const ThemeToggle = () => {
   const theme = useSyncExternalStore(subscribeTheme, readTheme, () => "dark")
 

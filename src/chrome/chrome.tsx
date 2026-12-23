@@ -9,7 +9,6 @@ import { ThemeToggle } from "./theme-toggle"
 
 type PanelId = (typeof PANELS)[number]
 
-// Messages are read through thunks: the page is prerendered once for each locale.
 const LABELS: Record<PanelId, () => string> = {
   background: () => m.background_title(),
   contact: () => m.contact_title(),
@@ -18,10 +17,6 @@ const LABELS: Record<PanelId, () => string> = {
   stack: () => m.stack_title(),
 }
 
-// The prerendered pager marks the intro. A page opened on a hash, `/fr#background` after a
-// language change, would show that dot until hydration: this runs right after the pager is
-// parsed and marks the dot of the hash, before the first paint. The dots carry
-// `suppressHydrationWarning` for that reason.
 const MARK_HASH_DOT =
   '{const d=[...document.currentScript.previousElementSibling.children],t=d.find(a=>a.hash===location.hash);if(t)for(const a of d)a===t?a.setAttribute("aria-current","true"):a.removeAttribute("aria-current")}'
 
