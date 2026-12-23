@@ -80,7 +80,7 @@ export const STOPS: readonly Stop[] = [
     room: "school",
   },
   {
-    figure: "words",
+    figure: "layers",
     id: "stack",
     rest: [0.02, 1.15, 0, 6.2, 45, 24],
     room: "stack",

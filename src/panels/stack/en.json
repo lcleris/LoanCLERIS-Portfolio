@@ -2,7 +2,8 @@
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "stack_title": "Stack",
   "stack_words_before": "Most days it is ",
-  "stack_words_mark": "React, Next.js and TypeScript",
-  "stack_words_after": ", styled with Tailwind CSS or SCSS inside a design system.",
-  "stack_also_label": "Also in the toolbox"
+  "stack_words_mark": "React, React Native and TypeScript",
+  "stack_words_after": ", with TanStack and Tailwind CSS.",
+  "stack_also_label": "Also in the toolbox",
+  "stack_learning_label": "Learning now"
 }
