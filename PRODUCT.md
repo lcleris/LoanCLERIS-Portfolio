@@ -28,7 +28,7 @@ Loan trained and worked as a cook (FERRANDI Paris, the kitchens of TF1 Group) be
 ## Capabilities and Constraints
 
 - Five sections: intro, experience, background (education and the cooking story), stack, contact.
-- Contact is by email (`contact@loan-cleris.com`), LinkedIn, GitHub and Instagram. No contact form and no phone number.
+- Contact is by email (`loan.cleris@gmail.com`), LinkedIn, GitHub and Instagram. No contact form and no phone number.
 - The site must be responsive (Loan, 2026-12-17).
 - The stack is decided (Loan, 2026-12-18): TanStack Start with TanStack Router, on React 19, built with Vite. It replaces Next.js. The site is prerendered to static HTML at build time.
 - Interactive components are built on UI SDK (`@ui-sdk/react`, unstyled, in beta), installed at one exact version.

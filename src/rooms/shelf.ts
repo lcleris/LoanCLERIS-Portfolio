@@ -12,6 +12,7 @@ interface Furnished {
 }
 
 export interface Loaded extends Furnished {
+  bornAt: number
   build: number
 }
 
@@ -24,6 +25,7 @@ export const createShelf = (
   furnish: (name: RoomName) => Promise<Furnished>
 ) => {
   const slots = new Map<RoomName, Slot>()
+  const built = new Map<RoomName, Furnished>()
   let visiting: ReadonlySet<RoomName> = new Set()
   let first: Loaded | undefined
 
@@ -31,10 +33,17 @@ export const createShelf = (
     slots.set(name, { state: "loading" })
 
     try {
-      const furnished = await furnish(name)
+      const known = built.get(name)
+
+      await known?.room.fill()
+
+      const furnished = known ?? (await furnish(name))
+
+      built.set(name, furnished)
 
       const slot = {
         ...furnished,
+        bornAt: performance.now(),
         build: first ? LATE_BUILD_MS : BUILD_MS,
         state: "ready",
       } as const
@@ -58,7 +67,7 @@ export const createShelf = (
       ),
     update: (
       onScreen: ReadonlySet<RoomName>,
-      near: ReadonlySet<RoomName>,
+      near: ReadonlySet<RoomName> | null,
       now: number
     ) => {
       for (const name of onScreen) {
@@ -81,6 +90,12 @@ export const createShelf = (
         }
       }
 
+      // Sending a room to the graphics card costs a frame or two, so the rooms around this one
+      // wait until the change of room is over.
+      if (!near) {
+        return
+      }
+
       if (![...slots.values()].some(({ state }) => state === "loading")) {
         const next = [...near].find(due)
 
@@ -92,6 +107,7 @@ export const createShelf = (
       for (const [name, slot] of slots) {
         if (slot.state === "ready" && !near.has(name)) {
           slot.room.release()
+          slots.delete(name)
         }
       }
     },

@@ -30,11 +30,7 @@ const roomAt = (stop: number) => STOPS[stop]?.room
 const roomsOf = (stops: readonly number[]) =>
   new Set(stops.flatMap((stop) => roomAt(stop) ?? []))
 
-const around = ({ from, to, way }: Leg) => {
-  const here = way < 0.5 ? from : to
-
-  return roomsOf([here, from, to, here + 1, here - 1, here + 2])
-}
+const around = (stop: number) => roomsOf([stop, stop + 1, stop - 1, stop + 2])
 
 const standingOf = (way: number) => {
   const { change, fall, go, land, rise } = roomChange(way)
@@ -95,6 +91,10 @@ export const startStage = (canvas: HTMLCanvasElement) => {
 
     return {
       ...room,
+      fill: async () => {
+        await room.fill()
+        posters.fill()
+      },
       release: () => {
         room.release()
         posters.release()
@@ -121,7 +121,7 @@ export const startStage = (canvas: HTMLCanvasElement) => {
   let theme = dark
   let shownStop = -1
   let shownPoster = posters.held()
-  let shownRooms = 0
+  let shownReady = false
   let dirty = true
   let last = start
   let frame = 0
@@ -148,7 +148,7 @@ export const startStage = (canvas: HTMLCanvasElement) => {
 
     return still.matches
       ? 1
-      : seg(now, loaded.room.bornAt, loaded.room.bornAt + loaded.build)
+      : seg(now, loaded.bornAt, loaded.bornAt + loaded.build)
   }
 
   const standRooms = (leg: Leg, now: number) => {
@@ -205,11 +205,11 @@ export const startStage = (canvas: HTMLCanvasElement) => {
   }
 
   const needsStillRedraw = (stop: number) => {
-    const rooms = shelf.ready().length
+    const ready = shelf.ready().some(([name]) => name === roomAt(stop))
     const poster = posters.held()
 
     const changed =
-      stop !== shownStop || rooms !== shownRooms || poster !== shownPoster
+      stop !== shownStop || ready !== shownReady || poster !== shownPoster
 
     if (!(dirty || changed)) {
       return false
@@ -223,7 +223,7 @@ export const startStage = (canvas: HTMLCanvasElement) => {
     }
 
     shownStop = stop
-    shownRooms = rooms
+    shownReady = ready
     shownPoster = poster
     dirty = false
 
@@ -247,7 +247,11 @@ export const startStage = (canvas: HTMLCanvasElement) => {
 
     const leg = journey.leg()
 
-    shelf.update(roomsOf([leg.from, leg.to]), around(leg), now)
+    shelf.update(
+      roomsOf([leg.from, leg.to]),
+      leg.way === 0 ? around(leg.from) : null,
+      now
+    )
     dark = still.matches ? theme : mix(dark, theme, gapShare(0.08, ms))
     lean.x = mix(lean.x, lean.goalX, gapShare(0.06, ms))
     lean.y = mix(lean.y, lean.goalY, gapShare(0.06, ms))
