@@ -19,7 +19,7 @@ import { loadRoom } from "./room"
 import { createSet, GLOW_DISTANCE } from "./set"
 import { createShelf } from "./shelf"
 import { listenToWheel } from "./snap"
-import { ROOMS, STOPS } from "./stops"
+import { ROOMS, STOPS, turnsRoom } from "./stops"
 
 const WHOLE: Standing = { floor: 1, go: 0, land: 1, onTop: false, walls: 1 }
 
@@ -267,12 +267,12 @@ export const startStage = (canvas: HTMLCanvasElement) => {
 
     const born = bornOf(shelf.first(), now)
     const { turn } = roomChange(leg.way)
-    const moves = roomAt(leg.from) !== roomAt(leg.to)
 
     tint.setRGB(mix(1, 0.9, dark), mix(1, 0.87, dark), mix(1, 0.97, dark))
     world.rotation.y =
-      (moves ? -turn * Math.PI * 2 * Math.sign(leg.to - leg.from) : 0) +
-      (shelf.first() ? (1 - heavy(born)) * 1.1 : 0)
+      (turnsRoom(leg)
+        ? -turn * Math.PI * 2 * Math.sign(leg.to - leg.from)
+        : 0) + (shelf.first() ? (1 - heavy(born)) * 1.1 : 0)
     standRooms(leg, now)
     keys.tint(tint)
     keys.draw({

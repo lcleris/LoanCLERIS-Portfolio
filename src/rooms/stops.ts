@@ -1,9 +1,12 @@
+import type { PANELS } from "../frame/panels"
+import type { Leg } from "./journey"
 import type { FIGURES } from "./keys"
 
 type Shot = readonly [number, number, number, number, number, number]
 
 interface Stop {
   id: string
+  panel: (typeof PANELS)[number]
   rest: Shot
   room: RoomName
   figure: keyof typeof FIGURES
@@ -28,67 +31,81 @@ export const STOPS: readonly Stop[] = [
   {
     figure: "keyboard",
     id: "intro",
+    panel: "intro",
     rest: [0.04, 1.12, -0.06, 6.2, 45, 26],
     room: "desk",
   },
   {
     figure: "building",
     id: "vertuoza",
+    panel: "experience",
     rest: [0.1, 1.72, 0, 6.5, 45, 22],
     room: "vertuoza",
   },
   {
     figure: "heart",
     id: "masana",
+    panel: "experience",
     rest: [0.02, 1.15, 0, 6.2, 42, 25],
     room: "masana",
   },
   {
     figure: "atom",
     id: "orano",
+    panel: "experience",
     rest: [0.02, 1.25, 0, 6.2, 47, 25],
     room: "orano",
   },
   {
     figure: "chart",
     id: "candriam",
+    panel: "experience",
     rest: [0.02, 1.2, 0, 6.2, 43, 25],
     room: "candriam",
   },
   {
     figure: "network",
     id: "cognacq-jay",
+    panel: "experience",
     rest: [0.02, 1.2, 0, 6.2, 45, 26],
     room: "cognacq-jay",
   },
   {
     figure: "service",
     id: "tf1",
+    panel: "experience",
     rest: [0, 1.15, 0, 6.2, 44, 25],
     room: "tf1",
   },
   {
     figure: "chefHat",
     id: "kitchen",
+    panel: "background",
     rest: [-0.12, 1.15, -0.1, 6, 48, 25],
     room: "school",
   },
   {
     figure: "graduationCap",
     id: "schools",
+    panel: "background",
     rest: [0.12, 1.15, -0.1, 6, 39, 25],
     room: "school",
   },
   {
     figure: "layers",
     id: "stack",
+    panel: "stack",
     rest: [0.02, 1.15, 0, 6.2, 45, 24],
     room: "stack",
   },
   {
     figure: "envelope",
     id: "contact",
+    panel: "contact",
     rest: [0.02, 1.25, 0, 6.4, 43, 24],
     room: "contact",
   },
 ]
+
+export const turnsRoom = ({ from, to }: Pick<Leg, "from" | "to">) =>
+  STOPS[from]?.panel !== STOPS[to]?.panel
