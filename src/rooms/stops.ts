@@ -1,11 +1,9 @@
 import type { FIGURES } from "./keys"
 
-export type Shot = readonly [number, number, number, number, number, number]
+type Shot = readonly [number, number, number, number, number, number]
 
 interface Stop {
-  arrive?: Shot
   id: string
-  leave?: Shot
   rest: Shot
   room: RoomName
   figure: keyof typeof FIGURES
@@ -26,13 +24,10 @@ export const ROOMS = {
 
 export type RoomName = keyof typeof ROOMS
 
-export const WIDE: Shot = [0, 1.3, 0, 7.4, 45, 24]
-
 export const STOPS: readonly Stop[] = [
   {
     figure: "keyboard",
     id: "intro",
-    leave: [-0.3, 1.15, -0.95, 2.1, 36, 34],
     rest: [0.04, 1.12, -0.06, 6.2, 45, 26],
     room: "desk",
   },
@@ -43,35 +38,30 @@ export const STOPS: readonly Stop[] = [
     room: "vertuoza",
   },
   {
-    arrive: [-1.1, 1.05, 0.4, 2.6, 40, 16],
     figure: "heart",
     id: "masana",
     rest: [0.02, 1.15, 0, 6.2, 42, 25],
     room: "masana",
   },
   {
-    arrive: [0.12, 0.5, 0.12, 3, 45, 52],
     figure: "atom",
     id: "orano",
     rest: [0.02, 1.25, 0, 6.2, 47, 25],
     room: "orano",
   },
   {
-    arrive: [0.15, 1.5, -1.5, 2.2, 22, 12],
     figure: "chart",
     id: "candriam",
     rest: [0.02, 1.2, 0, 6.2, 43, 25],
     room: "candriam",
   },
   {
-    arrive: [0.05, 1.15, -1.1, 2.4, 24, 10],
     figure: "network",
     id: "cognacq-jay",
     rest: [0.02, 1.2, 0, 6.2, 45, 26],
     room: "cognacq-jay",
   },
   {
-    arrive: [0.42, 1.42, -1.1, 2.6, 38, 24],
     figure: "service",
     id: "tf1",
     rest: [0, 1.15, 0, 6.2, 44, 25],
@@ -96,7 +86,6 @@ export const STOPS: readonly Stop[] = [
     room: "stack",
   },
   {
-    arrive: [0.7, 0.75, -1.1, 2.6, 34, 18],
     figure: "envelope",
     id: "contact",
     rest: [0.02, 1.25, 0, 6.4, 43, 24],

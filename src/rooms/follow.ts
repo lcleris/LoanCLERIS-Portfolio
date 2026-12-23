@@ -8,7 +8,7 @@ const JUMP_MS = 2100
 /** Further than this, the scene goes straight there. */
 const JUMP = 1.5
 
-/** This close to a stop only the text and the camera move. */
+/** This close to a stop only the text moves. */
 const NEAR = 0.1
 
 /** The browser may glide to where it jumps: until this part of a jump, its end can still change. */
