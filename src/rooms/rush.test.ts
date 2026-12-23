@@ -4,7 +4,7 @@ import { expect, test } from "bun:test"
 
 import { Group, Vector3 } from "three"
 
-import { createRush, RUSH_MS, RUSH_STILL_AT } from "./rush"
+import { createRush } from "./rush"
 
 const HOOK = new Vector3(1.45, 1.72, -1.86)
 
@@ -39,15 +39,19 @@ const kitchen = () => {
 test("the kitchen ends the rush as it began", () => {
   const { hat, rush, shown, tv } = kitchen()
 
-  rush.pose(1)
+  const pose = (at?: number) => {
+    rush.pose({ at, call: 1, here: 1, still: false, way: 1 })
+  }
+
+  pose()
 
   const atRest = shown()
 
-  rush.pose(1, RUSH_STILL_AT)
+  pose(rush.stillAt)
   expect(shown()).toBeGreaterThan(atRest ?? 0)
   expect(hat?.position.distanceTo(HOOK)).toBeGreaterThan(1)
 
-  rush.pose(1, RUSH_MS)
+  pose(rush.ms)
   expect(shown()).toBe(atRest)
   expect(hat?.position.distanceTo(HOOK)).toBeCloseTo(0)
   expect(tv?.rotation.y).toBeCloseTo(-0.7)

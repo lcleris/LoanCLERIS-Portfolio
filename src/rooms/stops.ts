@@ -109,3 +109,9 @@ export const STOPS: readonly Stop[] = [
 
 export const turnsRoom = ({ from, to }: Pick<Leg, "from" | "to">) =>
   STOPS[from]?.panel !== STOPS[to]?.panel
+
+export const mixShots = (a: Shot, b: Shot, way: number) => {
+  const on = (i: 0 | 1 | 2 | 3 | 4 | 5) => a[i] + (b[i] - a[i]) * way
+
+  return [on(0), on(1), on(2), on(3), on(4), on(5)] satisfies Shot
+}

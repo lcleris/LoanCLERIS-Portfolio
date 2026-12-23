@@ -23,7 +23,7 @@ const STEP = 0.178
 const TAU = Math.PI * 2
 const UP = new Vector3(0, 1, 0)
 
-interface Pose {
+export interface Pose {
   colour: Color
   place: Vector3
   size: Vector3

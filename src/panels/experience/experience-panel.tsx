@@ -1,7 +1,7 @@
 import { useInView } from "../../frame/in-view"
 import { Stop } from "../../frame/stop"
 import { m } from "../../paraglide/messages.js"
-import { Rush } from "./rush"
+import { CutScenes } from "./cut-scenes"
 
 const JOBS = [
   {
@@ -110,6 +110,6 @@ export const ExperiencePanel = () => (
       </Stop>
     ))}
     <Timeline />
-    <Rush />
+    <CutScenes />
   </section>
 )

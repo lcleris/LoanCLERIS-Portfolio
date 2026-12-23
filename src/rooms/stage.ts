@@ -8,11 +8,11 @@ import { Color } from "three"
 import { readTheme, subscribeTheme } from "../theme/theme"
 import { point } from "./camera"
 import { createCopies } from "./copies"
+import { createCutScenes } from "./cut-scenes"
 import { followPage } from "./follow"
 import { gapShare, heavy, mix, roomChange, seg, smooth } from "./journey"
 import { createKeys } from "./key-cloud"
 import { listenToKeyboard } from "./keyboard"
-import { createKitchen } from "./kitchen"
 import { LIVES } from "./lives"
 import { createPage } from "./page"
 import { createPosters } from "./posters"
@@ -100,7 +100,7 @@ export const startStage = (canvas: HTMLCanvasElement) => {
   }
 
   const secrets = createSecrets(renderer, wake)
-  const kitchen = createKitchen(wake)
+  const cuts = createCutScenes(wake)
 
   const posters = createPosters(renderer, {
     redraw: wake,
@@ -112,10 +112,6 @@ export const startStage = (canvas: HTMLCanvasElement) => {
       loadRoom(renderer, name, signs.get(name) ?? ""),
       name === "desk" ? posters.load() : null,
     ])
-
-    if (name === "tf1") {
-      kitchen.furnish(room)
-    }
 
     if (name !== "desk") {
       return room
@@ -143,7 +139,12 @@ export const startStage = (canvas: HTMLCanvasElement) => {
     room.group.visible = false
     world.add(room.group)
 
-    return { life: LIVES[name]?.(room, keys.cap), room }
+    // A cut scene moves what the life of the room has hung in it, so the life comes first.
+    const life = LIVES[name]?.(room, keys.cap)
+
+    cuts.furnish(name, room)
+
+    return { life, room }
   })
 
   const lean = { goalX: 0, goalY: 0, x: 0, y: 0 }
@@ -301,7 +302,9 @@ export const startStage = (canvas: HTMLCanvasElement) => {
       still: still.matches,
     })
 
-    kitchen.step({ leg, ms, still: still.matches })
+    const time = (now - start) / 1000
+
+    cuts.step({ leg, ms, still: still.matches })
 
     const act = secrets.playing()
     const mood = secrets.mood(here)
@@ -324,24 +327,24 @@ export const startStage = (canvas: HTMLCanvasElement) => {
         : 0) + (shelf.first() ? (1 - heavy(born)) * 1.1 : 0)
     standRooms(leg, now, mood.away)
     secrets.pose({ here, ms, now: now - start, still: still.matches })
+    cuts.pose({ still: still.matches, time })
     keys.tint(tint)
     keys.draw({
       born,
-      detour: { figure: act?.figure, way: mood.keys },
+      detour: act ? { figure: act.figure, way: mood.keys } : cuts.keys(),
       leg,
       still: still.matches,
-      time: (now - start) / 1000,
+      time,
     })
     point(camera, {
-      detour: act ? { shot: act.shot, way: mood.near } : kitchen.detour(),
+      detour: act ? { shot: act.shot, way: mood.near } : cuts.near(),
       height,
       lean: still.matches ? { x: 0, y: 0 } : lean,
       leg,
       narrow: narrow.matches,
       width,
     })
-    kitchen.pose({ still: still.matches, time: (now - start) / 1000 })
-    kitchen.place(camera, { height, narrow: narrow.matches, width })
+    cuts.place(camera, { height, narrow: narrow.matches, width })
     posters.place(camera, { height, narrow: narrow.matches, width })
     secrets.place(camera, { height, narrow: narrow.matches, width })
     secrets.tint(tint)
@@ -389,7 +392,7 @@ export const startStage = (canvas: HTMLCanvasElement) => {
     stopWheel()
     posters.stop()
     secrets.stop()
-    kitchen.stop()
+    cuts.stop()
     texts.stop()
     removeEventListener("resize", page.stale)
     still.removeEventListener("change", redraw)

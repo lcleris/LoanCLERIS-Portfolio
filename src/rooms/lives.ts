@@ -3,7 +3,6 @@ import type { RoomName } from "./stops"
 import type { BufferGeometry, Object3D } from "three"
 
 import {
-  CylinderGeometry,
   Euler,
   Group,
   IcosahedronGeometry,
@@ -17,6 +16,7 @@ import {
   Vector3,
 } from "three"
 
+import { createHook, lower } from "./crane-hook"
 import { mix, noise, seg, smooth } from "./journey"
 import { TOSSES_PER_SECOND } from "./keys"
 
@@ -162,17 +162,8 @@ const office = (room: Room) => {
 const crane = (room: Room, key: BufferGeometry) => {
   const arm = room.part("jib")
   const start = arm?.rotation.y ?? 0
-  const hook = new Group()
-  const dark = new MeshLambertMaterial({ color: 0x2a_24_38 })
-  const cable = new Mesh(new CylinderGeometry(0.008, 0.008, 1, 6), dark)
-  const block = new Mesh(key, dark)
-  const load = new Mesh(key, new MeshLambertMaterial({ color: 0xf2_56_8c }))
+  const hook = createHook(key)
 
-  block.scale.setScalar(0.13)
-  load.scale.setScalar(0.2)
-  load.castShadow = true
-  hook.position.set(2.2, -0.08, 0)
-  hook.add(cable, block, load)
   arm?.add(hook)
 
   return ({ landed, time }: Moment) => {
@@ -184,10 +175,7 @@ const crane = (room: Room, key: BufferGeometry) => {
       arm.rotation.y = start + Math.sin(time * 0.35) * 0.1 + (1 - landed) * 1.4
     }
 
-    cable.scale.y = length
-    cable.position.y = -length / 2
-    block.position.y = -length
-    load.position.y = -length - 0.2
+    lower(hook, length)
     hook.rotation.z = Math.sin(time * 1.3) * 0.05
   }
 }

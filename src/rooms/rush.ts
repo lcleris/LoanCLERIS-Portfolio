@@ -1,4 +1,6 @@
+import type { CutScene } from "./cut-scene"
 import type { Room } from "./room"
+import type { Shot } from "./stops"
 
 import {
   Group,
@@ -13,6 +15,8 @@ import {
 } from "three"
 
 import { land, mix, noise, seg, smooth } from "./journey"
+import { squareAt } from "./overlay"
+import { mixShots } from "./stops"
 
 const INK = 0x2a_24_38
 const WHITE = 0xff_ff_ff
@@ -21,14 +25,17 @@ const CORAL = 0xff_6b_57
 const LEAF = 0x2f_b3_9b
 const CRUST = 0xe9_a9_5f
 
-export const RUSH_MS = 11_600
+const MS = 11_600
 
 // The towers are full, and the camera wears the hat: what a visitor with less motion sees.
-export const RUSH_STILL_AT = 8200
+const STILL_AT = 8200
 
-// The camera of the page goes back to its place from here.
-export const RUSH_OUTRO_AT = 9700
+const OUTRO_AT = 9700
 
+const WIDE: Shot = [0, 1.12, -0.75, 4.2, 44, 25]
+const CLOSE: Shot = [1.1, 1.2, 0.5, 2.5, 44, 17]
+
+const BELL_HALF = 0.35
 const BELL = new Vector3(-0.22, 0.98, 0.58)
 const RINGS = [0, 9000]
 const RING_MS = 700
@@ -295,9 +302,9 @@ export const createRush = (room: Room) => {
   }
 
   return {
-    bell,
-    // Runs after the room has taken its own pose. With no moment, the kitchen is at rest.
-    pose: (here: number, at = 0, call = 1) => {
+    ms: MS,
+    outroAt: OUTRO_AT,
+    pose: ({ at = 0, call, here }) => {
       const boils = seg(at, 700, 6000) * (1 - seg(at, 6000, 6600))
 
       group.visible = here > 0
@@ -312,5 +319,15 @@ export const createRush = (room: Room) => {
         pot.position.y = potY + Math.abs(Math.sin(at / 65)) * boils * 0.05
       }
     },
-  }
+    // The whole kitchen, then the TV camera in its hat, then the kitchen again.
+    shotAt: (at) =>
+      mixShots(
+        WIDE,
+        CLOSE,
+        smooth(seg(at, 6500, 7500)) - smooth(seg(at, 8900, 9700))
+      ),
+    stillAt: STILL_AT,
+    target: (camera) =>
+      squareAt(bell.getWorldPosition(new Vector3()), BELL_HALF, camera),
+  } satisfies CutScene
 }
