@@ -200,7 +200,7 @@ Status: `prototype` exists in `prototype/`, a build made for review, and not yet
 | --- | --- | --- | --- |
 | Panel | layout | prototype | One of the five snapping sections. Holds one eyebrow and at most one headline. |
 | Eyebrow | text | prototype | Opens panels two to five: section number, two-character Japanese label, section name, then a rule to the container edge. |
-| Hanko | brand | prototype | The seal reading クレリス. Logo in the top bar (links to the top) and stamp on the portrait. Colour `--hanko`. No other use. |
+| Hanko | brand | prototype | The seal reading クレリス. Logo in the top bar (links to the top), stamp on the portrait, and icon of the browser tab (`public/favicon.svg`, with a `.ico` copy). Colour `--hanko`. No other use. |
 | Moon portrait | media | prototype | Loan's photo cropped to a circle, with the Hanko stamp overlapping its edge. Once per page. |
 | Language toggle | control | prototype | EN and FR, two segments with a lens that slides to the active one. In the top bar. |
 | Theme toggle | control | prototype | Switches dark and light from the top bar. The change is carried by the Sweep, starting at the toggle. Not reviewed by Loan. |

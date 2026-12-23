@@ -54,6 +54,8 @@ export const Route = createRootRoute({
       },
       { href: FONTS, rel: "stylesheet" },
       { href: appCss, rel: "stylesheet" },
+      { href: "/favicon.ico", rel: "icon", sizes: "32x32" },
+      { href: "/favicon.svg", rel: "icon", type: "image/svg+xml" },
     ],
     meta: [
       { charSet: "utf-8" },
