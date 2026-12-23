@@ -12,6 +12,7 @@ import {
   copyOpacity,
   ease,
   heavy,
+  legAt,
   mix,
   roomChange,
   seg,
@@ -25,6 +26,7 @@ import { createPosters } from "./posters"
 import { loadRoom } from "./room"
 import { createSet, GLOW_DISTANCE } from "./set"
 import { createShelf } from "./shelf"
+import { listenToWheel } from "./snap"
 import { ROOMS, STOPS } from "./stops"
 
 const WHOLE: Standing = { floor: 1, go: 0, land: 1, onTop: false, walls: 1 }
@@ -225,10 +227,15 @@ export const startStage = (canvas: HTMLCanvasElement) => {
   const clear = (leg: Leg, out: number) => {
     const covered = narrow.matches ? smooth(seg(out, 0, 0.6)) : 0
 
+    const scrolled = legAt(page.at(), STOPS.length)
+
     canvas.style.setProperty("--covered", String(covered))
 
     for (const [i, copy] of copies.entries()) {
-      const shown = still.matches ? 1 : copyOpacity(i, leg)
+      // The page glides ahead of the rooms: a text is gone before it slides under the top bar.
+      const shown = still.matches
+        ? 1
+        : Math.min(copyOpacity(i, leg), copyOpacity(i, scrolled))
 
       fadeCopy(copy, i === 0 ? shown * (1 - covered) : shown)
     }
@@ -341,6 +348,7 @@ export const startStage = (canvas: HTMLCanvasElement) => {
   }
 
   const stopKeyboard = listenToKeyboard(page.rests, still)
+  const stopWheel = listenToWheel(page.rests, still)
 
   // `resize` comes before the frame and the observer after it: both are needed.
   addEventListener("resize", page.stale)
@@ -354,6 +362,7 @@ export const startStage = (canvas: HTMLCanvasElement) => {
     observer.disconnect()
     unsubscribe()
     stopKeyboard()
+    stopWheel()
     posters.stop()
     removeEventListener("resize", page.stale)
     still.removeEventListener("change", redraw)

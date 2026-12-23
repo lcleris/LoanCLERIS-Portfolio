@@ -143,8 +143,8 @@ Three families: Geist for everything in Latin script, Geist Mono for labels and 
 
 ## Layout
 
-- The page is five panels: intro, experience, background, stack, contact. Each panel is `min-height: var(--panel-h)` with `scroll-snap-align: start`, content vertically centred, padding `5.5rem` top and `3.5rem` bottom.
-- Scroll snap is native CSS on `<html>`: `y mandatory` when the viewport is at least `--breakpoint-wide` wide and 681px tall, `y proximity` otherwise. The 681px height has no token yet (`GAPS.md`), so the site applies the width condition alone. No scroll library, no scroll listener that moves the page.
+- The page is five panels: intro, experience, background, stack, contact. Each panel is `min-height: var(--panel-h)`, content vertically centred, padding `5.5rem` top and `3.5rem` bottom.
+- Scroll snap: one gesture is one stop, at every window size. A finger is snapped by native CSS: `y mandatory` on `<html>`, and each stop has `scroll-snap-align: start` and `scroll-snap-stop: always`. A wheel or a trackpad is moved by `src/rooms/snap.ts`, because the browser takes one notch of a wheel back to where it came from. A text taller than the window scrolls to its end before the next stop. Under reduced motion nothing snaps. No scroll library, and no other wheel or scroll listener that moves the page.
 - Content sits in a container `var(--container)` wide with side padding `max(var(--gutter), env(safe-area-inset-left))` and the same on the right.
 - Spacing uses multiples of `var(--spacing)` (4px): 1, 2, 3, 4, 6, 8, 12, 16, 24. Fluid gaps between columns use `clamp()` with both ends on that scale.
 - One breakpoint: `--breakpoint-wide` (821px). The class variants are `wide:` from 821px and `max-wide:` at 820px and below. From `wide` a panel may use two columns; below it every panel is one column. In a `.css` file, write `@media (width >= theme(--breakpoint-wide))`.

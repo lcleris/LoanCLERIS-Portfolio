@@ -27,7 +27,7 @@ const wayOf = ({ key, shiftKey }: KeyboardEvent) => {
 
 /**
  * Keys and focus move from rest to rest: left to the browser, they stop between two stops,
- * where no text shows. Wheel and touch stay native.
+ * where no text shows.
  */
 export const listenToKeyboard = (
   rests: () => readonly Rest[],

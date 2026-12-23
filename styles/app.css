@@ -155,6 +155,22 @@
     min-height: 0;
   }
 }
+/* One swipe is one stop. The area is as tall as the text (`--rest`, from src/rooms/page.ts), so
+   a text taller than the window still scrolls. src/rooms/snap.ts sets `data-snap`. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-snap] {
+    scroll-snap-type: y mandatory;
+  }
+  [data-snap] [data-stop]::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--rest);
+    pointer-events: none;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+}
 @utility stop-short {
   --stop-run: 1.5;
 }
