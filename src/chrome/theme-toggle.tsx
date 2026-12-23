@@ -1,34 +1,11 @@
+import type { Theme } from "../theme/theme"
 import type { MouseEvent } from "react"
 
 import { useSyncExternalStore } from "react"
 
 import { m } from "../paraglide/messages.js"
 import { sweep } from "../sweep/sweep"
-
-type Theme = "dark" | "light"
-
-// The theme the visitor sees is whatever styles/tokens.css resolved: the stored choice in
-// `data-theme`, or the OS setting when there is none.
-const readTheme = () =>
-  getComputedStyle(document.documentElement).colorScheme === "light"
-    ? "light"
-    : "dark"
-
-const subscribe = (onChange: () => void) => {
-  const os = matchMedia("(prefers-color-scheme: light)")
-  const attribute = new MutationObserver(onChange)
-
-  attribute.observe(document.documentElement, {
-    attributeFilter: ["data-theme"],
-  })
-
-  os.addEventListener("change", onChange)
-
-  return () => {
-    attribute.disconnect()
-    os.removeEventListener("change", onChange)
-  }
-}
+import { readTheme, subscribeTheme } from "../theme/theme"
 
 const applyTheme = (theme: Theme) => {
   document.documentElement.dataset.theme = theme
@@ -93,7 +70,7 @@ const ICON = "col-start-1 row-start-1 size-4 transition"
 // The icon is chosen in CSS: the page is prerendered, and no server knows the visitor's theme.
 // The label is the one thing that waits for hydration.
 export const ThemeToggle = () => {
-  const theme = useSyncExternalStore(subscribe, readTheme, () => "dark")
+  const theme = useSyncExternalStore(subscribeTheme, readTheme, () => "dark")
 
   return (
     <button

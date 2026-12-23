@@ -1,0 +1,165 @@
+import type { Room } from "./room"
+import type { RoomName } from "./stops"
+import type { BufferGeometry, Object3D } from "three"
+
+import {
+  CylinderGeometry,
+  Group,
+  IcosahedronGeometry,
+  InstancedMesh,
+  Matrix4,
+  Mesh,
+  MeshBasicMaterial,
+  MeshLambertMaterial,
+  PlaneGeometry,
+} from "three"
+
+import { mix, noise, seg } from "./journey"
+import { TOSS_RATE } from "./keys"
+
+interface Moment {
+  landed: number
+  pointer: number
+  time: number
+}
+
+export type Life = (moment: Moment) => void
+
+const watch =
+  (room: Room, reach: number) =>
+  ({ pointer, time }: Moment) => {
+    const head = room.part("head")
+
+    if (head) {
+      head.rotation.y = pointer * reach + Math.sin(time * 0.5) * 0.1
+      head.rotation.z = Math.sin(time * 0.7) * 0.04
+    }
+  }
+
+const crane = (room: Room, key: BufferGeometry) => {
+  const arm = room.part("jib")
+  const start = arm?.rotation.y ?? 0
+  const hook = new Group()
+  const dark = new MeshLambertMaterial({ color: 0x2a_24_38 })
+  const cable = new Mesh(new CylinderGeometry(0.008, 0.008, 1, 6), dark)
+  const block = new Mesh(key, dark)
+  const load = new Mesh(key, new MeshLambertMaterial({ color: 0xf2_56_8c }))
+
+  block.scale.setScalar(0.13)
+  load.scale.setScalar(0.2)
+  load.castShadow = true
+  hook.position.set(2.2, -0.08, 0)
+  hook.add(cable, block, load)
+  arm?.add(hook)
+
+  return ({ landed, time }: Moment) => {
+    const length =
+      mix(0.35, 0.95, 0.5 + 0.5 * Math.sin(time * 0.5)) * mix(0.4, 1, landed) +
+      0.15
+
+    if (arm) {
+      arm.rotation.y = start + Math.sin(time * 0.35) * 0.1 + (1 - landed) * 1.4
+    }
+
+    cable.scale.y = length
+    cable.position.y = -length / 2
+    block.position.y = -length
+    load.position.y = -length - 0.2
+    hook.rotation.z = Math.sin(time * 1.3) * 0.05
+  }
+}
+
+const stove = (room: Room) => {
+  const pan = room.part("skillet")
+  const rest = pan?.position.y ?? 0
+
+  const puffs = Array.from(
+    { length: 6 },
+    () =>
+      new Mesh(
+        new IcosahedronGeometry(0.1, 2),
+        new MeshLambertMaterial({ transparent: true })
+      )
+  )
+
+  room.group.add(...puffs)
+
+  return ({ landed, time }: Moment) => {
+    const tilt = Math.sin(seg((time * TOSS_RATE) % 1, 0, 0.22) * Math.PI) * 0.32
+
+    if (pan) {
+      pan.rotation.x = -tilt * 0.7
+      pan.position.y = rest + tilt * 0.16
+    }
+
+    for (const [i, puff] of puffs.entries()) {
+      const rise = (time * 0.28 + i / puffs.length) % 1
+
+      puff.visible = landed > 0.9
+      puff.position.set(
+        -0.12 + Math.sin(rise * 5 + i) * 0.05,
+        1.4 + rise * 0.62,
+        -1.74
+      )
+      puff.scale.setScalar(0.35 + rise * 1.1)
+      puff.material.opacity = Math.sin(rise * Math.PI) * 0.75
+    }
+  }
+}
+
+const turning =
+  (part: Object3D | undefined, axis: "x" | "y" | "z", speed: number) =>
+  ({ time }: Moment) => {
+    if (part) {
+      part.rotation[axis] = time * speed
+    }
+  }
+
+const PETALS = 26
+
+const garden = (room: Room) => {
+  const petals = new InstancedMesh(
+    new PlaneGeometry(0.07, 0.05),
+    new MeshBasicMaterial({ color: 0xff_b7_c9, side: 2 }),
+    PETALS
+  )
+
+  const petal = new Group()
+  const matrix = new Matrix4()
+  const turnHead = watch(room, 0.8)
+
+  petals.frustumCulled = false
+  room.group.add(petals)
+
+  return (moment: Moment) => {
+    turnHead(moment)
+
+    for (let i = 0; i < PETALS; i += 1) {
+      const fall = (moment.time * (0.07 + noise(i, 1) * 0.05) + noise(i, 2)) % 1
+      const drift = Math.sin(moment.time * 0.9 + i) * 0.16
+
+      petal.position.set(
+        -1.7 + noise(i, 3) * 1.5 + fall * 1.5 + drift,
+        mix(2.1, 0.04, fall),
+        -1.1 + noise(i, 4) * 1.7 + fall * 0.5
+      )
+      petal.rotation.set(fall * 14 + i, fall * 9, i)
+      petal.scale.setScalar(moment.landed * Math.min(1, (1 - fall) * 8))
+      petal.updateMatrix()
+      petals.setMatrixAt(i, matrix.copy(petal.matrix))
+    }
+
+    petals.instanceMatrix.needsUpdate = true
+  }
+}
+
+export const LIVES: Partial<
+  Record<RoomName, (room: Room, key: BufferGeometry) => Life>
+> = {
+  contact: garden,
+  desk: (room) => watch(room, 0.7),
+  orano: (room) => turning(room.part("wheel"), "y", 0.35),
+  school: (room) => turning(room.part("earth"), "y", 0.5),
+  tf1: stove,
+  vertuoza: crane,
+}

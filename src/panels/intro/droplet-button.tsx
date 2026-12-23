@@ -4,38 +4,19 @@ import { useId, useRef, useState } from "react"
 
 import { Goo } from "../../goo/goo"
 import { m } from "../../paraglide/messages.js"
-import { sweep } from "../../sweep/sweep"
 
-// The drop and the arrow slide into the body for this long before the Sweep starts. The
-// prototype waits the same when it has no 3D board to play.
 const MERGE_MS = 200
 
 const jump = () => {
-  document.querySelector("#experience")?.scrollIntoView({ behavior: "instant" })
-}
-
-// The Sweep starts at the drop, where it has got to once the merge has run.
-const carry = async (drop: HTMLElement, arrive: () => void) => {
-  await drop.animate([], MERGE_MS).finished
-
-  const box = drop.getBoundingClientRect()
-
-  await sweep(
-    { x: box.left + box.width / 2, y: box.top + box.height / 2 },
-    arrive
-  )
+  document.querySelector("#experience")?.scrollIntoView()
 }
 
 const DROP =
   "transition-transform duration-(--duration-move) ease-in-out motion-safe:pointer-fine:group-hover:translate-x-0.75 group-data-merged:-translate-x-5.5 group-data-merged:pointer-fine:group-hover:-translate-x-5.5"
 
-// DESIGN.md, "Components": the droplet button is the one filled action of the hero. It is a plain
-// link to the experience panel, so the browser jumps there before hydration and without script.
-// A pointer click takes over: the drop merges into the body, then the Sweep carries the page.
 export const DropletButton = () => {
   const gooId = useId()
   const drop = useRef<HTMLElement>(null)
-  const running = useRef(false)
   const [merged, setMerged] = useState(false)
 
   const goo: CSSProperties & Record<"--droplet-goo", string> = {
@@ -43,57 +24,30 @@ export const DropletButton = () => {
   }
 
   const go = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return
-    }
-
-    // A click made from the keyboard has no pointer detail: the jump is instant, and the native
-    // hash navigation keeps focus where a keyboard user expects it. The page's smooth scroll is
-    // off for the one frame in which the browser performs it.
-    if (event.detail === 0) {
-      const root = document.documentElement
-
-      if ("smoothScroll" in root.dataset) {
-        delete root.dataset.smoothScroll
-        requestAnimationFrame(() => {
-          root.dataset.smoothScroll = ""
-        })
-      }
-
-      return
-    }
-
     const node = drop.current
 
-    if (node === null) {
+    // A click made from the keyboard has no pointer detail: the jump is instant, and the native
+    // hash navigation keeps focus where a keyboard user expects it.
+    if (
+      node === null ||
+      event.detail === 0 ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
       return
     }
 
     event.preventDefault()
 
-    if (running.current) {
+    if (merged) {
       return
     }
 
-    running.current = true
     setMerged(true)
 
-    let arrived = false
-
-    carry(node, () => {
-      arrived = true
+    setTimeout(() => {
       jump()
-    })
-      .finally(() => {
-        // A Sweep that did not run, or broke, must not strand the visitor on the hero.
-        if (!arrived) {
-          jump()
-        }
-
-        setMerged(false)
-        running.current = false
-      })
-      .catch(reportError)
+      setMerged(false)
+    }, MERGE_MS)
   }
 
   return (

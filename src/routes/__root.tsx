@@ -11,7 +11,7 @@ import {
 
 import { Chrome } from "../chrome/chrome"
 import { getLocale } from "../paraglide/runtime.js"
-import { Petals } from "../petals/petals"
+import { Rooms } from "../rooms/rooms"
 
 const FONTS =
   "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Shippori+Mincho:wght@500;700&display=swap"
@@ -36,7 +36,7 @@ const RootDocument = ({ children }: { children: ReactNode }) => (
 
 const RootComponent = () => (
   <RootDocument>
-    <Petals />
+    <Rooms />
     <Chrome />
     <Outlet />
   </RootDocument>
