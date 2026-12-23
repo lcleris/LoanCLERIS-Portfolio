@@ -1,7 +1,4 @@
-// Joins shapes that sit close together into one liquid shape (DESIGN.md, "Shapes"): the slider's
-// fill and thumb, the droplet button's body and drop. A caller gives it a unique `id` and points
-// a `filter` at `url("#id")`.
-export const Goo = ({ id }: { id: string }) => (
+export const GooFilter = ({ id }: { id: string }) => (
   <svg aria-hidden="true" className="absolute size-0">
     <defs>
       <filter

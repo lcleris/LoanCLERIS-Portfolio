@@ -20,19 +20,17 @@ export const noise = (i: number, seed: number) => {
   return x - Math.floor(x)
 }
 
-/** The scroll offsets between which a stop is at rest, its text readable from top to end. */
 export interface Rest {
   start: number
   end: number
 }
 
-/** `last` is the last scroll offset of the page: no stop can rest past it. */
-export const clampRests = (rests: readonly Rest[], last: number) =>
+export const clampRests = (rests: readonly Rest[], maxScroll: number) =>
   rests.map(
     ({ end, start }) =>
       ({
-        end: Math.min(end, last),
-        start: Math.min(start, last),
+        end: Math.min(end, maxScroll),
+        start: Math.min(start, maxScroll),
       }) satisfies Rest
   )
 
@@ -68,17 +66,9 @@ export const nextEdge = (scroll: number, rests: readonly Rest[], way: 1 | -1) =>
     .toSorted((a, b) => (a - b) * way)
     .find((edge) => (edge - scroll) * way > 1)
 
-/**
- * The part of a gap to close in a frame of `ms`, when a 60 Hz frame closes `rate` of it.
- * A frame counts for 100 ms at most: a tab that comes back does not leap.
- */
-export const ease = (rate: number, ms: number) =>
-  1 - (1 - rate) ** ((clamp(ms, 0, 100) * 60) / 1000)
+export const gapShare = (rateAt60Hz: number, ms: number) =>
+  1 - (1 - rateAt60Hz) ** ((clamp(ms, 0, 100) * 60) / 1000)
 
-/**
- * A spring that never overshoots, solved for the time passed: any frame rate draws the same
- * path, and a new `to` halfway keeps the speed.
- */
 export const spring = (
   { at, speed }: { at: number; speed: number },
   to: number,
@@ -111,10 +101,6 @@ export const legAt = (position: number, stops: number) => {
   } satisfies Leg
 }
 
-/**
- * A text leaves while its room comes apart, and the next one comes with the walls of its own.
- * The way back is the same change played backwards, so the two halves mirror each other.
- */
 export const copyOpacity = (index: number, { from, to, way }: Leg) => {
   if (index === from) {
     return from === to ? 1 : 1 - smooth(seg(way, 0.14, 0.4))
@@ -123,7 +109,6 @@ export const copyOpacity = (index: number, { from, to, way }: Leg) => {
   return index === to ? smooth(seg(way, 0.6, 0.86)) : 0
 }
 
-/** How far a text is from its place, from -1 (above) to 1 (below): it goes the way of the page. */
 export const copyShift = (index: number, leg: Leg) => {
   const { from, to } = leg
 

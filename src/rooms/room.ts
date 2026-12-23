@@ -82,7 +82,6 @@ export const loadRoom = async (
     picture(`${name}-empty.webp`),
     picture(`${name}-things.webp`),
     name === "desk" ? picture("desk-display.webp") : null,
-    // Without Geist the sign is painted in the next font: a font never stops a room.
     document.fonts.load("600 100px Geist").catch(() => null),
   ])
 

@@ -3,8 +3,6 @@ interface HankoProps {
   label?: string
 }
 
-// The outline and the katakana share one group: the seal owns its colour, whatever the caller's
-// text colour is.
 export const Hanko = ({ className, label }: HankoProps) => (
   <svg
     aria-hidden={label === undefined ? "true" : undefined}

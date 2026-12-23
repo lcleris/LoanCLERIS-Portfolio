@@ -15,7 +15,8 @@ import {
   Vector3,
 } from "three"
 
-import { ease, mix, seg, spring } from "./journey"
+import { isKeyboardClick } from "../keyboard-click/keyboard-click"
+import { gapShare, mix, seg, spring } from "./journey"
 
 const FULL = import.meta.glob<string>("../../assets/posters/*.webp", {
   eager: true,
@@ -39,8 +40,7 @@ const FACE = 0.08
 const STEP = 0.6
 const MIDDLE = { x: 0.42, y: 2.52 }
 
-/** The words are laid out on a picture 900 wide. */
-const PAGE = 900
+const LAYOUT_WIDTH = 900
 
 const LIGHT_PICTURES = new Set(["2025-1-series"])
 
@@ -65,15 +65,16 @@ const shadowTexture = () => {
   const canvas = document.createElement("canvas")
   const pen = canvas.getContext("2d")
 
+  const offCanvas = 256
+
   canvas.width = 128
   canvas.height = 192
 
   if (pen) {
-    // Drawn outside of the picture: only its shadow falls inside.
     pen.shadowColor = "black"
     pen.shadowBlur = 24
-    pen.shadowOffsetX = 256
-    pen.fillRect(24 - 256, 24, 80, 144)
+    pen.shadowOffsetX = offCanvas
+    pen.fillRect(24 - offCanvas, 24, 80, 144)
   }
 
   return new CanvasTexture(canvas)
@@ -132,11 +133,11 @@ const createPoster = (button: HTMLElement, shadow: CanvasTexture) => {
     ) => {
       pen.font = `500 ${size}px Geist, system-ui, sans-serif`
       pen.letterSpacing = `${gap}px`
-      pen.fillText(text, (PAGE + gap) / 2, y)
+      pen.fillText(text, (LAYOUT_WIDTH + gap) / 2, y)
     }
 
     pen.drawImage(image, 0, 0)
-    pen.scale(canvas.width / PAGE, canvas.width / PAGE)
+    pen.scale(canvas.width / LAYOUT_WIDTH, canvas.width / LAYOUT_WIDTH)
     pen.fillStyle = LIGHT_PICTURES.has(file) ? "black" : "white"
     pen.globalAlpha = 0.9
     pen.textAlign = "center"
@@ -144,7 +145,7 @@ const createPoster = (button: HTMLElement, shadow: CanvasTexture) => {
     line(model.join(" "), { gap: 12, size: 72, y: 256 })
     line(year, { gap: 12, size: 44, y: 334 })
     pen.globalAlpha = 0.6
-    pen.fillRect(PAGE / 2 - 70, 384, 140, 3)
+    pen.fillRect(LAYOUT_WIDTH / 2 - 70, 384, 140, 3)
     texture.needsUpdate = true
   }
 
@@ -173,27 +174,27 @@ interface View {
   width: number
 }
 
-/** Where a poster off the wall floats, in front of the camera. */
 const aimOf = (
   camera: PerspectiveCamera,
   { height, narrow, width }: View,
   aim: Matrix4
 ) => {
-  // The canvas is as tall as the largest window of a phone, which may show less of it.
-  const seen = Math.min(height, innerHeight)
+  const visibleHeight = Math.min(height, innerHeight)
   const across = narrow ? 0.82 : 0.44
 
   const tall = Math.min(
-    seen * 0.8,
+    visibleHeight * 0.8,
     (width * across * OUTER_HEIGHT) / OUTER_WIDTH
   )
 
   const far = camera.position.length() / 2
   const window = 2 * far * Math.tan((camera.fov * Math.PI) / 360)
 
-  const at = new Vector3(narrow ? 0 : 0.4, 1 - seen / height, 0).applyMatrix4(
-    camera.projectionMatrixInverse
-  )
+  const at = new Vector3(
+    narrow ? 0 : 0.4,
+    1 - visibleHeight / height,
+    0
+  ).applyMatrix4(camera.projectionMatrixInverse)
 
   at.multiplyScalar(-far / at.z)
 
@@ -205,11 +206,6 @@ const aimOf = (
     .premultiply(camera.matrixWorld)
 }
 
-/**
- * The five cars on the wall of the desk room. Each one is a button of the page
- * (src/panels/intro/posters.tsx) laid over its poster in the scene, so a mouse, a finger and the
- * keyboard all take it off the wall.
- */
 export const createPosters = (renderer: WebGLRenderer, redraw: () => void) => {
   const layer = document.querySelector<HTMLElement>("[data-posters]")
   const shadow = shadowTexture()
@@ -299,11 +295,10 @@ export const createPosters = (renderer: WebGLRenderer, redraw: () => void) => {
 
   addEventListener(
     "click",
-    ({ detail, target }: MouseEvent) => {
-      const poster = ownerOf(target)
+    (event: MouseEvent) => {
+      const poster = ownerOf(event.target)
 
-      // A click with no `detail` comes from the keyboard, which never waits for a flight.
-      take(poster === held ? undefined : poster, detail === 0)
+      take(poster === held ? undefined : poster, isKeyboardClick(event))
     },
     { signal }
   )
@@ -406,14 +401,13 @@ export const createPosters = (renderer: WebGLRenderer, redraw: () => void) => {
         texture.dispose()
       }
     },
-    /** `home` says that the page rests on the desk. Returns how far a poster is off the wall. */
-    step: (home: boolean, ms: number, still: boolean) => {
-      if (!home || Math.abs(scrollY - takenAt) > innerHeight * 0.08) {
+    step: (atDesk: boolean, ms: number, still: boolean) => {
+      if (!atDesk || Math.abs(scrollY - takenAt) > innerHeight * 0.08) {
         take(undefined)
       }
 
       if (layer) {
-        layer.style.visibility = wall && home ? "visible" : "hidden"
+        layer.style.visibility = wall && atDesk ? "visible" : "hidden"
       }
 
       for (const poster of posters) {
@@ -424,14 +418,16 @@ export const createPosters = (renderer: WebGLRenderer, redraw: () => void) => {
         poster.lift = mix(
           poster.lift,
           Number(poster === near && poster !== held && !still),
-          ease(0.2, ms)
+          gapShare(0.2, ms)
         )
         poster.print.position.z = poster.lift * 0.09
       }
 
       snap = false
 
-      return Math.max(0, ...posters.map(({ out }) => out.at))
+      const farthestOffWall = Math.max(0, ...posters.map(({ out }) => out.at))
+
+      return farthestOffWall
     },
     stop: () => {
       listening.abort()

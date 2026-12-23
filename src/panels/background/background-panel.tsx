@@ -1,7 +1,6 @@
 import { Stop } from "../../frame/stop"
 import { m } from "../../paraglide/messages.js"
 
-// Years and school names are the same in both languages. The diploma is a message, called at render.
 const SCHOOLS = [
   { diploma: m.background_esgi, school: "ESGI", years: "2021 – 2023" },
   { diploma: m.background_efficom, school: "EFFICOM", years: "2019 – 2021" },
@@ -20,14 +19,6 @@ export const BackgroundPanel = () => (
       <h2 className="text-title text-balance">{m.background_headline()}</h2>
       <p className="max-w-112 text-pretty">{m.background_story_1()}</p>
       <p className="max-w-112 text-pretty">{m.background_story_2()}</p>
-      <a
-        className="inline-flex min-h-11 items-center justify-self-start font-medium text-foreground underline decoration-faint underline-offset-4 transition-colors pointer-fine:hover:decoration-brand"
-        href="https://loan-cleris.com/ferrandi"
-        rel="noopener noreferrer"
-        target="_blank"
-      >
-        {m.background_link()}
-      </a>
     </Stop>
     <Stop as="article" sign={m.background_title()} stop="schools">
       <h3 className="text-title">{m.background_schools()}</h3>

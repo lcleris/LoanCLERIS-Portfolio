@@ -1,7 +1,6 @@
 import { Stop } from "../../frame/stop"
 import { m } from "../../paraglide/messages.js"
 
-// The names are the same in both languages. The label is a message, called at render.
 const LISTS = [
   {
     label: m.stack_also_label,

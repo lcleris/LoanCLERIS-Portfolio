@@ -11,7 +11,7 @@ Instructions for every coding agent in this repository. `CLAUDE.md` imports this
 - `src/rooms/signs.ts` paints the name on the wall of each room and, for a company, its logo as a neon that lights when the furniture has landed. The size and the place of a sign are in `ROOMS` (`stops.ts`). A logo is a list of paths in `MARKS`, one for each tube.
 - The five cars hang in the desk room (`src/rooms/posters.ts`). Each poster is a clear button of `src/panels/intro/posters.tsx`, laid over it in each frame. To add a car: a line in `CARS`, its picture (9:16) in `assets/posters/`, and a copy 320px wide in `assets/posters/wall/` (`cwebp -q 80 -resize 320 0`). The wall loads the small copies; the full picture loads when the pointer or the focus reaches a poster.
 - `models/` builds the rooms with Blender: `rooms.py` places the objects of `kit.py`, `bake.py` renders their light, `light.py` turns the bakes into textures. The result is `assets/rooms/<room>.glb` and three `.webp` for each room. The commands are at the top of `bake.py` and `light.py`; the last step is `gltf-transform meshopt`. Lint and format skip the Python.
-- Shared folders: `src/chrome/` (top bar and pager, mounted in `src/routes/__root.tsx`), `src/sweep/`, `src/theme/` (reads and watches the theme), `src/hanko/` (the seal), `src/goo/` (the filter that joins two shapes into one liquid shape).
+- Shared folders: `src/chrome/` (top bar and pager, mounted in `src/routes/__root.tsx`), `src/sweep/`, `src/theme/` (reads, watches and stores the theme), `src/keyboard-click/` (tells a click made from the keyboard), `src/hanko/` (the seal), `src/goo/` (the filter that joins two shapes into one liquid shape).
 - Each language is its own prerendered page, and the page cannot know the visitor's theme. So a language link is a plain `<a>`, never `<Link>`, and what differs between the themes is chosen in CSS with the `light:` variant, never in React state.
 - `prototype/` is the review build of the five panels: one HTML file and `scene.js` (the three.js board). It is the source to port from, and what the `prototype` statuses in `DESIGN.md` point to. Lint, format, fallow and React Doctor skip it. Open `prototype/index.html` in a browser to see it.
 - `prototype/desk/` is an earlier immersive version (the Desk scene, in a product-render look). The rooms replace it. Its five car posters are ported (`GAPS.md`, "Cars"). Serve the repository (`python3 -m http.server`) to see it, because a browser refuses its models and pictures from a file.
@@ -81,6 +81,6 @@ A gap entry is one line under "Open" in `GAPS.md`: `- <Thing>: <what it must do>
 
 - Work on a branch. Do not commit on `main` or on `staging`.
 - Version 2.0 is collected on `staging`. Create a work branch from `staging` and open its pull request into `staging`, never into `main`.
-- `main` is production. It gets one merge for version 2.0, from `staging`, after Loan has checked the whole site on the `staging` preview.
-- A push deploys: Vercel builds each pushed branch to a preview and `main` to production. Push or merge only when Loan asks.
+- `main` is production. It gets a merge from `staging` after Loan has checked the `staging` preview on Vercel.
+- A push deploys: Vercel builds each pushed branch to a preview, and a push to `main` publishes to `loan-cleris.com` through the `hostinger` branch (`PRODUCT.md`, "Capabilities and Constraints"). Never edit the `hostinger` branch by hand. Push or merge only when Loan asks.
 - Commit only when Loan asks.
