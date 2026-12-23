@@ -9,6 +9,7 @@ import {
   positionAt,
   roomChange,
   scrollAt,
+  spring,
 } from "./journey"
 
 // The second text is 300 px taller than the window: it rests from its start to its end.
@@ -115,4 +116,32 @@ test("a room is whole at rest, and gone before the next one lands", () => {
 
     expect(land === 0 || go === 1).toBe(true)
   }
+})
+
+const afterFlight = (ms: number) => {
+  let out = { at: 0, speed: 0 }
+
+  for (let time = 0; time < 200; time += ms) {
+    out = spring(out, 1, ms)
+  }
+
+  return out.at
+}
+
+test("a poster takes the same path at any frame rate", () => {
+  expect(afterFlight(10)).toBeCloseTo(afterFlight(5), 5)
+})
+
+test("a poster sent back halfway returns to the wall and never passes it", () => {
+  let out = { at: 0, speed: 0 }
+  const path: number[] = []
+
+  for (let i = 0; i < 200; i += 1) {
+    out = spring(out, Number(i < 12), 16)
+    path.push(out.at)
+  }
+
+  expect(Math.max(...path)).toBeGreaterThan(0.3)
+  expect(Math.min(...path)).toBeGreaterThanOrEqual(0)
+  expect(out).toEqual({ at: 0, speed: 0 })
 })

@@ -75,6 +75,26 @@ export const nextEdge = (scroll: number, rests: readonly Rest[], way: 1 | -1) =>
 export const ease = (rate: number, ms: number) =>
   1 - (1 - rate) ** ((clamp(ms, 0, 100) * 60) / 1000)
 
+/**
+ * A spring that never overshoots, solved for the time passed: any frame rate draws the same
+ * path, and a new `to` halfway keeps the speed.
+ */
+export const spring = (
+  { at, speed }: { at: number; speed: number },
+  to: number,
+  ms: number
+) => {
+  const stiff = 9.5
+  const time = clamp(ms, 0, 100) / 1000
+  const pull = speed + stiff * (at - to)
+  const left = Math.exp(-stiff * time)
+  const next = to + (at - to + pull * time) * left
+
+  return Math.abs(next - to) < 0.0005 && Math.abs(speed) < 0.01
+    ? { at: to, speed: 0 }
+    : { at: next, speed: (speed - stiff * pull * time) * left }
+}
+
 export interface Leg {
   from: number
   to: number

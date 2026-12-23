@@ -15,7 +15,7 @@ export const ROOMS = {
   candriam: { glow: 0x2f_ae_78, sign: { scale: 0.78, x: -0.86, y: 2.5 } },
   "cognacq-jay": { glow: 0xf2_6a_58, sign: { scale: 0.74, x: -0.92, y: 2.56 } },
   contact: { glow: 0xff_8f_ae, sign: { scale: 0.8, x: 2.12, y: 2.44 } },
-  desk: { glow: 0xf2_56_8c, sign: { scale: 1, x: 0.25, y: 2.42 } },
+  desk: { glow: 0xf2_56_8c, sign: { scale: 0.62, x: -1.27, y: 2.52 } },
   masana: { glow: 0x4d_b3_f0, sign: { scale: 1, x: -0.5, y: 2.4 } },
   orano: { glow: 0x5a_68_ff, sign: { scale: 1, x: 0.2, y: 2.4 } },
   school: { glow: 0x9b_84_f0, sign: { scale: 1, x: -0.84, y: 2.4 } },

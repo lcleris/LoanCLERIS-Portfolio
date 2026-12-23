@@ -1,6 +1,7 @@
 import type { Leg } from "./journey"
 import type { Standing } from "./room"
 import type { Loaded } from "./shelf"
+import type { RoomName } from "./stops"
 
 import { Color } from "three"
 
@@ -20,6 +21,7 @@ import { createKeys } from "./key-cloud"
 import { listenToKeyboard } from "./keyboard"
 import { LIVES } from "./lives"
 import { createPage } from "./page"
+import { createPosters } from "./posters"
 import { loadRoom } from "./room"
 import { createSet, GLOW_DISTANCE } from "./set"
 import { createShelf } from "./shelf"
@@ -61,21 +63,12 @@ const standingOf = (way: number) => {
   ] satisfies [Standing, Standing]
 }
 
-const fadeCopies = (copies: readonly HTMLElement[], leg: Leg) => {
-  for (const [i, copy] of copies.entries()) {
-    const opacity = String(Math.round(copyOpacity(i, leg) * 1000) / 1000)
+const fadeCopy = (copy: HTMLElement, shown: number) => {
+  const opacity = String(Math.round(shown * 1000) / 1000)
 
-    if (copy.style.opacity !== opacity) {
-      copy.style.opacity = opacity
-      copy.style.pointerEvents = Number(opacity) > 0.5 ? "" : "none"
-    }
-  }
-}
-
-const clearCopies = (copies: readonly HTMLElement[]) => {
-  for (const copy of copies) {
-    copy.style.opacity = ""
-    copy.style.pointerEvents = ""
+  if (copy.style.opacity !== opacity) {
+    copy.style.opacity = opacity
+    copy.style.pointerEvents = Number(opacity) > 0.5 ? "" : "none"
   }
 }
 
@@ -104,9 +97,35 @@ export const startStage = (canvas: HTMLCanvasElement) => {
 
   const keys = createKeys()
 
-  const shelf = createShelf(async (name) => {
+  const posters = createPosters(renderer, () => {
+    dirty = true
+  })
+
+  const furnish = async (name: RoomName) => {
     const sign = signs.get(name) ?? { name, number: 0 }
-    const room = await loadRoom(renderer, name, sign)
+
+    const [room] = await Promise.all([
+      loadRoom(renderer, name, sign),
+      name === "desk" ? posters.load() : null,
+    ])
+
+    if (name !== "desk") {
+      return room
+    }
+
+    posters.hang(room)
+
+    return {
+      ...room,
+      release: () => {
+        room.release()
+        posters.release()
+      },
+    }
+  }
+
+  const shelf = createShelf(async (name) => {
+    const room = await furnish(name)
 
     room.group.visible = false
     world.add(room.group)
@@ -123,6 +142,7 @@ export const startStage = (canvas: HTMLCanvasElement) => {
   let dark = Number(readTheme() === "dark")
   let theme = dark
   let shownStop = -1
+  let shownPoster = posters.held()
   let shownRooms = 0
   let dirty = true
   let last = start
@@ -201,10 +221,26 @@ export const startStage = (canvas: HTMLCanvasElement) => {
     under.material.opacity = mix(0.24, 0.5, dark) * born
   }
 
+  // On a phone a poster takes the whole window: the text and the fade of the canvas make room.
+  const clear = (leg: Leg, out: number) => {
+    const covered = narrow.matches ? smooth(seg(out, 0, 0.6)) : 0
+
+    canvas.style.setProperty("--covered", String(covered))
+
+    for (const [i, copy] of copies.entries()) {
+      const shown = still.matches ? 1 : copyOpacity(i, leg)
+
+      fadeCopy(copy, i === 0 ? shown * (1 - covered) : shown)
+    }
+  }
+
   // Without motion, only a change is drawn.
   const drawsStill = (stop: number) => {
     const rooms = shelf.ready().length
-    const changed = stop !== shownStop || rooms !== shownRooms
+    const poster = posters.held()
+
+    const changed =
+      stop !== shownStop || rooms !== shownRooms || poster !== shownPoster
 
     if (!(dirty || changed)) {
       return false
@@ -219,6 +255,7 @@ export const startStage = (canvas: HTMLCanvasElement) => {
 
     shownStop = stop
     shownRooms = rooms
+    shownPoster = poster
     dirty = false
 
     return true
@@ -246,9 +283,9 @@ export const startStage = (canvas: HTMLCanvasElement) => {
     lean.x = mix(lean.x, lean.goalX, ease(0.06, ms))
     lean.y = mix(lean.y, lean.goalY, ease(0.06, ms))
 
-    if (!still.matches) {
-      fadeCopies(copies, leg)
-    } else if (!drawsStill(leg.from)) {
+    clear(leg, posters.step(leg.from === 0 && leg.way < 0.1, ms, still.matches))
+
+    if (still.matches && !drawsStill(leg.from)) {
       return
     }
 
@@ -275,6 +312,8 @@ export const startStage = (canvas: HTMLCanvasElement) => {
       narrow: narrow.matches,
       width,
     })
+    posters.place(camera, { height, narrow: narrow.matches, width })
+    posters.tint(tint)
     paint(leg, shelf.first() ? 1 : 0)
     renderer.render(scene, camera)
   }
@@ -292,10 +331,6 @@ export const startStage = (canvas: HTMLCanvasElement) => {
   const redraw = () => {
     page.stale()
     dirty = true
-
-    if (still.matches) {
-      clearCopies(copies)
-    }
   }
 
   const observer = new ResizeObserver(page.stale)
@@ -319,6 +354,7 @@ export const startStage = (canvas: HTMLCanvasElement) => {
     observer.disconnect()
     unsubscribe()
     stopKeyboard()
+    posters.stop()
     removeEventListener("resize", page.stale)
     still.removeEventListener("change", redraw)
     canvas.removeEventListener("webglcontextrestored", redraw)

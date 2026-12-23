@@ -137,7 +137,11 @@
     display: none;
   }
   @media (width < theme(--breakpoint-wide)) {
-    mask-image: linear-gradient(black 46%, transparent 68%);
+    /* `--covered`, from src/rooms/stage.ts, goes to 1 while a poster is off the wall. */
+    mask-image: linear-gradient(
+      black calc(46% + 54% * var(--covered, 0)),
+      transparent calc(68% + 54% * var(--covered, 0))
+    );
   }
 }
 @utility stop {
@@ -188,6 +192,32 @@
     [data-copy] > & {
       gap: calc(var(--spacing) * 2);
     }
+  }
+}
+/* A clear button over each poster of the scene. src/rooms/posters.ts shows and places them. */
+@utility poster-wall {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  visibility: hidden;
+  pointer-events: none;
+}
+@utility poster {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: calc(var(--spacing) * -3) calc(var(--spacing) * -0.5);
+  }
+  /* Two rings: the wall is pink, and one ring of `--brand` does not show on it. */
+  &:focus-visible {
+    outline-color: var(--sakura);
+    box-shadow: 0 0 0 4px var(--sakura-foreground);
   }
 }
 @utility timeline {

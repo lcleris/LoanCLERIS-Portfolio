@@ -227,7 +227,7 @@ window.createDesk = function (view, { reduce, tokens, progress, frame, onHot, on
       try { g.getImageData(0, 0, 1, 1); } catch { return; }
       c.art = im; paint(i);
     };
-    im.src = `posters/${c.file}.webp`;
+    im.src = `../../assets/posters/${c.file}.webp`;
   });
   const take = (i, instant) => {   // i comes off the wall, every other one goes back; -1 sends all back
     const go = snap => posters.forEach((o, j) => { o.to = +(j === i); if (snap) { o.k = o.to; o.v = 0; } });
@@ -444,7 +444,7 @@ window.createDesk = function (view, { reduce, tokens, progress, frame, onHot, on
 };
 
 // The five car posters on the wall above the desk: an easter egg. createDesk hangs them and brings them forward.
-// drawPoster(canvas, i, lang) paints poster i. A new car is one entry of POSTERS and one image, 9:16, in posters/.
+// drawPoster(canvas, i, lang) paints poster i. A new car is one entry of POSTERS and one image, 9:16, in assets/posters/.
 // The images are Loan's, made with an image generator, and shown as they are; the words are added here, in both languages.
 window.POSTERS = [
   { y: '2021', name: ['BMW 1 Series', 'BMW Série 1'], note: ['Dark grey', 'Gris foncé'], big: '1', file: '2021-1-series', ground: '#2D3644', ink: '#EDEAE4' },

@@ -2,5 +2,9 @@
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "intro_lede": "Développeur front-end avec une culture full stack, actuellement chez Vertuoza en Belgique. Trois ans en cuisine professionnelle d'abord, et la rigueur est restée.",
   "intro_go": "Voir mon parcours",
-  "intro_quiet": "Me contacter"
+  "intro_quiet": "Me contacter",
+  "intro_wall": "Au mur",
+  "intro_poster": "Affiche : {name}, {year}",
+  "intro_series_1": "BMW Série 1",
+  "intro_series_4": "BMW Série 4"
 }
