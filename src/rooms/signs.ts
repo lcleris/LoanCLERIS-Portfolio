@@ -225,7 +225,7 @@ const paintWall = (name: string, mark?: Mark) =>
 
     pen.fillStyle = "white"
     pen.globalAlpha = 0.9
-    pen.font = `600 ${mark ? 104 : 150}px Geist, system-ui, sans-serif`
+    pen.font = `600 ${mark ? 104 : 150}px "Atkinson Hyperlegible Next", system-ui, sans-serif`
     pen.letterSpacing = "-4px"
     pen.textAlign = align
     pen.fillText(name, x, y)
