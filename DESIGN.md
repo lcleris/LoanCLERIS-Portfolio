@@ -21,25 +21,25 @@ colors:
   hanko-light: "#D13438"
 typography:
   display:
-    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Atkinson Hyperlegible Next, ui-sans-serif, system-ui, sans-serif"
     fontSize: "clamp(4.6rem, 14vw, 12.5rem)"
     fontWeight: 600
     lineHeight: 0.86
     letterSpacing: "-0.06em"
   headline:
-    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Atkinson Hyperlegible Next, ui-sans-serif, system-ui, sans-serif"
     fontSize: "clamp(2.2rem, 5.6vw, 4.6rem)"
     fontWeight: 500
     lineHeight: 1.02
     letterSpacing: "-0.05em"
   title:
-    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Atkinson Hyperlegible Next, ui-sans-serif, system-ui, sans-serif"
     fontSize: "clamp(1.7rem, 4vw, 3.25rem)"
     fontWeight: 500
     lineHeight: 1.1
     letterSpacing: "-0.045em"
   body:
-    fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Atkinson Hyperlegible Next, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.6
@@ -123,7 +123,7 @@ Themes: dark and light. With no stored choice the page follows the OS setting. T
 
 ## Typography
 
-Three families: Geist for everything in Latin script, Geist Mono for labels and numbers, Shippori Mincho for Japanese only.
+Three families: Atkinson Hyperlegible Next (Loan, 2026-12-23) for everything in Latin script, Geist Mono for labels and numbers, Shippori Mincho for Japanese only.
 
 | Token | Size / line height / tracking / weight | Usage |
 | --- | --- | --- |

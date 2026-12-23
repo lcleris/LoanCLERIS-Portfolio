@@ -14,8 +14,10 @@ import { getLocale } from "../paraglide/runtime.js"
 import { Rooms } from "../rooms/rooms"
 import { RESTORE_THEME } from "../theme/theme"
 
+const TITLE = "Software Engineer Portfolio | Loan CLERIS"
+
 const FONTS =
-  "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Shippori+Mincho:wght@500;700&display=swap"
+  "https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Shippori+Mincho:wght@500;700&display=swap"
 
 const RootDocument = ({ children }: { children: ReactNode }) => (
   <html lang={getLocale()} suppressHydrationWarning>
@@ -58,7 +60,8 @@ export const Route = createRootRoute({
         content: "width=device-width,initial-scale=1,viewport-fit=cover",
         name: "viewport",
       },
-      { title: "Loan Cleris" },
+      { title: TITLE },
+      { content: TITLE, property: "og:title" },
     ],
     scripts: [{ children: RESTORE_THEME }],
   }),

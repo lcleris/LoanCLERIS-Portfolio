@@ -10,7 +10,7 @@ import { GooFilter } from "../../goo/goo"
 import { m } from "../../paraglide/messages.js"
 import { confirmsOnRelease, resist } from "./slide"
 
-const EMAIL = "contact@loan-cleris.com"
+const EMAIL = "loan.cleris@gmail.com"
 
 type Phase = "idle" | "sliding" | "ring" | "done"
 
