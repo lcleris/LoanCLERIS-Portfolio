@@ -1,6 +1,6 @@
 # Design system audit
 
-Repository: LoanCLERIS-Portfolio at 4ef253d plus the uncommitted files of setup week1, 2026-12-17
+Repository: lcleris-portfolio at 4ef253d plus the uncommitted files of setup week1, 2026-12-17
 Scope: app holding its own design system; agents served: contributors and consumers, the same agents; agent files live in: `AGENTS.md`, `CLAUDE.md`, `DESIGN.md`, `PRODUCT.md`, `GAPS.md` at the root
 Stack: next ^16.0.8, react 18.2.0, tailwind v3 (entry `styles/globals.css`, config `tailwind.config.js`); token source since week1: `styles/tokens.css`
 Levels: silent 7, guesses 7, obeys 0, tells you 1. Using: silent 1, guesses 5. Not allowed: silent 6, guesses 2. Doesn't exist: tells you 1
@@ -94,8 +94,8 @@ Captured on 2026-12-17, after the week1 files were written.
 
 ```text
 root: .
-git: yes (branch main, origin github.com/lcleris/LoanCLERIS-Portfolio)
-gh-cli: installed, authenticated; repo lcleris/LoanCLERIS-Portfolio: permission ADMIN, archived false, default branch main protected false
+git: yes (branch main, origin github.com/lcleris/lcleris-portfolio)
+gh-cli: installed, authenticated; repo lcleris/lcleris-portfolio: permission ADMIN, archived false, default branch main protected false
 archived-notice: none
 package-manager: none
 monorepo: none
