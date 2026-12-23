@@ -193,6 +193,11 @@
 @utility stop-column {
   @media (width >= theme(--breakpoint-wide)) {
     max-width: min(34vw, 34rem);
+    transition: opacity var(--duration-fast) ease;
+    /* The camera comes closer for the dinner rush, and the room passes behind the text. */
+    section:has([data-rush][data-playing]) & {
+      opacity: 0;
+    }
   }
   /* Two selectors, to win over the `gap` classes of stop.tsx. */
   @media (width >= theme(--breakpoint-wide)) and (height < 45rem) {

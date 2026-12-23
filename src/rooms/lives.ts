@@ -205,7 +205,11 @@ const stove = (room: Room) => {
       )
   )
 
-  room.group.add(...puffs)
+  // With less motion nothing places them, and they stay out of sight.
+  for (const puff of puffs) {
+    puff.visible = false
+    room.group.add(puff)
+  }
 
   return ({ landed, time }: Moment) => {
     const tilt =

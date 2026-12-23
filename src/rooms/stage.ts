@@ -12,6 +12,7 @@ import { followPage } from "./follow"
 import { gapShare, heavy, mix, roomChange, seg, smooth } from "./journey"
 import { createKeys } from "./key-cloud"
 import { listenToKeyboard } from "./keyboard"
+import { createKitchen } from "./kitchen"
 import { LIVES } from "./lives"
 import { createPage } from "./page"
 import { createPosters } from "./posters"
@@ -99,6 +100,7 @@ export const startStage = (canvas: HTMLCanvasElement) => {
   }
 
   const secrets = createSecrets(renderer, wake)
+  const kitchen = createKitchen(wake)
 
   const posters = createPosters(renderer, {
     redraw: wake,
@@ -110,6 +112,10 @@ export const startStage = (canvas: HTMLCanvasElement) => {
       loadRoom(renderer, name, signs.get(name) ?? ""),
       name === "desk" ? posters.load() : null,
     ])
+
+    if (name === "tf1") {
+      kitchen.furnish(room)
+    }
 
     if (name !== "desk") {
       return room
@@ -295,6 +301,8 @@ export const startStage = (canvas: HTMLCanvasElement) => {
       still: still.matches,
     })
 
+    kitchen.step({ leg, ms, still: still.matches })
+
     const act = secrets.playing()
     const mood = secrets.mood(here)
 
@@ -325,13 +333,15 @@ export const startStage = (canvas: HTMLCanvasElement) => {
       time: (now - start) / 1000,
     })
     point(camera, {
-      detour: { shot: act?.shot, way: mood.near },
+      detour: act ? { shot: act.shot, way: mood.near } : kitchen.detour(),
       height,
       lean: still.matches ? { x: 0, y: 0 } : lean,
       leg,
       narrow: narrow.matches,
       width,
     })
+    kitchen.pose({ still: still.matches, time: (now - start) / 1000 })
+    kitchen.place(camera, { height, narrow: narrow.matches, width })
     posters.place(camera, { height, narrow: narrow.matches, width })
     secrets.place(camera, { height, narrow: narrow.matches, width })
     secrets.tint(tint)
@@ -379,6 +389,7 @@ export const startStage = (canvas: HTMLCanvasElement) => {
     stopWheel()
     posters.stop()
     secrets.stop()
+    kitchen.stop()
     texts.stop()
     removeEventListener("resize", page.stale)
     still.removeEventListener("change", redraw)
