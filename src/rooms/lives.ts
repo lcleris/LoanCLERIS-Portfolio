@@ -4,6 +4,7 @@ import type { BufferGeometry, Object3D } from "three"
 
 import {
   CylinderGeometry,
+  Euler,
   Group,
   IcosahedronGeometry,
   InstancedMesh,
@@ -12,6 +13,8 @@ import {
   MeshBasicMaterial,
   MeshLambertMaterial,
   PlaneGeometry,
+  Quaternion,
+  Vector3,
 } from "three"
 
 import { mix, noise, seg, smooth } from "./journey"
@@ -26,7 +29,7 @@ interface Moment {
 export type Life = (moment: Moment) => void
 
 const watch =
-  (room: Room, reach: number, name = "head") =>
+  (room: Room, reach: number, name: string) =>
   ({ pointer, time }: Moment) => {
     const head = room.part(name)
 
@@ -36,14 +39,98 @@ const watch =
     }
   }
 
+interface Nap {
+  body: string
+  /** Seconds between two stretches, and before the first. */
+  every: number
+  first: number
+  head: string
+  /** The head at the end of a stretch: how far it moves, and how it is turned. */
+  moves: [number, number, number]
+  /** How far the head follows the pointer. */
+  reach: number
+  turns: [number, number, number]
+}
+
+/** A cat asleep: it breathes, flicks its tail, and stretches from time to time. */
+const nap = (
+  room: Room,
+  { body, every, first, head, moves, reach, turns }: Nap
+) => {
+  const cat = room.part(body)
+  const face = room.part(head)
+  const forms: { amounts: number[]; places: Record<string, number> }[] = []
+
+  cat?.traverse((item) => {
+    if (item instanceof Mesh) {
+      const { morphTargetDictionary, morphTargetInfluences } = item
+
+      if (morphTargetDictionary && morphTargetInfluences) {
+        forms.push({
+          amounts: morphTargetInfluences,
+          places: morphTargetDictionary,
+        })
+      }
+    }
+  })
+
+  const rest = face?.position.clone() ?? new Vector3()
+  const asleep = face?.quaternion.clone() ?? new Quaternion()
+  const awake = new Quaternion().setFromEuler(new Euler(...turns))
+  const reached = new Vector3(...moves).add(rest)
+
+  return ({ pointer, time }: Moment) => {
+    const at = (time + every - first) % every
+    const stretch = smooth(seg(at, 0, 1.2)) * (1 - smooth(seg(at, 2.6, 4)))
+    const flicks = Math.sin(seg((time + first) % 7, 0, 1.6) * Math.PI)
+
+    const pose = {
+      flick: flicks * (0.7 + 0.3 * Math.sin(time * 7)) * (1 - stretch),
+      stretch,
+    }
+
+    cat?.scale.set(1, 1 + Math.sin(time * 1.7 + first) * 0.022, 1)
+
+    for (const { amounts, places } of forms) {
+      for (const [name, amount] of Object.entries(pose)) {
+        const place = places[name]
+
+        if (place !== undefined) {
+          amounts[place] = amount
+        }
+      }
+    }
+
+    face?.position.lerpVectors(rest, reached, stretch)
+    face?.quaternion.slerpQuaternions(asleep, awake, stretch)
+    face?.rotateY(pointer * reach + Math.sin(time * 0.5) * 0.06)
+  }
+}
+
 const SHIFT = 18
 
 /** Loan greets the visitor, turns to the desk to type, which shows the back of the chair, and returns. */
 const office = (room: Room) => {
   const looks = [
-    watch(room, 0.7),
-    watch(room, 0.5, "calico-head"),
     watch(room, 0.5, "face"),
+    nap(room, {
+      body: "luna",
+      every: 21,
+      first: 5,
+      head: "luna-head",
+      moves: [0.03, 0.09, 0.03],
+      reach: 0.1,
+      turns: [-0.35, 0.1, -0.2],
+    }),
+    nap(room, {
+      body: "cat",
+      every: 26,
+      first: 11,
+      head: "head",
+      moves: [0, -0.02, 0.05],
+      reach: 0.5,
+      turns: [-0.5, 0, 0],
+    }),
   ]
 
   const chair = room.part("chair")
@@ -159,13 +246,22 @@ const garden = (room: Room) => {
 
   const petal = new Group()
   const matrix = new Matrix4()
-  const turnHead = watch(room, 0.8)
+
+  const sleeps = nap(room, {
+    body: "cat",
+    every: 17,
+    first: 6,
+    head: "head",
+    moves: [0, 0.07, 0.05],
+    reach: 0.6,
+    turns: [-0.55, 0, 0],
+  })
 
   petals.frustumCulled = false
   room.group.add(petals)
 
   return (moment: Moment) => {
-    turnHead(moment)
+    sleeps(moment)
 
     for (let i = 0; i < PETALS; i += 1) {
       const fall = (moment.time * (0.07 + noise(i, 1) * 0.05) + noise(i, 2)) % 1

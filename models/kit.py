@@ -75,10 +75,12 @@ def coat(base, spots, wobble=0.05):
     return material
 
 
-def thing(name, at=(0, 0, 0), rot=0, scale=1, on=None):
+def thing(name, at=(0, 0, 0), rot=0, scale=1, on=None, tilt=(0, 0, 0), shapes=None):
+    """`shapes` are other forms of the thing: a name, and a function from a point at rest to its place."""
     global _now
-    place = Matrix.Translation(at) @ Matrix.Rotation(math.radians(rot), 4, "Z")
-    _now = {"parts": [], "place": place, "matrix": place @ Matrix.Scale(scale, 4), "on": on, "rot": rot}
+    lean = Euler([math.radians(t) for t in tilt]).to_matrix().to_4x4()
+    place = Matrix.Translation(at) @ Matrix.Rotation(math.radians(rot), 4, "Z") @ lean
+    _now = {"parts": [], "place": place, "matrix": place @ Matrix.Scale(scale, 4), "on": on, "rot": rot, "scale": scale, "shapes": shapes or {}}
     things[name] = _now
 
 
@@ -287,75 +289,141 @@ def bands(path, radius, colour):
     return rings
 
 
-def cat(name, at, rot=0, sit=False, on=None, head="head", scale=1, calico=False):
-    """The grey cat sleeps; the calico, from Loan's photo, looks down on you."""
-    grey = 0x625C72
-    thing(name, at, rot, scale, on=on)
-    if sit:
-        tail = curve([(0.02, 0.24, 0.05), (0.17, 0.2, 0.047), (0.245, 0.04, 0.045), (0.2, -0.15, 0.045), (0.05, -0.245, 0.045), (-0.06, -0.25, 0.045)], 5)
-        bib = [(0, -0.2, 0.34, 0.1, 0.16, 0.19, WHITE_FUR), (0, -0.17, 0.12, 0.112, 0.065, 0.17, WHITE_FUR)]
-        blobs = [
-            (0, 0.09, 0.16, 0.17, 0.175, 0.165),
-            (0, 0.02, 0.29, 0.13, 0.13, 0.2, (-10, 0, 0)),
-            (0, -0.05, 0.35, 0.105, 0.095, 0.14),
-            (0, -0.045, 0.47, 0.085, 0.085, 0.09),
-            *((s * 0.125, 0.03, 0.12, 0.08, 0.145, 0.125) for s in (-1, 1)),
-            *((s * 0.058, -0.115, 0.15, 0.043, 0.047, 0.16) for s in (-1, 1)),
-            *((s * 0.06, -0.15, 0.036, 0.046, 0.066, 0.038) for s in (-1, 1)),
-            *((s * 0.15, -0.1, 0.03, 0.042, 0.072, 0.032) for s in (-1, 1)),
-        ]
-        neck = (0, -0.05, 0.475)
-    else:
-        tail = curve([(0.0, 0.36, 0.07), (0.17, 0.34, 0.055), (0.265, 0.18, 0.05), (0.27, 0, 0.048), (0.22, -0.16, 0.046)], 5)
-        bib = [(0, -0.36, 0.17, 0.125, 0.15, 0.18, WHITE_FUR), (0, -0.44, 0.04, 0.2, 0.17, 0.075, WHITE_FUR)]
-        blobs = [
-            (0, 0.1, 0.165, 0.19, 0.29, 0.17),
-            (0, -0.17, 0.17, 0.15, 0.16, 0.16),
-            (0, -0.24, 0.26, 0.1, 0.1, 0.12),
-            *((s * 0.135, 0.19, 0.125, 0.1, 0.165, 0.13) for s in (-1, 1)),
-            *((s * 0.082, -0.3, 0.052, 0.05, 0.15, 0.048) for s in (-1, 1)),
-            *((s * 0.082, -0.42, 0.042, 0.055, 0.062, 0.043) for s in (-1, 1)),
-            *((s * 0.19, 0.04, 0.034, 0.05, 0.095, 0.036) for s in (-1, 1)),
-        ]
-        neck = (0, -0.27, 0.255)
-    thick = [0.047 - 0.012 * i / len(tail) for i in range(len(tail))]
-    blobs += [(*p, r, r, r) for p, r in zip(tail, thick)]
-    if calico:
-        fur = coat(TABBY, (
-            (0, 0.2, 0.3, 0.13, 0.17, 0.3, TABBY_DARK),
-            (-0.17, 0.06, 0.17, 0.09, 0.12, 0.13, GINGER),
-            (0.14, 0.15, 0.24, 0.09, 0.09, 0.1, GINGER),
-            (0.2, 0.02, 0.17, 0.1, 0.024, 0.1, TABBY_DARK),
-            (0.2, -0.05, 0.13, 0.1, 0.02, 0.09, TABBY_DARK),
-            (-0.13, -0.02, 0.36, 0.07, 0.022, 0.09, TABBY_DARK),
-            (0.13, -0.02, 0.38, 0.07, 0.022, 0.09, TABBY_DARK),
-            *bib,
-            *bands(tail, 0.05, TABBY_DARK),
-            (*tail[-1], 0.085, 0.06, 0.06, TABBY_DARK),
-        ), 0.03)
-    else:
-        fur = coat(grey, bib, 0.014)
-    skin(blobs, fur, 3600)
+def share(value, start, end):
+    """How far `value` is between two marks, from 0 to 1, slow at both ends."""
+    t = min(1, max(0, (value - start) / (end - start)))
+    return t * t * (3 - 2 * t)
 
+
+def lie_stretch(x, y, z):
+    paws, rump = share(-y, 0.12, 0.4) * share(-z, -0.17, -0.05), share(y, -0.12, 0.25)
+    return x, y - 0.12 * paws, z + 0.13 * rump * share(z, 0.02, 0.14) - 0.09 * z * share(-y, 0.05, 0.3)
+
+
+def lie_flick(x, y, z):
+    tip = share(x, 0.21, 0.235) * share(-y, -0.14, 0.18)
+    return x + 0.08 * tip, y, z + 0.06 * tip
+
+
+def sit_stretch(x, y, z):
+    return x, y - 0.06 * share(z, 0.15, 0.45), z * (1 + 0.14 * share(z, 0.05, 0.4))
+
+
+def sit_flick(x, y, z):
+    tip = share(-y, 0.212, 0.232) * share(-x, -0.14, 0.05)
+    return x, y - 0.03 * tip, z + 0.08 * tip
+
+
+def curl_stretch(x, y, z):
+    paws = share(x, 0.12, 0.24) * share(-y, 0.02, 0.12) * share(-z, -0.13, -0.06)
+    feet = share(-y, 0.09, 0.18)
+    return x - 0.06 * share(-x, 0.05, 0.25) + 0.1 * paws, y - 0.07 * feet - 0.03 * paws, z * (1 - 0.1 * share(z, 0.1, 0.25))
+
+
+def curl_flick(x, y, z):
+    tip = share(-y, 0.185, 0.215) * share(x, 0.06, 0.3)
+    return x, y - 0.02 * tip, z + 0.12 * tip
+
+
+TAILS = {
+    "lie": [(0.0, 0.36, 0.07), (0.17, 0.34, 0.055), (0.265, 0.18, 0.05), (0.27, 0, 0.048), (0.22, -0.16, 0.046)],
+    "sit": [(0.02, 0.24, 0.05), (0.17, 0.2, 0.047), (0.245, 0.04, 0.045), (0.2, -0.15, 0.045), (0.05, -0.245, 0.045), (-0.06, -0.25, 0.045)],
+    "curl": [(-0.25, 0.0, 0.07), (-0.24, -0.13, 0.05), (-0.12, -0.215, 0.045), (0.04, -0.24, 0.043), (0.19, -0.235, 0.042), (0.31, -0.2, 0.04)],
+}
+BODIES = {
+    "lie": [
+        (0, 0.1, 0.165, 0.19, 0.29, 0.17),
+        (0, -0.17, 0.17, 0.15, 0.16, 0.16),
+        (0, -0.24, 0.26, 0.1, 0.1, 0.12),
+        *((s * 0.135, 0.19, 0.125, 0.1, 0.165, 0.13) for s in (-1, 1)),
+        *((s * 0.082, -0.3, 0.052, 0.05, 0.15, 0.048) for s in (-1, 1)),
+        *((s * 0.082, -0.42, 0.042, 0.055, 0.062, 0.043) for s in (-1, 1)),
+        *((s * 0.19, 0.04, 0.034, 0.05, 0.095, 0.036) for s in (-1, 1)),
+    ],
+    "sit": [
+        (0, 0.09, 0.16, 0.17, 0.175, 0.165),
+        (0, 0.02, 0.29, 0.13, 0.13, 0.2, (-10, 0, 0)),
+        (0, -0.05, 0.35, 0.105, 0.095, 0.14),
+        (0, -0.045, 0.47, 0.085, 0.085, 0.09),
+        *((s * 0.125, 0.03, 0.12, 0.08, 0.145, 0.125) for s in (-1, 1)),
+        *((s * 0.058, -0.115, 0.15, 0.043, 0.047, 0.16) for s in (-1, 1)),
+        *((s * 0.06, -0.15, 0.036, 0.046, 0.066, 0.038) for s in (-1, 1)),
+        *((s * 0.15, -0.1, 0.03, 0.042, 0.072, 0.032) for s in (-1, 1)),
+    ],
+    "curl": [
+        (-0.05, 0.07, 0.125, 0.2, 0.155, 0.13),
+        (-0.15, -0.03, 0.115, 0.125, 0.14, 0.115),
+        (0.09, 0.08, 0.125, 0.13, 0.125, 0.12),
+        (0.15, 0.0, 0.125, 0.085, 0.09, 0.09),
+        (-0.02, -0.12, 0.05, 0.13, 0.055, 0.05),
+        (0.1, -0.15, 0.036, 0.055, 0.045, 0.036),
+        (0.2, -0.08, 0.045, 0.06, 0.09, 0.04),
+        (0.25, -0.14, 0.038, 0.058, 0.05, 0.037),
+    ],
+}
+SHAPES = {
+    "lie": {"stretch": lie_stretch, "flick": lie_flick},
+    "sit": {"stretch": sit_stretch, "flick": sit_flick},
+    "curl": {"stretch": curl_stretch, "flick": curl_flick},
+}
+BIBS = {
+    "lie": [(0, -0.36, 0.17, 0.125, 0.15, 0.18, WHITE_FUR), (0, -0.44, 0.04, 0.2, 0.17, 0.075, WHITE_FUR)],
+    "sit": [(0, -0.2, 0.34, 0.1, 0.16, 0.19, WHITE_FUR), (0, -0.17, 0.12, 0.112, 0.065, 0.17, WHITE_FUR)],
+}
+
+
+def cat(name, at, rot=0, pose="lie", on=None, head="head", scale=1):
+    """The grey cat, asleep on its paws or on its seat."""
+    fur = 0x625C72
+    _cat_body(name, at, rot, pose, on, scale, lambda tail: coat(fur, BIBS[pose], 0.014))
+    neck = (0, -0.27, 0.255) if pose == "lie" else (0, -0.05, 0.475)
     thing(head, point(neck), rot, scale, on=name)
-    mask = [
-        (0, -0.165, 0.068, 0.088, 0.09, 0.056, WHITE_FUR),
-        (0, -0.1, 0.0, 0.11, 0.12, 0.05, WHITE_FUR),
-    ]
-    if calico:
-        fur = coat(TABBY, (
-            *((s * 0.075, -0.135, 0.145, 0.062, 0.07, 0.05, CREAM_FUR) for s in (-1, 1)),
-            (0.052, -0.11, 0.235, 0.042, 0.09, 0.055, GINGER),
-            (-0.115, -0.07, 0.08, 0.05, 0.07, 0.035, GINGER),
-            (0, 0.06, 0.28, 0.1, 0.11, 0.1, TABBY_DARK),
-            *((x, -0.09, 0.25, 0.0105, 0.11, 0.055, TABBY_DARK) for x in (-0.085, -0.047, -0.01, 0.022)),
-            (0.095, -0.08, 0.25, 0.011, 0.1, 0.045, TABBY_DARK),
-            *((s * 0.17, -0.05, z, 0.055, 0.08, 0.011, TABBY_DARK) for s in (-1, 1) for z in (0.145, 0.095)),
-            (0.012, -0.15, 0.115, 0.02, 0.05, 0.03, WHITE_FUR),
-            *mask,
-        ), 0.014)
-    else:
-        fur = coat(grey, (*mask, (0, -0.15, 0.13, 0.028, 0.08, 0.075, WHITE_FUR)), 0.008)
+    _cat_head(coat(fur, (*FACE, (0, -0.15, 0.13, 0.028, 0.08, 0.075, WHITE_FUR)), 0.008), fur, 0xF7A8BD)
+
+
+def luna(name, at, rot=0, on=None, scale=1):
+    """The calico, curled up as in Loan's photo of her on the chair."""
+    _cat_body(name, at, rot, "curl", on, scale, lambda tail: coat(TABBY, (
+        (-0.04, 0.12, 0.27, 0.22, 0.1, 0.1, TABBY_DARK),
+        *((x, 0.02, 0.2, 0.013, 0.15, 0.13, TABBY_DARK) for x in (-0.2, -0.145, -0.09, -0.035, 0.02, 0.075)),
+        (-0.17, -0.14, 0.14, 0.075, 0.07, 0.065, GINGER),
+        (-0.02, -0.12, 0.13, 0.06, 0.075, 0.05, GINGER),
+        (-0.27, 0.02, 0.1, 0.07, 0.09, 0.07, GINGER),
+        (0.06, 0.16, 0.14, 0.09, 0.08, 0.07, GINGER),
+        (0.17, 0.02, 0.17, 0.055, 0.11, 0.1, WHITE_FUR),
+        (0.27, -0.16, 0.03, 0.06, 0.06, 0.06, WHITE_FUR),
+        *bands(tail, 0.045, TABBY_DARK),
+        (*tail[-1], 0.1, 0.06, 0.06, TABBY_DARK),
+    ), 0.026))
+    # The head lies on its side on the front paws, the ears to the right.
+    thing(f"{name}-head", point((0.105, -0.085, 0.1)), rot, scale, on=name, tilt=(12, 40, 6))
+    _cat_head(coat(TABBY, (
+        *((s * 0.075, -0.135, 0.145, 0.062, 0.07, 0.05, CREAM_FUR) for s in (-1, 1)),
+        (0.052, -0.11, 0.235, 0.042, 0.09, 0.055, GINGER),
+        (-0.115, -0.07, 0.08, 0.05, 0.07, 0.035, GINGER),
+        (0, 0.06, 0.28, 0.1, 0.11, 0.1, TABBY_DARK),
+        *((x, -0.09, 0.25, 0.0105, 0.11, 0.055, TABBY_DARK) for x in (-0.085, -0.047, -0.01, 0.022)),
+        (0.095, -0.08, 0.25, 0.011, 0.1, 0.045, TABBY_DARK),
+        *((s * 0.17, -0.05, z, 0.055, 0.08, 0.011, TABBY_DARK) for s in (-1, 1) for z in (0.145, 0.095)),
+        (0.012, -0.15, 0.115, 0.02, 0.05, 0.03, WHITE_FUR),
+        *FACE,
+    ), 0.014), TABBY, 0xF3B3A6)
+
+
+FACE = (
+    (0, -0.165, 0.068, 0.088, 0.09, 0.056, WHITE_FUR),
+    (0, -0.1, 0.0, 0.11, 0.12, 0.05, WHITE_FUR),
+)
+
+
+def _cat_body(name, at, rot, pose, on, scale, paint):
+    thing(name, at, rot, scale, on=on, shapes=SHAPES[pose])
+    tail = curve(TAILS[pose], 5)
+    thick = [0.047 - 0.012 * i / len(tail) for i in range(len(tail))]
+    skin([*BODIES[pose], *((*p, r, r, r) for p, r in zip(tail, thick))], paint(tail), 3600)
+
+
+def _cat_head(fur, plain, inner):
     skin([
         (0, 0, 0.15, 0.162, 0.142, 0.132),
         *((s * 0.078, -0.045, 0.1, 0.09, 0.095, 0.08) for s in (-1, 1)),
@@ -364,20 +432,8 @@ def cat(name, at, rot=0, sit=False, on=None, head="head", scale=1, calico=False)
         (0, -0.105, 0.125, 0.036, 0.055, 0.045),
     ], fur, 2400)
     for s in (-1, 1):
-        ear(s, TABBY if calico else grey, 0xF3B3A6 if calico else 0xF7A8BD)
-        if calico:
-            # The dark rim, the iris, the pupil, then a straight lid over the top third.
-            for r, y, z, colour, size in (
-                (0.041, -0.121, 0.151, TABBY_DARK, (1.12, 0.5, 0.86)),
-                (0.0345, -0.1265, 0.15, 0x9CC76B, (1.12, 0.5, 0.86)),
-                (0.017, -0.1385, 0.15, INK, (0.72, 0.35, 1.35)),
-                (0.043, -0.1225, 0.182, TABBY_DARK, (1.14, 0.56, 0.42)),
-                (0.042, -0.1205, 0.1885, TABBY, (1.2, 0.6, 0.42)),
-            ):
-                ball(r, s * 0.074, y, z, colour, size, (0, s * -10, s * 16), 18)
-            ball(0.0052, s * 0.074 + 0.009, -0.1455, 0.158, lit(0xFFFFFF, 0.6), n=8)
-        else:
-            tube(arc(0.034, 200, 340, 9, lambda x, y, s=s: (s * 0.074 + x, -0.139 + abs(s * 0.074 + x) * 0.16 - 0.006, 0.163 + y)), 0.0078, INK, 6)
+        ear(s, plain, inner)
+        tube(arc(0.034, 200, 340, 9, lambda x, y, s=s: (s * 0.074 + x, -0.139 + abs(s * 0.074 + x) * 0.16 - 0.006, 0.163 + y)), 0.0078, INK, 6)
         tube([(s * 0.002, -0.171, 0.082), (s * 0.014, -0.17, 0.07), (s * 0.03, -0.166, 0.071)], 0.0042, 0x6B4A52, 6)
     ball(0.0155, 0, -0.168, 0.098, 0xF0948F, (1.35, 0.7, 0.85), n=14)
 

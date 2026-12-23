@@ -168,21 +168,27 @@ if "display" in objects:
         co = mesh.vertices[loop.vertex_index].co
         layer.data[loop.index].uv = (math.asin(co.x / radius) / half / 2 + 0.5, (co.z - low) / (high - low))
 
-def turns(name):
-    return name == "chair" or bool(kit.things[name]["on"]) and turns(kit.things[name]["on"])
+# Baked without the thing beside it that moves in the page: its shadow would stay behind.
+APART = (("rug", "chair"), ("luna", "luna-head"), ("luna-head", "luna"), ("cat", "head"), ("head", "cat"))
+
+
+def hangs(name, root):
+    carrier = kit.things[name]["on"]
+    return name == root or bool(carrier) and hangs(carrier, root)
 
 
 save("shell", bake(walls, "shell", ATLAS // 2))
 light = bake(standing, "things", ATLAS)
-if ROOM == "desk":
-    turning = [o for name, o in objects.items() if turns(name)]
-    # Loan turns with the chair: a shadow of the shoes would stay behind on the rug.
-    for item in turning:
-        item.hide_render = True
-    rug = bake([objects["rug"]], "rug", ATLAS, 0)
-    light = np.where(rug.max(2, keepdims=True) > 0, rug, light)
-    for item in turning:
-        item.hide_render = False
+for still, root in APART:
+    if still in objects and root in objects:
+        moving = [o for name, o in objects.items() if name != still and hangs(name, root)]
+        for item in moving:
+            item.hide_render = True
+        # Two pixels past the edge, and no further: the next island starts at three.
+        alone = bake([objects[still]], still, ATLAS, 2)
+        light = np.where(alone.max(2, keepdims=True) > 0, alone, light)
+        for item in moving:
+            item.hide_render = False
 save("things", light)
 for item in objects.values():
     item.hide_render = item not in walls
@@ -207,12 +213,21 @@ for name, item in objects.items():
     if carrier:
         pivots[name].parent = pivots[carrier]
         pivots[name].matrix_parent_inverse = pivots[carrier].matrix_world.inverted()
+    # After the bake: it joins copies of the objects, and that breaks their shapes.
+    thing = kit.things[name]
+    if thing["shapes"]:
+        item.shape_key_add(name="rest")
+    for shape, move in thing["shapes"].items():
+        key = item.shape_key_add(name=shape, from_mix=False)
+        for point in key.data:
+            point.co = Vector(move(*(point.co / thing["scale"]))) * thing["scale"]
 select([*objects.values(), *pivots.values()])
 bpy.ops.export_scene.gltf(
     filepath=f"{OUT}/{ROOM}.glb",
     export_format="GLB",
     use_selection=True,
     export_normals=False,
+    export_morph_normal=False,
     export_materials="NONE",
     export_yup=True,
 )
