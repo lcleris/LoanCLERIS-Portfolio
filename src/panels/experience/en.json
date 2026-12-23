@@ -1,0 +1,16 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "experience_title": "Experience",
+  "experience_vertuoza_sector": "Construction software",
+  "experience_vertuoza_text": "Front-end developer on management software for construction companies, with React, React Native and TypeScript.",
+  "experience_masana_sector": "E-health",
+  "experience_masana_text": "React Native developer on a home-care app: vital signs, teleconsultations and medication tracking, with less work for care teams.",
+  "experience_orano_sector": "Nuclear energy",
+  "experience_orano_text": "Three years of work-study building internal tools with the Factory U team. React and TypeScript became my daily tools here.",
+  "experience_candriam_sector": "Asset management",
+  "experience_candriam_text": "I built a Python tool that analyses transcripts by topic, meaning and statistics, then classified data in Bloomberg.",
+  "experience_cognacq_jay_sector": "Healthcare foundation",
+  "experience_cognacq_jay_text": "My first job in IT, after the kitchens: user support, managing the computers, security and a first taste of building software.",
+  "experience_tf1_sector": "Kitchen apprenticeship",
+  "experience_tf1_text": "Yes, really: I was an apprentice cook in the group's kitchens. I learned to be autonomous, and how much kitchen and front of house depend on each other."
+}

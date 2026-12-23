@@ -1,0 +1,12 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "contact_title": "Contact",
+  "contact_headline": "Un projet en tête\u00a0?",
+  "contact_lede": "Glissez pour copier mon email, puis racontez-moi.",
+  "contact_slide_label": "Glissez pour copier mon email",
+  "contact_copied": "copié",
+  "contact_copied_status": "Email copié\u00a0: {email}",
+  "contact_social_label": "Réseaux",
+  "contact_portrait_alt": "Loan Cleris souriant, en polo foncé",
+  "contact_seal_label": "Sceau hanko\u00a0: クレリス"
+}

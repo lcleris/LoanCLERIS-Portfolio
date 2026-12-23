@@ -1,0 +1,48 @@
+{
+  "$schema": "./node_modules/fallow/schema.json",
+  // `prototype/` is the review build of the design, not production code (AGENTS.md).
+  "ignorePatterns": ["prototype/**"],
+  "rules": {
+    "security-client-server-leak": "error",
+    "security-sink": "error",
+    "circular-dependencies": "error",
+    "duplicate-exports": "error",
+    // Every `fallow-ignore` comment carries a `-- reason`.
+    "require-suppression-reason": "error",
+    // The default `warn` passes the audit, so a change could add copy-paste and stay green.
+    "introduced-clone-group": "error",
+    "stale-suppressions": "error",
+    "dev-dependencies-in-production": "error",
+    "re-export-cycle": "error",
+    "package-cycle": "error",
+  },
+  "health": {
+    "maxCyclomatic": 15,
+    "maxCognitive": 15,
+    // No coverage data feeds fallow, so it counts every untested function at 0% coverage, and
+    // the default limit of 30 flags each one from a cyclomatic complexity of 5. 241 is one past
+    // the score at complexity 15 with no coverage, so `maxCyclomatic` always fires first.
+    // Lower it once real coverage feeds the audit.
+    "maxCrap": 241,
+    "crapRefactorBand": 0,
+    "maxUnitSize": 60,
+    "suggestInlineSuppression": true,
+  },
+  "duplicates": {
+    "mode": "mild",
+    "minOccurrences": 2,
+    "minLines": 10,
+    "skipLocal": true,
+  },
+  "audit": {
+    // A function already above a limit fails the audit when a change makes it more complex.
+    "worsened": "error",
+  },
+  // The code is vertical (AGENTS.md, "Where a file goes"). Each folder of `src/panels` is its
+  // own zone, and a panel imports no other panel. A file outside `src/panels` is in no zone, so
+  // every panel may import it.
+  "boundaries": {
+    "zones": [{ "name": "panels", "autoDiscover": ["src/panels"] }],
+    "rules": [{ "from": "panels", "allow": [] }],
+  },
+}

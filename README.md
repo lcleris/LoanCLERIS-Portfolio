@@ -1,29 +1,24 @@
- # Loan CLERIS | Portfolio
+# Loan Cleris | Portfolio
 
-## Installation 
-- docker v2
+The portfolio of Loan Cleris, front-end engineer. `PRODUCT.md` says who it is for, `DESIGN.md` holds the design system, and `AGENTS.md` holds the rules for working in the repository.
+
+## Install
+
+```sh
+bun install
 ```
-docker compose up -d 
+
+## Run
+
+```sh
+bun run dev       # the dev server
+bun run build     # static HTML in dist/client
+bun run check     # format, lint and type check, test, fallow, build
+bun run doctor    # React Doctor
 ```
-- local
-```
-yarn dev
-``` 
 
-## About me 
-I'm a fullstack web developper, graduated at l'[ESGI](https://www.esgi.fr/). 
-I decided to do my new Portfolio in [Next.js](https://nextjs.org/) because it's a fast Framework with Static content for SEO. I can also change my content from the intergrated API by creating a admin panel to handle images and text content. 
+## Stack
 
-## Packages used
+TanStack Start and TanStack Router on React 19, Tailwind 4 on the tokens of `styles/tokens.css`, Paraglide for English at `/` and French at `/fr`, built with Vite and bun. Lint is oxlint with the ultracite and React Doctor rules, format is oxfmt, and fallow finds dead code and imports from one panel into another.
 
-- [Tailwindcss](https://tailwindcss.com/)
-- [Tailwind Scrollbar](https://www.npmjs.com/package/tailwind-scrollbar)
-- [Framer-motion](https://www.npmjs.com/package/framer-motion)
-- [TypeWriter](https://www.npmjs.com/package/react-simple-typewriter)
-- [React Social Icons](https://www.npmjs.com/package/react-social-icons)
-- [React Icons](https://react-icons.github.io/react-icons)
-- [I18n](https://www.i18next.com/)
-
-## Preview my website 
-
-[Loan CLERIS | Portfolio](https://loan-cleris.com)
+`prototype/index.html` is the review build of the design. Open it in a browser.

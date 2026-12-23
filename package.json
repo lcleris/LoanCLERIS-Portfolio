@@ -1,41 +1,55 @@
 {
   "name": "loancleris",
+  "version": "0.1.0",
+  "private": true,
   "author": {
     "name": "loancleris",
     "email": "contact@loan-cleris.com",
     "url": "https://loan-cleris.com"
   },
-  "version": "0.1.0",
-  "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "next dev -p 8080",
-    "build": "next build",
-    "start": "next start",
-    "lint": "next lint"
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "bun run gen && oxlint check .",
+    "fmt": "oxfmt .",
+    "fmt:check": "oxfmt . --check",
+    "fallow": "fallow",
+    "fallow:audit": "fallow audit --base origin/main",
+    "doctor": "bun x react-doctor@0.9.23 --no-telemetry --no-supply-chain",
+    "check": "bun run fmt:check && bun run lint && bun run test && bun run fallow && bun run build",
+    "gen": "paraglide-js compile --strategy url baseLocale --silent",
+    "test": "bun test"
   },
   "dependencies": {
-    "@heroicons/react": "^2.0.11",
-    "framer-motion": "^7.3.6",
-    "i18next": "^21.9.2",
-    "next": "^16.0.8",
-    "react": "18.2.0",
-    "react-dom": "18.2.0",
-    "react-i18next": "^11.18.6",
-    "react-icons": "^4.4.0",
-    "react-simple-typewriter": "^4.0.2",
-    "react-social-icons": "^5.14.0",
-    "tailwind-scrollbar": "^2.0.1"
+    "@tanstack/react-router": "^1.171.0",
+    "@tanstack/react-start": "^1.170.1",
+    "@ui-sdk/react": "0.1.0-beta.26",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "0.188.0"
   },
   "devDependencies": {
-    "@types/node": "18.7.18",
-    "@types/react": "18.0.21",
-    "@types/react-dom": "18.0.6",
-    "@types/react-vertical-timeline-component": "^3.3.3",
-    "autoprefixer": "^10.4.12",
-    "eslint": "8.23.1",
-    "eslint-config-next": "12.3.1",
-    "postcss": "^8.4.16",
-    "tailwindcss": "^3.1.8",
-    "typescript": "^5.9.3"
-  }
+    "@inlang/paraglide-js": "^3.5.1",
+    "@inlang/plugin-message-format": "^4.6.4",
+    "@interfere/landmines": "0.4.0",
+    "@shadcn/lint": "~0.2.5",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/bun": "^1.4.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "0.188.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "fallow": "~3.58.0",
+    "oxc-transform-react": "~0.156.0",
+    "oxfmt": "~0.83.0",
+    "oxlint": "~1.98.0",
+    "oxlint-plugin-react-doctor": "^0.9.23",
+    "tailwindcss": "^4.3.5",
+    "tsrs": "7.1.0-rc.4",
+    "ultracite": "8.3.2",
+    "vite": "^8.4.4"
+  },
+  "packageManager": "bun@1.4.5"
 }

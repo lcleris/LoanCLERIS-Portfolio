@@ -1,0 +1,428 @@
+/* Tailwind on the design tokens. tokens.css stays the single source: this file writes one value,
+   the `wide` breakpoint, and otherwise only tells Tailwind which tokens exist, so `bg-card` or
+   `text-display` are classes and `bg-red-500` is not. Usage of every token is in DESIGN.md. */
+
+@import "tailwindcss";
+@import "./tokens.css";
+
+/* Tailwind's own palette, type scale, radii, shadows, easings and breakpoints are not part of the
+   design system. */
+@theme {
+  --color-*: initial;
+  --font-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --ease-*: initial;
+  --breakpoint-*: initial;
+  /* The one literal of this file: a media query cannot read a CSS variable. It gives `wide:`
+     (821px and up) and `max-wide:` (820px and below). */
+  --breakpoint-wide: 821px;
+}
+
+/* `reference`: Tailwind learns the names and emits no variable of its own, so the only
+   declaration of a token is the one in tokens.css. */
+@theme inline reference {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-faint: var(--faint);
+  --color-border: var(--border);
+  --color-fill: var(--fill);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-brand: var(--brand);
+  --color-sakura: var(--sakura);
+  --color-sakura-foreground: var(--sakura-foreground);
+  --color-hanko: var(--hanko);
+  --color-glow: var(--glow);
+  --color-branch: var(--branch);
+  --color-sweep-1: var(--sweep-1);
+  --color-sweep-2: var(--sweep-2);
+  --color-sweep-3: var(--sweep-3);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-jp: var(--font-jp);
+
+  --tracking-kana: var(--tracking-kana);
+  --tracking-ja-label: var(--tracking-ja-label);
+
+  --text-display: var(--text-display);
+  --text-display--line-height: var(--text-display--line-height);
+  --text-display--letter-spacing: var(--text-display--letter-spacing);
+  --text-display--font-weight: var(--text-display--font-weight);
+  --text-headline: var(--text-headline);
+  --text-headline--line-height: var(--text-headline--line-height);
+  --text-headline--letter-spacing: var(--text-headline--letter-spacing);
+  --text-headline--font-weight: var(--text-headline--font-weight);
+  --text-title: var(--text-title);
+  --text-title--line-height: var(--text-title--line-height);
+  --text-title--letter-spacing: var(--text-title--letter-spacing);
+  --text-title--font-weight: var(--text-title--font-weight);
+  --text-lead: var(--text-lead);
+  --text-lead--line-height: var(--text-lead--line-height);
+  --text-body: var(--text-body);
+  --text-body--line-height: var(--text-body--line-height);
+  --text-small: var(--text-small);
+  --text-small--line-height: var(--text-small--line-height);
+  --text-label: var(--text-label);
+  --text-label--line-height: var(--text-label--line-height);
+  --text-label--letter-spacing: var(--text-label--letter-spacing);
+  --text-label--font-weight: var(--text-label--font-weight);
+
+  --radius-sm: var(--radius-sm);
+  --radius-full: var(--radius-full);
+
+  --ease-out: var(--ease-out);
+  --ease-out-quad: var(--ease-out-quad);
+  --ease-in-out: var(--ease-in-out);
+
+  /* DESIGN.md, "Motion": a colour or opacity state change is `ease` over `--duration-fast`, so
+     a bare `transition-colors` or `transition-opacity` already follows the rule. */
+  --default-transition-duration: var(--duration-fast);
+  --default-transition-timing-function: ease;
+}
+
+@layer base {
+  html {
+    scrollbar-color: var(--faint) var(--background);
+  }
+  body {
+    position: relative;
+    isolation: isolate;
+    overflow-x: clip;
+    background: var(--background);
+    color: var(--foreground);
+    font: 400 var(--text-body) / var(--text-body--line-height) var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: var(--sakura);
+    color: var(--sakura-foreground);
+  }
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 4px;
+  }
+  [lang="ja"] {
+    font-family: var(--font-jp);
+  }
+}
+
+@utility bleed {
+  width: 100%;
+  padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+}
+
+@utility rooms-canvas {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 0;
+  width: 100%;
+  height: 100lvh;
+  pointer-events: none;
+  [data-flat] & {
+    display: none;
+  }
+  @media (width < theme(--breakpoint-wide)) {
+    /* `--covered`, from src/rooms/stage.ts, goes to 1 while a poster is off the wall. */
+    mask-image: linear-gradient(
+      black calc(46% + 54% * var(--covered, 0)),
+      transparent calc(68% + 54% * var(--covered, 0))
+    );
+  }
+}
+@utility stop {
+  position: relative;
+  z-index: 1;
+  min-height: calc(var(--panel-h) * var(--stop-run, 1.9));
+  [data-flat] & {
+    min-height: 0;
+  }
+  @media (prefers-reduced-motion: reduce), (scripting: none) {
+    min-height: 0;
+  }
+}
+/* One swipe is one stop. The area is as tall as the text (`--rest`, from src/rooms/page.ts), so
+   a text taller than the window still scrolls. src/rooms/snap.ts sets `data-snap`. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-snap] {
+    scroll-snap-type: y mandatory;
+  }
+  [data-snap] [data-stop]::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--rest);
+    pointer-events: none;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+}
+@utility stop-short {
+  --stop-run: 1.5;
+}
+@utility stop-last {
+  position: relative;
+  z-index: 1;
+}
+@utility stop-copy {
+  display: grid;
+  align-content: end;
+  min-height: var(--panel-h);
+  padding-block: calc(var(--spacing) * 20) calc(var(--spacing) * 8);
+  padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+  section:has(> .timeline) & {
+    padding-bottom: calc(var(--spacing) * 20);
+  }
+  /* src/rooms/page.ts lowers `top` when the text is taller than the window. */
+  position: sticky;
+  top: 0;
+  @media (width >= theme(--breakpoint-wide)) {
+    align-content: center;
+  }
+  /* A laptop window: the intro and its buttons fit in 625px without a scroll. */
+  @media (width >= theme(--breakpoint-wide)) and (height < 45rem) {
+    padding-block: calc(var(--spacing) * 16) calc(var(--spacing) * 3);
+  }
+}
+@utility stop-column {
+  @media (width >= theme(--breakpoint-wide)) {
+    max-width: min(34vw, 34rem);
+  }
+  /* Two selectors, to win over the `gap` classes of stop.tsx. */
+  @media (width >= theme(--breakpoint-wide)) and (height < 45rem) {
+    [data-copy] > & {
+      gap: calc(var(--spacing) * 2);
+    }
+  }
+}
+/* A clear button over each poster of the scene. src/rooms/posters.ts shows and places them. */
+@utility poster-wall {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  visibility: hidden;
+  pointer-events: none;
+}
+@utility poster {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: calc(var(--spacing) * -3) calc(var(--spacing) * -0.5);
+  }
+  /* Two rings: the wall is pink, and one ring of `--brand` does not show on it. */
+  &:focus-visible {
+    outline-color: var(--sakura);
+    box-shadow: 0 0 0 4px var(--sakura-foreground);
+  }
+}
+@utility timeline {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: end;
+  overflow: clip;
+  pointer-events: none;
+  > ol {
+    position: sticky;
+    bottom: 0;
+    height: calc(var(--spacing) * 17);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--background);
+    outline: calc(var(--spacing) * 3) solid var(--background);
+    pointer-events: auto;
+  }
+}
+
+/* Slide to copy (DESIGN.md, "Components"). The timings, the gradient stops and the distances
+   below come from the prototype and have no token (GAPS.md). */
+
+/* The track closes into a ring around the thumb at its end. 16 is the height of the control,
+   `h-16` in slide-to-copy.tsx. */
+@utility slide-track {
+  clip-path: inset(0 0 0 0 round var(--radius-full));
+  transition: clip-path var(--duration-move) var(--ease-in-out);
+  &[data-ring] {
+    clip-path: inset(
+      0 0 0 calc(100% - var(--spacing) * 16) round var(--radius-full)
+    );
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+@utility slide-shimmer {
+  color: transparent;
+  background: linear-gradient(
+      100deg,
+      var(--muted-foreground) 42%,
+      var(--foreground) 50%,
+      var(--muted-foreground) 58%
+    )
+    100% 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: slide-shimmer 2.6s linear infinite;
+  @media (prefers-reduced-motion: reduce) {
+    color: var(--muted-foreground);
+    background: none;
+    animation: none;
+  }
+}
+@keyframes slide-shimmer {
+  to {
+    background-position: -50% 0;
+  }
+}
+
+@utility slide-spin {
+  animation: slide-spin 0.6s linear infinite;
+}
+@keyframes slide-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@utility slide-swell {
+  animation: slide-swell 400ms var(--ease-out);
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@keyframes slide-swell {
+  35% {
+    scale: 1.12;
+  }
+}
+
+/* The chevron points the way every few seconds, until the control is first touched. */
+@utility slide-nudge {
+  animation: slide-nudge 3.4s var(--ease-in-out) 1.5s infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@keyframes slide-nudge {
+  0%,
+  72%,
+  100% {
+    translate: 0;
+  }
+  84% {
+    translate: 5px;
+  }
+}
+
+@utility enter-load {
+  animation: enter-rise var(--duration-enter) var(--ease-out) backwards;
+  &.delay-100 {
+    animation-delay: 100ms;
+  }
+  &.delay-200 {
+    animation-delay: 200ms;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    animation-name: enter-fade;
+    animation-duration: 400ms;
+  }
+}
+@keyframes enter-rise {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--spacing) * 3);
+  }
+}
+@keyframes enter-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Fixed chrome (DESIGN.md, "Layout"): the top bar, the pager and the Sweep. */
+
+/* `light:` holds where the light blocks of tokens.css hold: the OS asks for light and no theme
+   is forced, or the theme toggle forced light. The page is prerendered and no server knows the
+   theme, so what differs between the themes is picked here, never in React state. */
+@custom-variant light {
+  @media (prefers-color-scheme: light) {
+    &:where(:root:not([data-theme="dark"]) *) {
+      @slot;
+    }
+  }
+  &:where(:root[data-theme="light"] *) {
+    @slot;
+  }
+}
+
+@utility bar-top {
+  top: env(safe-area-inset-top, 0px);
+}
+
+@utility pager-edge {
+  right: max(var(--spacing), env(safe-area-inset-right, 0px));
+}
+
+/* A dot is a bar clipped to its middle. The dot of the panel in view shows the whole bar. */
+@utility pager-dot {
+  clip-path: inset(calc(var(--spacing) * 2) 0 round var(--radius-full));
+  transition:
+    clip-path var(--duration-move) var(--ease-in-out),
+    background-color var(--duration-fast) ease;
+  [aria-current] > & {
+    background-color: var(--sakura);
+    clip-path: inset(0 round var(--radius-full));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: background-color var(--duration-fast) ease;
+  }
+}
+
+/* One disc of the Sweep (DESIGN.md, "Motion", "Sweep"). src/sweep/sweep.ts sets its place, its
+   size and its delay. A disc of any size: 50%, not the pill radius. It grows from the origin
+   point, which is the one entrance that starts from nothing. */
+@utility sweep-disc {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform;
+  animation: sweep-grow var(--duration-sweep) var(--ease-in-out) both;
+}
+@keyframes sweep-grow {
+  from {
+    transform: scale(0);
+  }
+}
+
+/* Changing language loads the other prerendered page. The lens slides from one page to the
+   next, and the two labels sit above it while it moves. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+@utility lang-lens {
+  view-transition-name: lang-lens;
+}
+@utility lang-en {
+  view-transition-name: lang-en;
+}
+@utility lang-fr {
+  view-transition-name: lang-fr;
+}
+::view-transition-group(lang-lens) {
+  animation-duration: var(--duration-move);
+  animation-timing-function: var(--ease-in-out);
+}

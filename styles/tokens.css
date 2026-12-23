@@ -25,7 +25,6 @@
   --sweep-1: #FFE3EA;
   --sweep-2: #FFC2D1;
   --sweep-3: #FF9FB8;
-  --grain-opacity: .06;
 
   /* type */
   --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -54,12 +53,15 @@
   --text-label--line-height: 1.4;
   --text-label--letter-spacing: .06em;
   --text-label--font-weight: 500;
+  --tracking-kana: .32em;
+  --tracking-ja-label: .08em;
 
   /* layout */
   --spacing: .25rem;
   --container: 76rem;
   --gutter: clamp(20px, 5vw, 56px);
   --panel-h: 100svh;
+  --display-offset: -.05em;
 
   /* shape */
   --radius-sm: 4px;
@@ -93,7 +95,6 @@
     --hanko: #D13438;
     --glow: rgba(255, 143, 171, .3);
     --branch: #33262D;
-    --grain-opacity: .04;
   }
 }
 :root[data-theme="light"] {
@@ -111,5 +112,4 @@
   --hanko: #D13438;
   --glow: rgba(255, 143, 171, .3);
   --branch: #33262D;
-  --grain-opacity: .04;
 }

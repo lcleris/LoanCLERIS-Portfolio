@@ -1,0 +1,9 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "stack_title": "Stack",
+  "stack_words_before": "La plupart du temps : ",
+  "stack_words_mark": "React, React Native et TypeScript",
+  "stack_words_after": ", avec TanStack et Tailwind CSS.",
+  "stack_also_label": "Aussi dans la boîte à outils",
+  "stack_learning_label": "En apprentissage"
+}

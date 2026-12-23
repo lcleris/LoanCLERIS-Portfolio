@@ -1,0 +1,10 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "intro_lede": "Front-end engineer with a full-stack culture, currently at Vertuoza in Belgium. Three years in professional kitchens came first, and the discipline stayed.",
+  "intro_go": "See my journey",
+  "intro_quiet": "Get in touch",
+  "intro_wall": "On the wall",
+  "intro_poster": "Poster: {name}, {year}",
+  "intro_series_1": "BMW 1 Series",
+  "intro_series_4": "BMW 4 Series"
+}

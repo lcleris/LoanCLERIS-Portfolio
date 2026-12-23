@@ -80,7 +80,7 @@ Status of this file (2026-12-17): the colours, type, motion and components marke
 
 ## Quick rules
 
-- Token source: `styles/tokens.css`. Read values with `var(--token)`.
+- Token source: `styles/tokens.css`. In React code a token is a Tailwind class (`bg-card`, `text-display`, `rounded-sm`); `styles/app.css` lists the tokens Tailwind may use. In CSS, read values with `var(--token)`.
 - Never write hex, `rgb()`, `hsl()` or `oklch()` outside `styles/tokens.css`. The one exception is listed under "Warnings agents need".
 - Match on usage, never on the nearest number. A design value of `#A9A9B1` maps to the token whose usage fits, even when another token has that exact value.
 - When no token or component fits the usage, stop and add a line to `GAPS.md` (see `AGENTS.md`). Never write a literal, never build a substitute.
@@ -88,7 +88,7 @@ Status of this file (2026-12-17): the colours, type, motion and components marke
 
 ## Overview
 
-Yozakura: cherry blossoms viewed at night. A dark gray ground, large quiet type, and one blossom pink. The page is built like a set of framed objects, with its structure left visible: container rails, hatched separators, hard 4px corners, a fine grain on the ground. Colour and softness are spent in few places, on purpose: the blossom pink as whole fields, the round "liquid" shape on the two controls that move like liquid.
+Yozakura: cherry blossoms viewed at night. A dark gray ground, large quiet type, and one blossom pink. The page is built like a set of framed objects, with its structure left visible: container rails, hatched separators, hard 4px corners. Colour and softness are spent in few places, on purpose: the blossom pink as whole fields, the round "liquid" shape on the two controls that move like liquid.
 
 What the visitor meets are real things from Loan's life: the hanko seal, the engraved chopsticks, photos of the places worked and studied in. Decoration that could sit on anyone's site is refused.
 
@@ -134,6 +134,8 @@ Three families: Geist for everything in Latin script, Geist Mono for labels and 
 | `--text-body` | `1rem` / `1.6` | Running text, links, buttons. |
 | `--text-small` | `.875rem` / `1.5` | Captions, chips, the footer. |
 | `--text-label` | `.75rem` / `1.4` / `.06em` / 500, Geist Mono | Eyebrows, section numbers, years. Years use `font-variant-numeric: tabular-nums`. |
+| `--tracking-kana` | tracking `.32em` | The name in katakana above the name in the hero. Once per page. |
+| `--tracking-ja-label` | tracking `.08em` | The two-character Japanese label of an eyebrow. |
 
 - Body text is at most 34rem wide.
 - `--font-jp` is set only on elements with `lang="ja"`. Japanese is used for the name in katakana, the seal, and one two-character label per panel eyebrow. No Japanese heading, no decorative kanji at display size.
@@ -141,14 +143,15 @@ Three families: Geist for everything in Latin script, Geist Mono for labels and 
 
 ## Layout
 
-- The page is five panels: intro, experience, background, stack, contact. Each panel is `min-height: var(--panel-h)` with `scroll-snap-align: start`, content vertically centred, padding `5.5rem` top and `3.5rem` bottom.
-- Scroll snap is native CSS on `<html>`: `y mandatory` when the viewport is at least 821px wide and 681px tall, `y proximity` otherwise. No scroll library, no scroll listener that moves the page.
+- The page is five panels: intro, experience, background, stack, contact. Each panel is `min-height: var(--panel-h)`, content vertically centred, padding `5.5rem` top and `3.5rem` bottom.
+- Scroll snap: one gesture is one stop, at every window size. A finger is snapped by native CSS: `y mandatory` on `<html>`, and each stop has `scroll-snap-align: start` and `scroll-snap-stop: always`. A wheel or a trackpad is moved by `src/rooms/snap.ts`, because the browser takes one notch of a wheel back to where it came from. A text taller than the window scrolls to its end before the next stop. Under reduced motion nothing snaps. No scroll library, and no other wheel or scroll listener that moves the page.
 - Content sits in a container `var(--container)` wide with side padding `max(var(--gutter), env(safe-area-inset-left))` and the same on the right.
 - Spacing uses multiples of `var(--spacing)` (4px): 1, 2, 3, 4, 6, 8, 12, 16, 24. Fluid gaps between columns use `clamp()` with both ends on that scale.
-- One breakpoint: 820px. From 821px a panel may use two columns; at 820px and below every panel is one column.
+- One breakpoint: `--breakpoint-wide` (821px). The class variants are `wide:` from 821px and `max-wide:` at 820px and below. From `wide` a panel may use two columns; below it every panel is one column. In a `.css` file, write `@media (width >= theme(--breakpoint-wide))`.
+- `--display-offset` (`-.05em`) is the left margin of the name in the hero, so the stem of the L sits on the container edge. No other use.
 - Every panel is checked at 360px, 390px, 820px and 1280px wide. No horizontal scroll at 360px. Interactive targets are at least 44px by 44px.
 - Fixed chrome: a top bar (seal logo left; language toggle and theme toggle right) and a pager of five dots on the right edge. Nothing else is fixed.
-- Rails (built in `prototype/`, not reviewed): the left and right edges of the container carry a 1px `--border` line running the full height of the page, from 821px wide.
+- Rails (built in `prototype/`, not reviewed): the left and right edges of the container carry a 1px `--border` line running the full height of the page, from `wide`.
 - Hatch (built in `prototype/`, not reviewed): when two blocks stack inside a panel, the gap between them is a strip 12px high filled with `repeating-linear-gradient(135deg, var(--border) 0 1px, transparent 1px 6px)`.
 - Photo backdrop (built in `prototype/`, not reviewed): the experience and background panels show a photo of the selected company or school behind their content. The photo covers the panel, sits under the text, and dissolves into `--background` towards the bottom, with the blur increasing towards the bottom edge. Opacity, blur radius and fade height are proposals; see `GAPS.md`.
 
@@ -156,7 +159,7 @@ Three families: Geist for everything in Latin script, Geist Mono for labels and 
 
 Flat. No `box-shadow` for elevation anywhere. Depth comes from tone (`--card` on `--background`), from a 1px `--border` outline, and from layering (a photo behind text, the branch behind the showpiece). The single soft light on the page is `--glow` behind the hero showpiece.
 
-The ground carries a fine monochrome grain at `--grain-opacity` (built in `prototype/`, not reviewed).
+The ground is flat: no grain and no noise (Loan, 2026-12-23).
 
 ## Shapes
 
@@ -197,7 +200,7 @@ Status: `prototype` exists in `prototype/`, a build made for review, and not yet
 | --- | --- | --- | --- |
 | Panel | layout | prototype | One of the five snapping sections. Holds one eyebrow and at most one headline. |
 | Eyebrow | text | prototype | Opens panels two to five: section number, two-character Japanese label, section name, then a rule to the container edge. |
-| Hanko | brand | prototype | The seal reading クレリス. Logo in the top bar (links to the top) and stamp on the portrait. Colour `--hanko`. No other use. |
+| Hanko | brand | prototype | The seal reading クレリス. Logo in the top bar (links to the top), stamp on the portrait, and icon of the browser tab (`public/favicon.svg`, with a `.ico` copy). Colour `--hanko`. No other use. |
 | Moon portrait | media | prototype | Loan's photo cropped to a circle, with the Hanko stamp overlapping its edge. Once per page. |
 | Language toggle | control | prototype | EN and FR, two segments with a lens that slides to the active one. In the top bar. |
 | Theme toggle | control | prototype | Switches dark and light from the top bar. The change is carried by the Sweep, starting at the toggle. Not reviewed by Loan. |
@@ -213,7 +216,7 @@ Status: `prototype` exists in `prototype/`, a build made for review, and not yet
 | Photo backdrop | media | prototype | See Layout. Needed by the experience and background panels. Not reviewed by Loan. |
 | Sakura branch | illustration | prototype | The blossom branch drawn on a canvas from a fixed seed, top right of the hero. Once per page. |
 | Petals | illustration | prototype | Between 9 and 22 petals falling across the page, on one fixed canvas behind the content. |
-| Sushi board | showpiece | prototype | The 3D board with the engraved chopsticks. Loan wants the sushi kept as the link to the cooking past, placed on the desk of the Desk scene. |
+| Sushi board | showpiece | prototype | The 3D board with the engraved chopsticks. Loan wants the sushi kept as the link to the cooking past, placed on the desk of the Desk scene. Not ported to the site: Loan refused it as the hero showpiece (2026-12-20). |
 | Desk scene | showpiece | missing | The hero centrepiece Loan asked for: Loan at the desk in 3D. How the model is made is not decided. |
 | Menu button | control | prototype | A 4px-cornered outlined button with a number label and a name; used under the showpiece as its keyboard-reachable twin. |
 
@@ -221,7 +224,7 @@ Status: `prototype` exists in `prototype/`, a build made for review, and not yet
 
 Do:
 
-- Show real things: the seal, the chopsticks, photos of real places, real copy from `i18n/`.
+- Show real things: the seal, the chopsticks, photos of real places, real copy (`GAPS.md`, "Content", says where it lives).
 - Leave structure visible: rails, rules, hatch, numbered eyebrows.
 - Spend pink as a field or as one phrase per panel.
 - Keep one filled action per panel; everything else is a text link.
@@ -230,7 +233,7 @@ Do:
 Don't:
 
 - No glass: no `backdrop-filter` on surfaces, no translucent frosted cards.
-- No gradient text, no neon or coloured `box-shadow`, no glow apart from the single `--glow`.
+- No gradient text, no neon or coloured `box-shadow`, no glow apart from the single `--glow`. One exception, inside the 3D scene: the logos of the companies are neon signs on the walls of their rooms (`src/rooms/signs.ts`). The page around the scene has none.
 - No pill-shaped cards, no rounded-square icon tiles, no grid of identical feature cards.
 - No skill percentages or progress bars, no typewriter effect, no star ratings.
 - No emoji as icons, no stock illustration, no invented testimonial, client or project.
@@ -240,9 +243,11 @@ Don't:
 
 ## Warnings agents need
 
-- The code under `components/`, `pages/` and `styles/globals.css` is the old site. It holds 26 hex literals and 23 raw Tailwind palette classes (`design-system-audit.md`). Copy nothing from it.
+- Tailwind's own palette, type scale, radii, shadows, easings and breakpoints are removed in `styles/app.css`. A class such as `bg-red-500`, `rounded-lg` or `md:flex` does not exist, and the lint fails it.
+- `--breakpoint-wide` is the one token whose value is written in `styles/app.css` and not in `styles/tokens.css`: a media query cannot read a CSS variable, so Tailwind needs the literal.
 - WebGL cannot read CSS custom properties. A three.js scene file may hold literal colours for its materials, in that file only. Colours shared with the page (the blossom pink, the menu dots that match the pieces) are read once from `getComputedStyle(document.documentElement)`, never retyped.
+- The `light:` class variant holds exactly where the light values of `styles/tokens.css` hold. Use it for what differs between the themes, such as the icon of the Theme toggle. The pages are prerendered, so React cannot know the theme when the HTML is written.
 - `--sakura` and `--brand` hold the same value in the dark theme and different values in the light theme. Choose by usage: `--sakura` fills a surface, `--brand` colours text and thin marks.
 - `--faint` fails contrast for reading text in both themes. A date, a label or a link in `--faint` is a defect; use `--muted-foreground`.
 - The two light-theme blocks in `styles/tokens.css` hold the same values twice. A change to one is made to both in the same edit.
-- Rails, hatch, grain, the 4px frame radius and the Photo backdrop have not been seen by Loan in a build. Do not treat them as settled when Loan's feedback contradicts them.
+- Rails, hatch, the 4px frame radius and the Photo backdrop have not been seen by Loan in a build. Do not treat them as settled when Loan's feedback contradicts them.
