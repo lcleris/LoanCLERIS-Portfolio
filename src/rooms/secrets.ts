@@ -1,5 +1,6 @@
 import type { Act } from "./act"
 import type { CatModels } from "./cat-models"
+import type { Drawer } from "./drawers"
 import type { View } from "./overlay"
 import type { Room } from "./room"
 import type { Color, Object3D, PerspectiveCamera, WebGLRenderer } from "three"
@@ -8,6 +9,7 @@ import { isKeyboardClick } from "../keyboard-click/keyboard-click"
 import { createPlayer } from "./act"
 import { loadCats } from "./cat-models"
 import { createCats } from "./cats"
+import { createDrawers, frontOf } from "./drawers"
 import { createDrive } from "./drive"
 import { seg } from "./journey"
 import { cornersOf, layOver } from "./overlay"
@@ -19,9 +21,15 @@ export interface Desk {
   room: Room
 }
 
-type Secret = "bowl" | "loan"
+type Secret = "bowl" | "loan" | Drawer
 
-const PLACES: Record<Secret, string> = { bowl: "bowl", loan: "chair" }
+const PLACES: Record<Secret, string> = {
+  bowl: "bowl",
+  "drawer-1": "drawer-1",
+  "drawer-2": "drawer-2",
+  "drawer-3": "drawer-3",
+  loan: "chair",
+}
 
 const isSecret = (name?: string): name is Secret =>
   name !== undefined && name in PLACES
@@ -44,7 +52,7 @@ export const createSecrets = (renderer: WebGLRenderer, redraw: () => void) => {
   ].flatMap((button) => {
     const { secret } = button.dataset
 
-    return isSecret(secret) ? [{ button, secret }] : []
+    return isSecret(secret) ? [{ button, label: button.ariaLabel, secret }] : []
   })
 
   const listening = new AbortController()
@@ -67,6 +75,8 @@ export const createSecrets = (renderer: WebGLRenderer, redraw: () => void) => {
 
     return part
   }
+
+  const drawers = createDrawers(partOf)
 
   const fetchCats = async () => {
     models ??= loadCats(renderer)
@@ -97,6 +107,17 @@ export const createSecrets = (renderer: WebGLRenderer, redraw: () => void) => {
     }
 
     talk.hush(instant)
+
+    if (secret !== "bowl") {
+      if (player.playing()?.recall) {
+        player.cut(performance.now(), true)
+      } else if (present) {
+        player.play(drawers.open(secret), performance.now(), instant)
+      }
+
+      return
+    }
+
     await furnish()
 
     if (present && meal) {
@@ -123,6 +144,21 @@ export const createSecrets = (renderer: WebGLRenderer, redraw: () => void) => {
     )
   }
 
+  let recalling = false
+
+  const showTarget = (active: boolean) => {
+    if (active === recalling) {
+      return
+    }
+
+    recalling = active
+
+    for (const { button, label, secret } of buttons) {
+      button.hidden = active && secret !== "drawer-1"
+      button.ariaLabel = active ? (button.dataset.recall ?? label) : label
+    }
+  }
+
   addEventListener(
     "click",
     (event: MouseEvent) => {
@@ -135,7 +171,7 @@ export const createSecrets = (renderer: WebGLRenderer, redraw: () => void) => {
     "keydown",
     ({ key }: KeyboardEvent) => {
       if (key === "Escape") {
-        player.cut(performance.now())
+        player.cut(performance.now(), true)
         talk.hush(true)
       }
     },
@@ -150,6 +186,7 @@ export const createSecrets = (renderer: WebGLRenderer, redraw: () => void) => {
     },
     furnish: (desk: Room) => {
       room = desk
+      room.group.add(drawers.group)
       drive = createDrive(desk)
     },
     mood: (here: number) => player.mood(here),
@@ -160,11 +197,22 @@ export const createSecrets = (renderer: WebGLRenderer, redraw: () => void) => {
 
       camera.updateMatrixWorld()
 
+      const target = player.playing()?.recall?.target
+
       for (const { button, secret } of buttons) {
-        const item = room.part(PLACES[secret])
+        if (target && secret !== "drawer-1") {
+          continue
+        }
+
+        const item = target ?? room.part(PLACES[secret])
 
         if (item) {
-          layOver(button, cornersOf(item), camera, view)
+          const points =
+            !target && secret.startsWith("drawer-")
+              ? frontOf(item, camera, view)
+              : cornersOf(item)
+
+          layOver(button, points, camera, view)
         }
       }
 
@@ -187,6 +235,7 @@ export const createSecrets = (renderer: WebGLRenderer, redraw: () => void) => {
       }
 
       player.step(now, still)
+      showTarget(!!player.playing()?.recall)
 
       const free = room !== undefined && atDesk && !covered && !player.playing()
 
@@ -195,11 +244,14 @@ export const createSecrets = (renderer: WebGLRenderer, redraw: () => void) => {
       }
 
       if (layer) {
-        layer.style.visibility = free ? "visible" : "hidden"
+        layer.style.visibility = free || recalling ? "visible" : "hidden"
       }
     },
     stop: () => {
       listening.abort()
+      player.stop()
+      showTarget(false)
+      drawers.stop()
       talk.hush(true)
 
       if (layer) {

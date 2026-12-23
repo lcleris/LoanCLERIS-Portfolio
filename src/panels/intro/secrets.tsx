@@ -3,6 +3,9 @@ import { m } from "../../paraglide/messages.js"
 const SECRETS = [
   { name: () => m.intro_hello(), secret: "loan" },
   { name: () => m.intro_bowl(), secret: "bowl" },
+  { name: () => m.intro_top(), secret: "drawer-1" },
+  { name: () => m.intro_middle(), secret: "drawer-2" },
+  { name: () => m.intro_bottom(), secret: "drawer-3" },
 ] as const
 
 const HINTS = [() => m.intro_hint_look(), () => m.intro_hint_cats()] as const
@@ -18,6 +21,7 @@ export const Secrets = () => (
         <button
           aria-label={name()}
           className="scene-button"
+          data-recall={secret === "drawer-1" ? m.intro_recall() : undefined}
           data-secret={secret}
           key={secret}
           type="button"

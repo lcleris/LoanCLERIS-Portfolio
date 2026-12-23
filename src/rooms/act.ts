@@ -1,5 +1,6 @@
 import type { Figure } from "./keys"
 import type { Shot } from "./stops"
+import type { Object3D } from "three"
 
 interface Mood {
   // How far the room has fallen away, with only the chair left.
@@ -18,6 +19,8 @@ export interface Moment {
   at: number
   // Seconds, for what turns without an end.
   time: number
+  // During a recall, at holds the instant the toy started home.
+  returning?: number
 }
 
 export interface Act {
@@ -28,6 +31,7 @@ export interface Act {
   outroAt?: number
   // Before this moment the act is still being set up, and cannot be cut.
   readyAt?: number
+  recall?: { target: Object3D; ms: number }
   shot?: Shot
   figure?: Figure
   mood?: (at: number) => Mood
@@ -44,6 +48,9 @@ interface Playing {
   act: Act
   at: number
   startedAt: number
+  instant: boolean
+  caughtAt?: number
+  returning: number
 }
 
 export const createPlayer = (redraw: () => void) => {
@@ -56,13 +63,17 @@ export const createPlayer = (redraw: () => void) => {
   }
 
   return {
-    cut: (now: number) => {
+    cut: (now: number, explicit = false) => {
       if (!playing) {
         return
       }
 
       const { act, at } = playing
       const { outroAt = 0, readyAt = 0 } = act
+
+      if (act.recall && explicit) {
+        playing.caughtAt ??= now
+      }
 
       if (at >= readyAt && at < outroAt) {
         playing.startedAt = now - outroAt
@@ -78,31 +89,61 @@ export const createPlayer = (redraw: () => void) => {
         night: night * here,
       } satisfies Mood
     },
-    play: (act: Act, now: number) => {
+    play: (act: Act, now: number, instant = false) => {
       if (!playing) {
-        playing = { act, at: 0, startedAt: now }
+        playing = { act, at: 0, instant, returning: 0, startedAt: now }
         redraw()
       }
     },
     playing: () => playing?.act,
     pose: (here: number, time: number) => {
-      playing?.act.pose({ at: playing.at, here, time })
+      playing?.act.pose({
+        at: playing.at,
+        here,
+        returning: playing.returning,
+        time,
+      })
     },
     step: (now: number, still: boolean) => {
       if (!playing) {
         return
       }
 
-      const { act, startedAt } = playing
+      const { act, caughtAt, instant, startedAt } = playing
       const spent = now - startedAt
+      const paused = still || instant
 
-      if (spent >= (still ? STILL_MS : act.ms)) {
+      if (
+        spent >= (paused ? STILL_MS : act.ms) ||
+        (paused && caughtAt !== undefined)
+      ) {
         stop()
-      } else if (!still) {
-        playing.at = spent
-      } else if (playing.at !== act.stillAt) {
-        playing.at = act.stillAt
-        redraw()
+
+        return
+      }
+
+      if (paused) {
+        if (playing.at !== act.stillAt) {
+          playing.at = act.stillAt
+          redraw()
+        }
+
+        return
+      }
+
+      const homeAt = act.ms - (act.recall?.ms ?? 0)
+
+      if (caughtAt === undefined) {
+        playing.at = Math.min(spent, homeAt)
+      }
+
+      if (act.recall) {
+        const start = Math.min(caughtAt ?? Infinity, startedAt + homeAt)
+        playing.returning = Math.max(0, now - start) / act.recall.ms
+
+        if (playing.returning >= 1) {
+          stop()
+        }
       }
     },
     stop,
