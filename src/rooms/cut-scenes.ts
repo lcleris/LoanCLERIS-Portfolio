@@ -6,12 +6,14 @@ import type { PerspectiveCamera } from "three"
 
 import { createCrane } from "./crane"
 import { createCutScene } from "./cut-scene"
+import { createReactor } from "./reactor"
 import { createRush } from "./rush"
 
 // The secret of each room. The desk room has its own (secrets.ts).
 export const createCutScenes = (redraw: () => void) => {
   const scenes = [
     createCutScene("vertuoza", createCrane, redraw),
+    createCutScene("orano", createReactor, redraw),
     createCutScene("tf1", createRush, redraw),
   ]
 
@@ -25,6 +27,7 @@ export const createCutScenes = (redraw: () => void) => {
     },
     keys: () => scenes.map(({ keys }) => keys()).find(({ way }) => way > 0),
     near: () => scenes.map(({ near }) => near()).find(({ way }) => way > 0),
+    night: () => Math.max(...scenes.map(({ night }) => night())),
     place: (camera: PerspectiveCamera, view: View) => {
       for (const scene of scenes) {
         scene.place(camera, view)

@@ -31,16 +31,20 @@ const paint = () => {
 
 let picture: CanvasTexture | undefined
 
-// The soft shadow of a toy, which no bake holds: lay it on the ground, a hair above it.
-export const createBlob = (width: number, depth = width) => {
+export const softDot = () => {
   picture ??= paint()
 
+  return picture
+}
+
+// The soft shadow of a toy, which no bake holds: lay it on the ground, a hair above it.
+export const createBlob = (width: number, depth = width) => {
   const blob = new Mesh(
     new PlaneGeometry(width, depth),
     new MeshBasicMaterial({
       color: new Color(0x3a_1f_55),
       depthWrite: false,
-      map: picture,
+      map: softDot(),
       opacity: 0.45,
       transparent: true,
     })

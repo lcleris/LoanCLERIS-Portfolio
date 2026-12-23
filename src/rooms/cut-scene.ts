@@ -29,6 +29,8 @@ export interface CutScene {
   // What the 96 keys build in the scene, if they leave the figure of the stop.
   figure?: Figure
   ms: number
+  // How far the lights of the room are down.
+  nightAt?: (at: number) => number
   // The camera of the page goes back to its place from here.
   outroAt: number
   // Runs after the room has taken its own pose. It ends as it began.
@@ -61,6 +63,7 @@ export const createCutScene = (
   let shot: Shot | undefined
   let here = 0
   let near = 0
+  let night = 0
   let way = 0
 
   const hereAt = ({ from, to, way: gone }: Leg) => {
@@ -113,7 +116,10 @@ export const createCutScene = (
     } else if (here < 1) {
       play()
     } else {
-      shot = scene.shotAt(still ? scene.stillAt : spent)
+      const at = still ? scene.stillAt : spent
+
+      shot = scene.shotAt(at)
+      night = scene.nightAt?.(at) ?? 0
     }
   }
 
@@ -124,6 +130,7 @@ export const createCutScene = (
     id,
     keys: () => ({ figure: scene?.figure, way }),
     near: () => ({ shot, way: near * here }),
+    night: () => night * way,
     place: (camera: PerspectiveCamera, view: View) => {
       if (button && scene && here === 1) {
         camera.updateMatrixWorld()

@@ -2,6 +2,7 @@ import { m } from "../../paraglide/messages.js"
 
 const SCENES = [
   { name: () => m.experience_crane(), stop: "vertuoza" },
+  { name: () => m.experience_reactor(), stop: "orano" },
   { name: () => m.experience_rush_bell(), stop: "tf1" },
 ] as const
 

@@ -25,6 +25,8 @@ import { ROOMS, STOPS, turnsRoom } from "./stops"
 
 const WHOLE: Standing = { floor: 1, go: 0, land: 1, onTop: false, walls: 1 }
 
+// The room with its lights down, while a cut scene brings its own.
+const DARK = new Color(0x4a_55_a8)
 const NIGHT = new Color(0xd6_da_ff)
 
 const NARROW = "(width < 821px)"
@@ -321,6 +323,7 @@ export const startStage = (canvas: HTMLCanvasElement) => {
     tint
       .setRGB(mix(1, 0.9, dark), mix(1, 0.87, dark), mix(1, 0.97, dark))
       .lerp(NIGHT, mood.night)
+      .lerp(DARK, cuts.night())
     world.rotation.y =
       (turnsRoom(leg)
         ? -turn * Math.PI * 2 * Math.sign(leg.to - leg.from)
