@@ -45,7 +45,7 @@ Values the prototype writes as literals, with no token.
 ### Assets
 
 - Picture on the screen of the desk: `assets/rooms/desk-display.webp` was drawn by a throwaway script that is not in the repository. A change to it is drawn again by hand.
-- Company photos: none for Vertuoza or masana care. `assets/images/entreprises/` holds Candriam, Cognacq-Jay, Framatome, Orano and TF1.
+- Company photos: none for Vertuoza or masana care. `assets/images/entreprises/` holds Candriam, Cognacq-Jay, Orano and TF1.
 - School photos: none for ESGI, EFFICOM, AFORP or FERRANDI Paris. The background panel of the prototype shows the TF1 dining room as a stand-in.
 
 ### Decisions

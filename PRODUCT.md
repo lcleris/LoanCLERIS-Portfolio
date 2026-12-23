@@ -57,8 +57,8 @@ Stated by Loan during the redesign rounds of 2026-12-17:
 
 ## Evidence on Hand
 
-- Portrait: `assets/images/loan_portrait.jpg`, from the photo Loan gave on 2026-12-23. The one before: `assets/images/loan_carre.jpeg`. Wider photos: `assets/images/loan_bg.jpeg`, `assets/images/loan_bg.jpg`.
-- Company banners: `assets/images/entreprises/` holds Candriam, Cognacq-Jay, Framatome, Orano and TF1. None for Vertuoza or masana care.
+- Portrait: `assets/images/loan_portrait.jpg`, from the photo Loan gave on 2026-12-23. The one before, which only the prototype shows: `assets/images/loan_carre.jpeg`.
+- Company banners: `assets/images/entreprises/` holds Candriam, Cognacq-Jay, Orano and TF1. None for Vertuoza or masana care.
 - No photos of the schools (ESGI, EFFICOM, AFORP, FERRANDI Paris).
 - Copy in both languages: `en.json` and `fr.json` in each ported panel of `src/panels/`, and `prototype/index.html` for the panels not ported yet. `i18n/_locale.json` is the copy of the old site, and the two disagree (`GAPS.md`, "Content").
 - No testimonials, no client list, no project case studies. None may be invented.
