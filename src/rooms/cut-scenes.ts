@@ -6,6 +6,7 @@ import type { PerspectiveCamera } from "three"
 
 import { createCrane } from "./crane"
 import { createCutScene } from "./cut-scene"
+import { createHeart } from "./heart"
 import { createReactor } from "./reactor"
 import { createRush } from "./rush"
 
@@ -13,6 +14,7 @@ import { createRush } from "./rush"
 export const createCutScenes = (redraw: () => void) => {
   const scenes = [
     createCutScene("vertuoza", createCrane, redraw),
+    createCutScene("masana", createHeart, redraw),
     createCutScene("orano", createReactor, redraw),
     createCutScene("tf1", createRush, redraw),
   ]
