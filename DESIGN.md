@@ -233,7 +233,7 @@ Do:
 Don't:
 
 - No glass: no `backdrop-filter` on surfaces, no translucent frosted cards.
-- No gradient text, no neon or coloured `box-shadow`, no glow apart from the single `--glow`. One exception, inside the 3D scene: the logos of the companies are neon signs on the walls of their rooms (`src/rooms/signs.ts`). The page around the scene has none.
+- No gradient text, no neon or coloured `box-shadow`, no glow apart from the single `--glow`. One exception, inside the 3D scene: the logos of the companies are neon signs on the walls of their rooms (`src/rooms/signs.ts`), and the frames of the car posters light as neon tubes (`src/rooms/posters.ts`). The page around the scene has none.
 - No pill-shaped cards, no rounded-square icon tiles, no grid of identical feature cards.
 - No skill percentages or progress bars, no typewriter effect, no star ratings.
 - No emoji as icons, no stock illustration, no invented testimonial, client or project.

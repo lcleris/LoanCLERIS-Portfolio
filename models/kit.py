@@ -397,6 +397,10 @@ def luna(name, at, rot=0, on=None, scale=1):
     ), 0.026))
     # The head lies on its side on the front paws, the ears to the right.
     thing(f"{name}-head", point((0.105, -0.085, 0.1)), rot, scale, on=name, tilt=(12, 40, 6))
+    calico_head()
+
+
+def calico_head(awake=False):
     _cat_head(coat(TABBY, (
         *((s * 0.075, -0.135, 0.145, 0.062, 0.07, 0.05, CREAM_FUR) for s in (-1, 1)),
         (0.052, -0.11, 0.235, 0.042, 0.09, 0.055, GINGER),
@@ -407,7 +411,7 @@ def luna(name, at, rot=0, on=None, scale=1):
         *((s * 0.17, -0.05, z, 0.055, 0.08, 0.011, TABBY_DARK) for s in (-1, 1) for z in (0.145, 0.095)),
         (0.012, -0.15, 0.115, 0.02, 0.05, 0.03, WHITE_FUR),
         *FACE,
-    ), 0.014), TABBY, 0xF3B3A6)
+    ), 0.014), TABBY, 0xF3B3A6, awake)
 
 
 FACE = (
@@ -423,7 +427,7 @@ def _cat_body(name, at, rot, pose, on, scale, paint):
     skin([*BODIES[pose], *((*p, r, r, r) for p, r in zip(tail, thick))], paint(tail), 3600)
 
 
-def _cat_head(fur, plain, inner):
+def _cat_head(fur, plain, inner, awake=False):
     skin([
         (0, 0, 0.15, 0.162, 0.142, 0.132),
         *((s * 0.078, -0.045, 0.1, 0.09, 0.095, 0.08) for s in (-1, 1)),
@@ -433,7 +437,13 @@ def _cat_head(fur, plain, inner):
     ], fur, 2400)
     for s in (-1, 1):
         ear(s, plain, inner)
-        tube(arc(0.034, 200, 340, 9, lambda x, y, s=s: (s * 0.074 + x, -0.139 + abs(s * 0.074 + x) * 0.16 - 0.006, 0.163 + y)), 0.0078, INK, 6)
+        if awake:
+            ball(0.036, s * 0.074, -0.118, 0.156, INK, (1.05, 0.62, 1), (0, 0, s * 22), 18)
+            ball(0.031, s * 0.075, -0.1235, 0.156, 0xB9D94C, (1, 0.62, 1), (0, 0, s * 22), 18)
+            ball(0.0165, s * 0.0745, -0.1375, 0.157, INK, (0.72, 0.5, 1.25), (0, 0, s * 22), 14)
+            ball(0.0065, s * 0.0745 + 0.008, -0.1455, 0.168, 0xFFFFFF, n=8)
+        else:
+            tube(arc(0.034, 200, 340, 9, lambda x, y, s=s: (s * 0.074 + x, -0.139 + abs(s * 0.074 + x) * 0.16 - 0.006, 0.163 + y)), 0.0078, INK, 6)
         tube([(s * 0.002, -0.171, 0.082), (s * 0.014, -0.17, 0.07), (s * 0.03, -0.166, 0.071)], 0.0042, 0x6B4A52, 6)
     ball(0.0155, 0, -0.168, 0.098, 0xF0948F, (1.35, 0.7, 0.85), n=14)
 
@@ -602,34 +612,55 @@ def jinx_chair(at, rot):
             on_back(facet, 0.012, y, lit(CYAN, 0.3))
 
 
+SKIN, HAIR, BEARD, POLO, SEAM, JEANS = 0xF0B78E, 0x2C2630, 0x5E4238, 0x6B5C54, 0x4A3F3B, 0x4467A8
+
+
 def loan():
     """Loan in the chair, from the photo of the team page: call it right after `jinx_chair`."""
-    SKIN, HAIR, BEARD, POLO, SEAM, JEANS = 0xF0B78E, 0x2C2630, 0x5E4238, 0x6B5C54, 0x4A3F3B, 0x4467A8
-    box(0.42, 0.27, 0.54, 0, -0.1, 0.61, POLO, 0.1, taper=1.04, seg=6)
+    chair = things["chair"]
+    place = chair["rot"]
+    thing("loan", chair["place"].translation, place, on="chair")
+    loan_top()
     for s in (-1, 1):
         tube(curve([(s * 0.11, -0.05, 0.72), (s * 0.13, 0.22, 0.73), (s * 0.145, 0.38, 0.68), (s * 0.15, 0.4, 0.5), (s * 0.15, 0.4, 0.14)], 8), 0.083, JEANS, 16)
-        box(0.15, 0.29, 0.11, s * 0.155, 0.45, 0.02, WHITE, 0.045, seg=5)
-        box(0.155, 0.295, 0.035, s * 0.155, 0.45, 0.015, CORAL, 0.012)
-        box(0.1, 0.06, 0.05, s * 0.055, 0.015, 1.115, SEAM, 0.015, (35, 0, s * -24))
-    box(0.055, 0.012, 0.17, 0, 0.038, 0.94, SEAM, 0.004)
-    for z in (0.98, 1.05):
-        ball(0.011, 0, 0.047, z, WHITE, n=10)
+        loan_shoe(s * 0.155, 0.45)
     # One arm on the armrest, the other says hello.
     tube(curve([(-0.2, -0.1, 1.07), (-0.29, -0.09, 1.0), (-0.34, -0.06, 0.9)], 6), 0.08, POLO, 14)
     tube(curve([(-0.33, -0.06, 0.92), (-0.37, -0.02, 0.84), (-0.37, 0.16, 0.825)], 6), 0.052, SKIN, 12)
     ball(0.062, -0.37, 0.2, 0.825, SKIN, (0.9, 1.2, 0.7), n=16)
     tube(curve([(0.2, -0.1, 1.07), (0.3, -0.08, 1.02), (0.4, -0.04, 1.0)], 6), 0.08, POLO, 14)
-    cyl(0.075, 0.12, 0, -0.08, 1.1, SKIN, 0.01)
 
-    place = things["chair"]["rot"]
     face, elbow = point((0, -0.07, 1.18)), point((0.44, -0.03, 1.02))
-    thing("forearm", elbow, place, on="chair")
-    tube(curve([(-0.06, -0.02, -0.02), (0.01, 0, 0.02), (0.05, 0.04, 0.22)], 6), 0.052, SKIN, 12)
-    box(0.115, 0.055, 0.12, 0.055, 0.05, 0.215, SKIN, 0.026, (0, 6, 0), seg=4)
+    thing("forearm", elbow, place, on="loan")
+    loan_forearm()
+    thing("face", face, place, on="loan")
+    loan_face()
+
+
+def loan_top(up=0):
+    box(0.42, 0.27, 0.54, 0, -0.1, up + 0.61, POLO, 0.1, taper=1.04, seg=6)
+    for s in (-1, 1):
+        box(0.1, 0.06, 0.05, s * 0.055, 0.015, up + 1.115, SEAM, 0.015, (35, 0, s * -24))
+    box(0.055, 0.012, 0.17, 0, 0.038, up + 0.94, SEAM, 0.004)
+    for z in (0.98, 1.05):
+        ball(0.011, 0, 0.047, up + z, WHITE, n=10)
+    cyl(0.075, 0.12, 0, -0.08, up + 1.1, SKIN, 0.01)
+
+
+def loan_shoe(x, y, upper=WHITE, sole=CORAL):
+    box(0.15, 0.29, 0.11, x, y, 0.02, upper, 0.045, seg=5)
+    box(0.155, 0.295, 0.035, x, y, 0.015, sole, 0.012)
+
+
+def loan_forearm(sleeve=SKIN, hand=SKIN):
+    tube(curve([(-0.06, -0.02, -0.02), (0.01, 0, 0.02), (0.05, 0.04, 0.22)], 6), 0.052, sleeve, 12)
+    box(0.115, 0.055, 0.12, 0.055, 0.05, 0.215, hand, 0.026, (0, 6, 0), seg=4)
     for i in range(4):
-        box(0.026, 0.04, 0.085, 0.017 + i * 0.03, 0.05, 0.31 + 0.012 * (i in (1, 2)), SKIN, 0.012, (0, -9 + i * 9, 0))
-    box(0.03, 0.04, 0.075, -0.007, 0.05, 0.245, SKIN, 0.013, (0, -48, 0))
-    thing("face", face, place, on="chair")
+        box(0.026, 0.04, 0.085, 0.017 + i * 0.03, 0.05, 0.31 + 0.012 * (i in (1, 2)), hand, 0.012, (0, -9 + i * 9, 0))
+    box(0.03, 0.04, 0.075, -0.007, 0.05, 0.245, hand, 0.013, (0, -48, 0))
+
+
+def loan_face():
     box(0.36, 0.33, 0.37, 0, 0, 0, SKIN, 0.13, taper=1.04, seg=7)
     for s in (-1, 1):
         ball(0.045, s * 0.185, -0.01, 0.17, SKIN, (0.5, 0.8, 1.15), n=14)

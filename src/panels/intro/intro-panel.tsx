@@ -2,6 +2,7 @@ import { Stop } from "../../frame/stop"
 import { m } from "../../paraglide/messages.js"
 import { DropletButton } from "./droplet-button"
 import { Posters } from "./posters"
+import { Secrets } from "./secrets"
 
 export const IntroPanel = () => (
   <>
@@ -22,5 +23,6 @@ export const IntroPanel = () => (
       <DropletButton />
     </Stop>
     <Posters />
+    <Secrets />
   </>
 )
