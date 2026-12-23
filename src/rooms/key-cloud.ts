@@ -19,7 +19,7 @@ import {
 
 import { clamp, land, mix, noise, roomChange, seg, smooth } from "./journey"
 import { copyPose, KEYS, makePose, poseKey, FIGURES } from "./keys"
-import { STOPS } from "./stops"
+import { STOPS, turnsRoom } from "./stops"
 
 const TAU = Math.PI * 2
 
@@ -55,7 +55,7 @@ const scratch = {
   tumble: new Euler(),
 }
 
-const fly = (i: number, w: number, far: boolean) => {
+const fly = (i: number, w: number, far: boolean, swirl: number) => {
   const { from, high, spin, to, tumble } = scratch
   const own = noise(i, 9)
   const height = Math.sin(w * Math.PI)
@@ -63,7 +63,7 @@ const fly = (i: number, w: number, far: boolean) => {
   from.place.lerp(to.place, w)
 
   if (far) {
-    const angle = own * TAU + w * 5.2
+    const angle = own * TAU + w * swirl
     const reach = 1.5 + noise(i, 11) * 1.5
 
     high.set(
@@ -156,6 +156,7 @@ export const createKeys = () => {
     const a = figureAt(leg.from)
     const b = figureAt(leg.to)
     const far = STOPS[leg.from]?.room !== STOPS[leg.to]?.room
+    const swirl = turnsRoom(leg) ? 5.2 : 0
 
     for (let i = 0; i < KEYS; i += 1) {
       const w = leg.way > 0 ? progressOf(i, leg.way, far) : 0
@@ -168,7 +169,7 @@ export const createKeys = () => {
         copyPose(scratch.from, scratch.to)
       } else if (w > 0) {
         poseKey(b, i, time, still, scratch.to)
-        fly(i, w, far)
+        fly(i, w, far, swirl)
       }
 
       const { colour, place, size, turn } = scratch.from
