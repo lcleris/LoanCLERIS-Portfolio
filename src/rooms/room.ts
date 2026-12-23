@@ -2,12 +2,10 @@ import type { RoomName } from "./stops"
 import type { Texture, WebGLRenderer } from "three"
 
 import {
-  CanvasTexture,
   Color,
   Group,
   Mesh,
   MeshBasicMaterial,
-  PlaneGeometry,
   ShaderMaterial,
   SRGBColorSpace,
   TextureLoader,
@@ -16,7 +14,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js"
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js"
 
 import { land, seg, smooth } from "./journey"
-import { ROOMS } from "./stops"
+import { createSign } from "./signs"
 
 const FILES = import.meta.glob<string>("../../assets/rooms/*", {
   eager: true,
@@ -54,39 +52,6 @@ const picture = async (name: string) => {
   return texture
 }
 
-const paintSign = (number: number, name: string) => {
-  const canvas = document.createElement("canvas")
-  const pen = canvas.getContext("2d")
-
-  canvas.width = 1024
-  canvas.height = 512
-
-  if (pen) {
-    pen.fillStyle = "white"
-    pen.font = "600 330px Geist, system-ui, sans-serif"
-    pen.letterSpacing = "-18px"
-    pen.fillText(String(number).padStart(2, "0"), 10, 270)
-    pen.font = "600 104px Geist, system-ui, sans-serif"
-    pen.letterSpacing = "-4px"
-    pen.fillText(name, 22, 390)
-  }
-
-  const texture = new CanvasTexture(canvas)
-
-  texture.colorSpace = SRGBColorSpace
-  texture.anisotropy = 8
-
-  return new Mesh(
-    new PlaneGeometry(1.9, 0.95),
-    new MeshBasicMaterial({
-      depthWrite: false,
-      map: texture,
-      opacity: 0.9,
-      transparent: true,
-    })
-  )
-}
-
 export interface Standing {
   floor: number
   go: number
@@ -109,7 +74,7 @@ const WALLS = ["right", "left"]
 export const loadRoom = async (
   renderer: WebGLRenderer,
   name: RoomName,
-  sign: { name: string; number: number }
+  label: string
 ) => {
   const [model, full, empty, things, display] = await Promise.all([
     gltf.loadAsync(fileOf(`${name}.glb`)),
@@ -178,13 +143,10 @@ export const loadRoom = async (
     (item) => !(item.name === "floor" || WALLS.includes(item.name))
   )
 
-  const paint = paintSign(sign.number, sign.name)
-  const { scale, x, y } = ROOMS[name].sign
+  const sign = createSign(name, label)
 
-  paint.position.set(x, y, 0.125)
-  paint.scale.setScalar(scale)
-  paint.renderOrder = 2
-  group.getObjectByName("right")?.add(paint)
+  textures.push(...sign.textures)
+  group.getObjectByName("right")?.add(sign.group)
 
   for (const texture of textures) {
     renderer.initTexture(texture)
@@ -207,6 +169,8 @@ export const loadRoom = async (
         uniforms.furnished.value = furnished
       }
     }
+
+    sign.light(landed, go)
 
     if (ground.uniforms.shown) {
       ground.uniforms.shown.value = shown

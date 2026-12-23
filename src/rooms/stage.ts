@@ -84,16 +84,10 @@ export const startStage = (canvas: HTMLCanvasElement) => {
   const names = [...new Set(STOPS.map(({ room }) => room))]
 
   const signs = new Map(
-    names.map((name, i) => {
+    names.map((name) => {
       const stop = STOPS.findIndex(({ room }) => room === name)
 
-      return [
-        name,
-        {
-          name: copies[stop]?.parentElement?.dataset.sign ?? "",
-          number: i + 1,
-        },
-      ] as const
+      return [name, copies[stop]?.parentElement?.dataset.sign ?? ""] as const
     })
   )
 
@@ -104,10 +98,8 @@ export const startStage = (canvas: HTMLCanvasElement) => {
   })
 
   const furnish = async (name: RoomName) => {
-    const sign = signs.get(name) ?? { name, number: 0 }
-
     const [room] = await Promise.all([
-      loadRoom(renderer, name, sign),
+      loadRoom(renderer, name, signs.get(name) ?? ""),
       name === "desk" ? posters.load() : null,
     ])
 

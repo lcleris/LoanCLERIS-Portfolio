@@ -10,16 +10,16 @@ interface Stop {
 }
 
 export const ROOMS = {
-  candriam: { glow: 0x2f_ae_78, sign: { scale: 0.78, x: -0.86, y: 2.5 } },
-  "cognacq-jay": { glow: 0xf2_6a_58, sign: { scale: 0.74, x: -0.92, y: 2.56 } },
-  contact: { glow: 0xff_8f_ae, sign: { scale: 0.8, x: 2.12, y: 2.44 } },
+  candriam: { glow: 0x2f_ae_78, sign: { scale: 1, x: -0.65, y: 2.39 } },
+  "cognacq-jay": { glow: 0xf2_6a_58, sign: { scale: 1.05, x: -0.62, y: 2.4 } },
+  contact: { glow: 0xff_8f_ae, sign: { scale: 0.58, x: 1.93, y: 2.48 } },
   desk: { glow: 0xf2_56_8c, sign: { scale: 0.62, x: -1.27, y: 2.52 } },
-  masana: { glow: 0x4d_b3_f0, sign: { scale: 1, x: -0.5, y: 2.4 } },
-  orano: { glow: 0x5a_68_ff, sign: { scale: 1, x: 0.2, y: 2.4 } },
+  masana: { glow: 0x4d_b3_f0, sign: { scale: 1.5, x: 0.15, y: 2.16 } },
+  orano: { glow: 0x5a_68_ff, sign: { scale: 1.35, x: 0.53, y: 2.24 } },
   school: { glow: 0x9b_84_f0, sign: { scale: 1, x: -0.84, y: 2.4 } },
   stack: { glow: 0xff_d2_3c, sign: { scale: 1, x: -0.88, y: 2.4 } },
-  tf1: { glow: 0x2f_bf_ae, sign: { scale: 0.62, x: -1.12, y: 2.06 } },
-  vertuoza: { glow: 0xff_ae_2b, sign: { scale: 1, x: 0.25, y: 2.3 } },
+  tf1: { glow: 0x2f_bf_ae, sign: { scale: 1, x: -0.89, y: 2.46 } },
+  vertuoza: { glow: 0xff_ae_2b, sign: { scale: 1.4, x: 0.63, y: 2.1 } },
 } as const
 
 export type RoomName = keyof typeof ROOMS

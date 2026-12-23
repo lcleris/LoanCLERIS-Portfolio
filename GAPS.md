@@ -27,7 +27,7 @@ The gap index: one line per thing the design system lacks, written at the moment
 
 Values the prototype writes as literals, with no token.
 
-- Room colours: each room has its own wall, floor and objects (`models/kit.py`, `models/rooms.py`) and the glow it gives the page (`ROOMS` in `src/rooms/stops.ts`). None is a token. Proposal: keep them out of the tokens, as the colours of an illustration, and say so in `DESIGN.md`.
+- Room colours: each room has its own wall, floor and objects (`models/kit.py`, `models/rooms.py`) the glow it gives the page (`ROOMS` in `src/rooms/stops.ts`) and, for a company, the colours of its neon (`src/rooms/signs.ts`). None is a token. Proposal: keep them out of the tokens, as the colours of an illustration, and say so in `DESIGN.md`.
 - Stop lengths: 1.9 panel heights for a stop, 1.5 for the short one, the width of the text column (34vw, at most 34rem), the window height under which the text is set tighter (45rem) and where the scene fades on a phone (46% to 68%) are literals in `styles/app.css`.
 - Scene timings: the change of room on a jump (2.1s), the closeness of the scroll (.11 per frame) and the entrance (2.1s, then .9s) are constants in `src/rooms/`. `DESIGN.md`, "Motion", gives no value for a scene.
 - Poster values: the size and the place on the wall, the frame, the spring of the flight, the hover lift and the size once off the wall (80% of the window height) are constants in `src/rooms/posters.ts` and `src/rooms/journey.ts`. None is a token.
