@@ -4,21 +4,18 @@ import type { BufferGeometry, Object3D } from "three"
 
 import {
   Euler,
-  Group,
   IcosahedronGeometry,
-  InstancedMesh,
-  Matrix4,
   Mesh,
-  MeshBasicMaterial,
   MeshLambertMaterial,
-  PlaneGeometry,
   Quaternion,
   Vector3,
 } from "three"
 
+import { softDot } from "./blob"
 import { createHook, lower } from "./crane-hook"
-import { mix, noise, seg, smooth } from "./journey"
+import { mix, seg, smooth } from "./journey"
 import { TOSSES_PER_SECOND } from "./keys"
+import { createPipeSmoke } from "./pipe-smoke"
 
 interface Moment {
   landed: number
@@ -93,7 +90,11 @@ const nap = (
       stretch,
     }
 
-    cat?.scale.set(1, 1 + Math.sin(time * 1.7 + firstSeconds) * 0.022, 1)
+    // In the garden the cats land on their own. At the desk they ride the furniture.
+    const size = cat?.parent === room.group ? cat.scale.x : 1
+    const breath = 1 + Math.sin(time * 1.7 + firstSeconds) * 0.022
+
+    cat?.scale.set(size, size * breath, size)
 
     for (const { amounts, places } of forms) {
       for (const [name, amount] of Object.entries(pose)) {
@@ -111,20 +112,23 @@ const nap = (
   }
 }
 
+const lunaNap = (room: Room, firstSeconds: number) =>
+  nap(room, {
+    body: "luna",
+    everySeconds: 21,
+    firstSeconds,
+    head: "luna-head",
+    pointerReach: 0.1,
+    stretchMove: [0.03, 0.09, 0.03],
+    stretchTurn: [-0.35, 0.1, -0.2],
+  })
+
 const SHIFT = 18
 
 const office = (room: Room) => {
   const looks = [
     watch(room, 0.5, "face"),
-    nap(room, {
-      body: "luna",
-      everySeconds: 21,
-      firstSeconds: 5,
-      head: "luna-head",
-      pointerReach: 0.1,
-      stretchMove: [0.03, 0.09, 0.03],
-      stretchTurn: [-0.35, 0.1, -0.2],
-    }),
+    lunaNap(room, 5),
     nap(room, {
       body: "cat",
       everySeconds: 26,
@@ -231,19 +235,12 @@ const turning =
     }
   }
 
-const PETALS = 26
-
 const garden = (room: Room) => {
-  const petals = new InstancedMesh(
-    new PlaneGeometry(0.07, 0.05),
-    new MeshBasicMaterial({ color: 0xff_b7_c9, side: 2 }),
-    PETALS
-  )
+  const bowl = room.part("bowl")
+  const smoke = bowl && createPipeSmoke(bowl, softDot())
+  const luna = lunaNap(room, 11)
 
-  const petal = new Group()
-  const matrix = new Matrix4()
-
-  const sleeps = nap(room, {
+  const grey = nap(room, {
     body: "cat",
     everySeconds: 17,
     firstSeconds: 6,
@@ -253,28 +250,10 @@ const garden = (room: Room) => {
     stretchTurn: [-0.55, 0, 0],
   })
 
-  petals.frustumCulled = false
-  room.group.add(petals)
-
   return (moment: Moment) => {
-    sleeps(moment)
-
-    for (let i = 0; i < PETALS; i += 1) {
-      const fall = (moment.time * (0.07 + noise(i, 1) * 0.05) + noise(i, 2)) % 1
-      const drift = Math.sin(moment.time * 0.9 + i) * 0.16
-
-      petal.position.set(
-        -1.7 + noise(i, 3) * 1.5 + fall * 1.5 + drift,
-        mix(2.1, 0.04, fall),
-        -1.1 + noise(i, 4) * 1.7 + fall * 0.5
-      )
-      petal.rotation.set(fall * 14 + i, fall * 9, i)
-      petal.scale.setScalar(moment.landed * Math.min(1, (1 - fall) * 8))
-      petal.updateMatrix()
-      petals.setMatrixAt(i, matrix.copy(petal.matrix))
-    }
-
-    petals.instanceMatrix.needsUpdate = true
+    luna(moment)
+    grey(moment)
+    smoke?.(moment.time, moment.landed)
   }
 }
 
