@@ -197,9 +197,11 @@ APART = {
     "cat": ("head",),
     "head": ("cat",),
     "bowl": ("whisk",),
+    "ship": ("cargo",),
+    **({"bench": ("ship", "crab", "palm")} if ROOM == "stack" else {}),
 }
 # They leave the room for good, at times: no shadow of them on its walls.
-LEAVING = ("loan", "cat", "luna") if ROOM == "desk" else ()
+LEAVING = {"desk": ("loan", "cat", "luna"), "stack": ("ship", "crab", "palm")}.get(ROOM, ())
 # Baked with these pulled out: no light reaches the inside of a closed drawer.
 DRAWERS = ("drawer-1", "drawer-2", "drawer-3")
 PULLED = {"drawers": DRAWERS, **{name: (name,) for name in DRAWERS}}

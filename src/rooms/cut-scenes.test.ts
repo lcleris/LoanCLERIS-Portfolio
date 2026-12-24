@@ -5,6 +5,7 @@ import { describe, expect, test } from "bun:test"
 
 import { Group, Texture } from "three"
 
+import { createDeploy } from "./deploy"
 import { FIGURES, KEYS, makePose, poseKey } from "./keys"
 import { createRecipe } from "./recipe"
 
@@ -20,6 +21,18 @@ const SCENES = [
       ["bowl", -0.36, 0.91, -0.05],
       ["whisk", -0.36, 0.91, -0.05],
       ["laptop", -0.18, 0.77, 0],
+    ],
+  },
+  {
+    create: createDeploy,
+    figure: FIGURES.layers,
+    name: "the ship",
+    things: [
+      ["ship", -1.01, 0.92, 0.02],
+      ["crab", 0.05, 0.92, 0.16],
+      ["palm", 1.21, 0.92, 0.1],
+      ["cargo", -1.01, 1.14, 0.02],
+      ["toolbox", -1.5, 0, 1.3],
     ],
   },
 ] as const
