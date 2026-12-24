@@ -5,15 +5,14 @@ import type { Shot } from "./stops"
 import { Color, Vector3 } from "three"
 
 import { land, mix, noise, seg, smooth } from "./journey"
+import { EATEN_BY, LEAVES_AT } from "./market-bill"
 import {
   CALM_BY,
   CALMS_AT,
   createMarketKeys,
-  EATEN_BY,
-  HEALS_AT,
+  FOLDS_AT,
   PAID_BY,
   PAYS_AT,
-  SWIRLS_AT,
 } from "./market-keys"
 import { createScreens } from "./market-screens"
 import { cornersOf } from "./overlay"
@@ -25,7 +24,7 @@ const WIDE: Shot = [0.02, 1.4, 0, 6.2, 43, 23]
 
 const ALARM = new Color(0.62, 0.075, 0.1)
 
-// A red light turns green keys black: the room goes dim when the whirl turns green.
+// A red light turns green keys black: the room goes dim for the bill.
 const DIM = new Color(0.36, 0.33, 0.42)
 const BOOM = new Color(0.72, 1.12, 0.84)
 
@@ -62,7 +61,8 @@ const createRise = (room: Room) => {
   }
 }
 
-// A press on the screens turns the market red, until they swallow the chart and give it back green.
+// A press on the screens turns the market red, until they swallow a dollar bill and give the chart
+// back green.
 export const createMarket = (room: Room) => {
   const desk = room.part("desk") ?? room.group
   const screens = createScreens(desk, room.part("ticker") ?? room.group)
@@ -74,7 +74,7 @@ export const createMarket = (room: Room) => {
     figure: keys.figure,
     lightAt: (at) => {
       const alarm = smooth(seg(at, 200, 900))
-      const dim = smooth(seg(at, HEALS_AT, HEALS_AT + 1000))
+      const dim = smooth(seg(at, FOLDS_AT, FOLDS_AT + 1000))
       const boom = smooth(seg(at, GREEN_AT, GREEN_AT + 700))
       const calm = smooth(seg(at, CALMS_AT, CALM_BY))
       const pulse = 0.95 + 0.05 * Math.sin(at / 200)
@@ -95,7 +95,7 @@ export const createMarket = (room: Room) => {
       rise(now)
       screens.pose({
         green: -0.05 + 1.1 * smooth(seg(now, GREEN_AT, GREEN_AT + 900)),
-        pull: smooth(seg(now, SWIRLS_AT + 300, SWIRLS_AT + 1300)),
+        pull: smooth(seg(now, LEAVES_AT - 700, LEAVES_AT + 300)),
         red: -0.05 + 1.1 * smooth(seg(now, 100, 1500)),
         sheen: call,
         shown: way * (1 - smooth(seg(now, CALMS_AT, CALM_BY))),
