@@ -1,5 +1,6 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
+  "stack_ship": "Appuyer sur le bateau",
   "stack_title": "Stack",
   "stack_words_before": "La plupart du temps : ",
   "stack_words_mark": "React, React Native et TypeScript",

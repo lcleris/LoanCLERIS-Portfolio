@@ -102,3 +102,19 @@ export const cornersOf = (item: Object3D) => {
 
   return corners
 }
+
+// A square that faces the camera, with room for a finger around a small thing.
+export const squareAt = (
+  middle: Vector3,
+  half: number,
+  camera: PerspectiveCamera
+) => {
+  const right = new Vector3().setFromMatrixColumn(camera.matrixWorld, 0)
+  const up = new Vector3().setFromMatrixColumn(camera.matrixWorld, 1)
+
+  return [-half, half].flatMap((x) =>
+    [-half, half].map((y) =>
+      middle.clone().addScaledVector(right, x).addScaledVector(up, y)
+    )
+  )
+}

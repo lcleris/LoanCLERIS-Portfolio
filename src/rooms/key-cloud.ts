@@ -23,7 +23,7 @@ import { STOPS, turnsRoom } from "./stops"
 
 const TAU = Math.PI * 2
 
-const keycap = () => {
+export const keycap = () => {
   const geometry = new BoxGeometry(1, 1, 1, 6, 6, 6)
   const normal = geometry.getAttribute("normal")
   const position = geometry.getAttribute("position")
