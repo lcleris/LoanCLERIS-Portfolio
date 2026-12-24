@@ -196,6 +196,7 @@ APART = {
     "luna-head": ("luna",),
     "cat": ("head",),
     "head": ("cat",),
+    "bowl": ("whisk",),
 }
 # They leave the room for good, at times: no shadow of them on its walls.
 LEAVING = ("loan", "cat", "luna") if ROOM == "desk" else ()

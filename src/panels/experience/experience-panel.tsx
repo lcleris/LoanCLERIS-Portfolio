@@ -1,7 +1,16 @@
+import { CutScenes } from "../../frame/cut-scenes"
 import { useInView } from "../../frame/in-view"
 import { Stop } from "../../frame/stop"
 import { m } from "../../paraglide/messages.js"
-import { CutScenes } from "./cut-scenes"
+
+const SCENES = [
+  { name: () => m.experience_crane(), stop: "vertuoza" },
+  { name: () => m.experience_heart(), stop: "masana" },
+  { name: () => m.experience_reactor(), stop: "orano" },
+  { name: () => m.experience_screens(), stop: "candriam" },
+  { name: () => m.experience_computer(), stop: "cognacq-jay" },
+  { name: () => m.experience_rush_bell(), stop: "tf1" },
+] as const
 
 const JOBS = [
   {
@@ -110,6 +119,6 @@ export const ExperiencePanel = () => (
       </Stop>
     ))}
     <Timeline />
-    <CutScenes />
+    <CutScenes scenes={SCENES} />
   </section>
 )

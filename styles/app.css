@@ -195,7 +195,7 @@
     max-width: min(34vw, 34rem);
     transition: opacity var(--duration-fast) ease;
     /* The camera comes closer for a cut scene, and the room passes behind the text. */
-    section:has([data-cut-scene][data-playing]) & {
+    :root:has([data-cut-scene][data-playing]) & {
       opacity: 0;
     }
   }

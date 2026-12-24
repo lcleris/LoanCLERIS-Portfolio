@@ -10,6 +10,7 @@ import { createDoctor } from "./doctor"
 import { createHeart } from "./heart"
 import { createMarket } from "./market"
 import { createReactor } from "./reactor"
+import { createRecipe } from "./recipe"
 import { createRush } from "./rush"
 
 // The secret of each room. The desk room has its own (secrets.ts).
@@ -21,12 +22,13 @@ export const createCutScenes = (redraw: () => void) => {
     createCutScene("candriam", createMarket, redraw),
     createCutScene("cognacq-jay", createDoctor, redraw),
     createCutScene("tf1", createRush, redraw),
+    createCutScene("kitchen", createRecipe, redraw),
   ]
 
   return {
     furnish: (name: RoomName, room: Room) => {
       for (const scene of scenes) {
-        if (scene.id === name) {
+        if (scene.room === name) {
           scene.furnish(room)
         }
       }

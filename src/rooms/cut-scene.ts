@@ -2,7 +2,7 @@ import type { Leg } from "./journey"
 import type { Figure } from "./keys"
 import type { View } from "./overlay"
 import type { Room } from "./room"
-import type { RoomName, Shot } from "./stops"
+import type { Shot } from "./stops"
 import type { Color, PerspectiveCamera, Vector3 } from "three"
 
 import { clamp, gapShare, mix, seg } from "./journey"
@@ -54,7 +54,7 @@ export interface Frame {
 }
 
 export const createCutScene = (
-  id: RoomName,
+  id: string,
   create: (room: Room) => CutScene,
   redraw: () => void
 ) => {
@@ -132,7 +132,6 @@ export const createCutScene = (
     furnish: (room: Room) => {
       scene = create(room)
     },
-    id,
     keys: () => ({ figure: scene?.figure, way }),
     near: () => ({ shot, way: near * here }),
     place: (camera: PerspectiveCamera, view: View) => {
@@ -152,6 +151,7 @@ export const createCutScene = (
         way,
       })
     },
+    room: STOPS[stop]?.room,
     step: ({ leg, ms, still }: Omit<Frame, "time">) => {
       here = hereAt(leg)
       advance(ms, still)
