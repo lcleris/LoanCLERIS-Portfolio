@@ -1,6 +1,7 @@
 import type { CutScene } from "./cut-scene"
 import type { Room } from "./room"
 import type { Shot } from "./stops"
+import type { Object3D } from "three"
 
 import {
   Color,
@@ -37,7 +38,8 @@ const CLOSE: Shot = [0.1, 1.2, 0.08, 4.2, 47, 19]
 
 const FADES_AT = 9900
 
-const BUTTON = new Vector3(0.93, 0.785, -1.365)
+// Measured from the console, which carries the button in and out of the room.
+const BUTTON = new Vector3(0.88, 0.785, 0.195)
 const BUTTON_AXIS = new Vector3(0, 0.857, 0.515)
 const BUTTON_HALF = 0.35
 
@@ -49,14 +51,14 @@ const powerAt = (at: number) =>
   smooth(seg(at, STARTS_AT, 2600)) * (1 - smooth(seg(at, 10_300, 12_000)))
 
 // The red button of the room is baked in the console: this one goes over it, and moves.
-const createButton = (group: Group) => {
+const createButton = (desk: Object3D) => {
   const button = new Mesh(
     new CylinderGeometry(0.066, 0.07, 0.1, 32),
     new MeshLambertMaterial({ color: 0xff_43_38 })
   )
 
   button.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), BUTTON_AXIS)
-  group.add(button)
+  desk.add(button)
 
   return {
     button,
@@ -95,7 +97,7 @@ const createRattles = (room: Room) => {
 export const createReactor = (room: Room) => {
   const group = new Group()
   const lights = new Group()
-  const { button, push } = createButton(group)
+  const { button, push } = createButton(room.part("console") ?? room.group)
   const posePool = createPool(lights)
   const poseStar = createStar(lights)
   const poseSteam = createSteam(lights)
