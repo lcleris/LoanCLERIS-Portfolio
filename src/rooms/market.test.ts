@@ -6,6 +6,7 @@ import { Group } from "three"
 
 import { FIGURES, KEYS, makePose, poseKey } from "./keys"
 import { createMarket } from "./market"
+import { EATEN_BY, LEAVES_AT, PIECES } from "./market-bill"
 
 const TIME = 1.9
 
@@ -78,4 +79,13 @@ test("a visitor who cuts it short gets the room back", () => {
   expect(plant?.position.y).toBeGreaterThan(0.1)
   market.pose({ at: undefined, call: 1, here: 1, still: false, way: 0 })
   expect(plant?.position.y).toBe(0)
+})
+
+test("the 96 keys are the bill, and all of it goes into the screens", () => {
+  const { keysAt } = trading()
+  const sizes = (at: number) => keysAt(at).map(({ size }) => size.x * size.z)
+
+  expect(PIECES.length).toBe(KEYS)
+  expect(Math.min(...sizes(LEAVES_AT))).toBeGreaterThan(0.001)
+  expect(Math.max(...sizes(EATEN_BY - 1))).toBeLessThan(0.001)
 })
