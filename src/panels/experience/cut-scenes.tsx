@@ -4,6 +4,7 @@ const SCENES = [
   { name: () => m.experience_crane(), stop: "vertuoza" },
   { name: () => m.experience_heart(), stop: "masana" },
   { name: () => m.experience_reactor(), stop: "orano" },
+  { name: () => m.experience_chart(), stop: "candriam" },
   { name: () => m.experience_rush_bell(), stop: "tf1" },
 ] as const
 

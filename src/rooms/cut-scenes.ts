@@ -4,6 +4,7 @@ import type { Room } from "./room"
 import type { RoomName } from "./stops"
 import type { PerspectiveCamera } from "three"
 
+import { createChart } from "./chart"
 import { createCrane } from "./crane"
 import { createCutScene } from "./cut-scene"
 import { createHeart } from "./heart"
@@ -16,6 +17,7 @@ export const createCutScenes = (redraw: () => void) => {
     createCutScene("vertuoza", createCrane, redraw),
     createCutScene("masana", createHeart, redraw),
     createCutScene("orano", createReactor, redraw),
+    createCutScene("candriam", createChart, redraw),
     createCutScene("tf1", createRush, redraw),
   ]
 

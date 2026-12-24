@@ -259,7 +259,7 @@ const atom: Figure = {
   swing: 0.16,
 }
 
-const BARS = [2, 3, 5, 6, 8]
+export const BARS = [2, 3, 5, 6, 8]
 const BAR_COLOURS = [LILAC, 0xb3_a3_f2, 0x9a_86_f0, 0x8a_73_ea, VIOLET]
 
 const chart: Figure = {
@@ -610,6 +610,10 @@ export const FIGURES = {
 
 const SWING = new Quaternion()
 
+// How far a figure has turned: it goes slowly from one side to the other.
+export const swingOf = ({ swing }: Figure, time: number) =>
+  swing === undefined ? 0 : Math.PI / 4 + Math.sin(time * 0.45) * swing
+
 export const poseKey = (
   figure: Figure,
   i: number,
@@ -629,12 +633,7 @@ export const poseKey = (
   figure.live?.(out, i, now)
 
   if (figure.at) {
-    const angle =
-      figure.swing === undefined
-        ? 0
-        : Math.PI / 4 + Math.sin(now * 0.45) * figure.swing
-
-    SWING.setFromAxisAngle(UP, angle)
+    SWING.setFromAxisAngle(UP, swingOf(figure, now))
     out.place.applyQuaternion(SWING).add(figure.at)
     out.turn.premultiply(SWING)
   }
