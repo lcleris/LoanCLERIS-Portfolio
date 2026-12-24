@@ -15,7 +15,7 @@ interface Stop {
 export const ROOMS = {
   candriam: { glow: 0x2f_ae_78, sign: { scale: 1, x: -0.65, y: 2.39 } },
   "cognacq-jay": { glow: 0xf2_6a_58, sign: { scale: 1.05, x: -0.62, y: 2.4 } },
-  contact: { glow: 0xff_8f_ae, sign: { scale: 0.58, x: 1.93, y: 2.48 } },
+  contact: { glow: 0xff_8f_ae, sign: { scale: 0.73, x: 0.91, y: 2.194 } },
   desk: { glow: 0xf2_56_8c, sign: { scale: 0.62, x: -1.27, y: 2.52 } },
   masana: { glow: 0x4d_b3_f0, sign: { scale: 1.5, x: 0.15, y: 2.16 } },
   orano: { glow: 0x5a_68_ff, sign: { scale: 1.35, x: 0.53, y: 2.24 } },
@@ -102,7 +102,7 @@ export const STOPS: readonly Stop[] = [
     figure: "envelope",
     id: "contact",
     panel: "contact",
-    rest: [0.02, 1.25, 0, 6.4, 43, 24],
+    rest: [0.02, 1.26, 0, 6.08, 18, 18],
     room: "contact",
   },
 ]

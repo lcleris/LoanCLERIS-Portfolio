@@ -571,7 +571,7 @@ const FLAP = [
 ]
 
 const envelope: Figure = {
-  at: new Vector3(0.05, 0.5, 0.62),
+  at: new Vector3(1.79, 1.36, 0.66),
   live: ({ place }, _, time) => {
     place.y += Math.sin(time * 1.3) * 0.05
   },
@@ -582,16 +582,16 @@ const envelope: Figure = {
       const flap = FLAP[7 - y]?.[x] === "1"
 
       add(
-        (x - 5.5) * STEP * 0.88,
-        0.09 + y * STEP * 0.88,
+        (x - 5.5) * STEP * 0.37,
+        0.09 + y * STEP * 0.37,
         flap ? 0.03 : 0,
         flap ? PINK : WHITE,
-        SIZE * 0.88
+        SIZE * 0.37
       )
     }
   }),
-  shadow: { radius: 1.3, y: 0.034 },
-  swing: 0.3,
+  shadow: { radius: 0.44, y: 0.034 },
+  swing: 0.13,
 }
 
 export const FIGURES = {
