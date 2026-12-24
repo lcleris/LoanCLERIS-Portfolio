@@ -1,5 +1,6 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
+  "stack_ship": "Press the ship",
   "stack_title": "Stack",
   "stack_words_before": "Most days it is ",
   "stack_words_mark": "React, React Native and TypeScript",

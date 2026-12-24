@@ -1,3 +1,5 @@
+import type { Texture } from "three"
+
 import {
   CanvasTexture,
   Color,
@@ -38,13 +40,17 @@ export const softDot = () => {
 }
 
 // The soft shadow of a toy, which no bake holds: lay it on the ground, a hair above it.
-export const createBlob = (width: number, depth = width) => {
+export const createBlob = (
+  width: number,
+  depth = width,
+  map: Texture = softDot()
+) => {
   const blob = new Mesh(
     new PlaneGeometry(width, depth),
     new MeshBasicMaterial({
       color: new Color(0x3a_1f_55),
       depthWrite: false,
-      map: softDot(),
+      map,
       opacity: 0.45,
       transparent: true,
     })

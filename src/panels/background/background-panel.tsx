@@ -1,5 +1,8 @@
+import { CutScenes } from "../../frame/cut-scenes"
 import { Stop } from "../../frame/stop"
 import { m } from "../../paraglide/messages.js"
+
+const SCENES = [{ name: () => m.background_bowl(), stop: "kitchen" }] as const
 
 const SCHOOLS = [
   { diploma: m.background_esgi, school: "ESGI", years: "2021 – 2023" },
@@ -41,5 +44,6 @@ export const BackgroundPanel = () => (
         ))}
       </ul>
     </Stop>
+    <CutScenes scenes={SCENES} />
   </section>
 )
