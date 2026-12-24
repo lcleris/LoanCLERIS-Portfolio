@@ -3,7 +3,7 @@ import type { Figure } from "./keys"
 import type { View } from "./overlay"
 import type { Room } from "./room"
 import type { RoomName, Shot } from "./stops"
-import type { PerspectiveCamera, Vector3 } from "three"
+import type { Color, PerspectiveCamera, Vector3 } from "three"
 
 import { clamp, gapShare, mix, seg } from "./journey"
 import { layOver } from "./overlay"
@@ -24,13 +24,18 @@ interface Moment {
   way: number
 }
 
+interface Light {
+  colour: Color
+  share: number
+}
+
 // What a room plays by itself once a visitor has found the thing to press.
 export interface CutScene {
   // What the 96 keys build in the scene, if they leave the figure of the stop.
   figure?: Figure
+  // The colour that falls on the room, and how much of it.
+  lightAt?: (at: number) => Light
   ms: number
-  // How far the lights of the room are down.
-  nightAt?: (at: number) => number
   // The camera of the page goes back to its place from here.
   outroAt: number
   // Runs after the room has taken its own pose. It ends as it began.
@@ -62,8 +67,8 @@ export const createCutScene = (
   let spent: number | undefined
   let shot: Shot | undefined
   let here = 0
+  let light: Light | undefined
   let near = 0
-  let night = 0
   let way = 0
 
   const hereAt = ({ from, to, way: gone }: Leg) => {
@@ -119,7 +124,7 @@ export const createCutScene = (
       const at = still ? scene.stillAt : spent
 
       shot = scene.shotAt(at)
-      night = scene.nightAt?.(at) ?? 0
+      light = scene.lightAt?.(at)
     }
   }
 
@@ -130,7 +135,6 @@ export const createCutScene = (
     id,
     keys: () => ({ figure: scene?.figure, way }),
     near: () => ({ shot, way: near * here }),
-    night: () => night * way,
     place: (camera: PerspectiveCamera, view: View) => {
       if (button && scene && here === 1) {
         camera.updateMatrixWorld()
@@ -166,6 +170,11 @@ export const createCutScene = (
 
       if (button) {
         button.style.visibility = "hidden"
+      }
+    },
+    tint: (tint: Color) => {
+      if (light) {
+        tint.lerp(light.colour, light.share * way)
       }
     },
   }

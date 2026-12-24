@@ -3,6 +3,7 @@ import type { Room } from "./room"
 import type { Shot } from "./stops"
 
 import {
+  Color,
   CylinderGeometry,
   Group,
   Mesh,
@@ -24,6 +25,8 @@ import { createPool, createStar, createSteam } from "./reactor-light"
 import { mixShots } from "./stops"
 
 const MS = 13_000
+
+const DARK = new Color(0x4a_55_a8)
 
 // The star shines, with the keys around it: what a visitor with less motion sees.
 const STILL_AT = 8400
@@ -106,11 +109,14 @@ export const createReactor = (room: Room) => {
 
   return {
     figure: keys.figure,
+    lightAt: (at) => ({
+      colour: DARK,
+      share:
+        smooth(seg(at, 200, 1500)) *
+        (1 - smooth(seg(at, 10_400, 12_200))) *
+        (1 - 0.45 * land(seg(at, BORN_AT, BORN_AT + 300))),
+    }),
     ms: MS,
-    nightAt: (at) =>
-      smooth(seg(at, 200, 1500)) *
-      (1 - smooth(seg(at, 10_400, 12_200))) *
-      (1 - 0.45 * land(seg(at, BORN_AT, BORN_AT + 300))),
     outroAt: OUTRO_AT,
     pose: ({ at, call, here, still, way }) => {
       last = at ?? last

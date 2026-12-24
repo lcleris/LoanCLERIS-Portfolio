@@ -2,12 +2,12 @@ import type { Frame } from "./cut-scene"
 import type { View } from "./overlay"
 import type { Room } from "./room"
 import type { RoomName } from "./stops"
-import type { PerspectiveCamera } from "three"
+import type { Color, PerspectiveCamera } from "three"
 
-import { createChart } from "./chart"
 import { createCrane } from "./crane"
 import { createCutScene } from "./cut-scene"
 import { createHeart } from "./heart"
+import { createMarket } from "./market"
 import { createReactor } from "./reactor"
 import { createRush } from "./rush"
 
@@ -17,7 +17,7 @@ export const createCutScenes = (redraw: () => void) => {
     createCutScene("vertuoza", createCrane, redraw),
     createCutScene("masana", createHeart, redraw),
     createCutScene("orano", createReactor, redraw),
-    createCutScene("candriam", createChart, redraw),
+    createCutScene("candriam", createMarket, redraw),
     createCutScene("tf1", createRush, redraw),
   ]
 
@@ -31,7 +31,6 @@ export const createCutScenes = (redraw: () => void) => {
     },
     keys: () => scenes.map(({ keys }) => keys()).find(({ way }) => way > 0),
     near: () => scenes.map(({ near }) => near()).find(({ way }) => way > 0),
-    night: () => Math.max(...scenes.map(({ night }) => night())),
     place: (camera: PerspectiveCamera, view: View) => {
       for (const scene of scenes) {
         scene.place(camera, view)
@@ -50,6 +49,11 @@ export const createCutScenes = (redraw: () => void) => {
     stop: () => {
       for (const scene of scenes) {
         scene.stop()
+      }
+    },
+    tint: (tint: Color) => {
+      for (const scene of scenes) {
+        scene.tint(tint)
       }
     },
   }
