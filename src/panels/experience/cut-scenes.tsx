@@ -5,6 +5,7 @@ const SCENES = [
   { name: () => m.experience_heart(), stop: "masana" },
   { name: () => m.experience_reactor(), stop: "orano" },
   { name: () => m.experience_screens(), stop: "candriam" },
+  { name: () => m.experience_computer(), stop: "cognacq-jay" },
   { name: () => m.experience_rush_bell(), stop: "tf1" },
 ] as const
 

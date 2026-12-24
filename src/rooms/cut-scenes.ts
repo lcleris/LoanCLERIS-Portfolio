@@ -6,6 +6,7 @@ import type { Color, PerspectiveCamera } from "three"
 
 import { createCrane } from "./crane"
 import { createCutScene } from "./cut-scene"
+import { createDoctor } from "./doctor"
 import { createHeart } from "./heart"
 import { createMarket } from "./market"
 import { createReactor } from "./reactor"
@@ -18,6 +19,7 @@ export const createCutScenes = (redraw: () => void) => {
     createCutScene("masana", createHeart, redraw),
     createCutScene("orano", createReactor, redraw),
     createCutScene("candriam", createMarket, redraw),
+    createCutScene("cognacq-jay", createDoctor, redraw),
     createCutScene("tf1", createRush, redraw),
   ]
 
