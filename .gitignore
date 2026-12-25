@@ -16,3 +16,6 @@ project.inlang/cache
 
 # Python
 __pycache__
+
+# compiled by cn build
+src/cn/tables.ts

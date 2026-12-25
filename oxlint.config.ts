@@ -51,6 +51,7 @@ export default defineConfig({
   ignorePatterns: [
     "dist",
     "prototype",
+    "src/cn/tables.ts",
     "src/paraglide",
     "src/routeTree.gen.ts",
   ],
@@ -68,12 +69,42 @@ export default defineConfig({
     // already reports a real duplicate.
     "eslint/no-redeclare": "off",
     "func-style": ["error", "declaration", { allowArrowFunctions: true }],
+    "import/no-namespace": "error",
+    "import/no-relative-parent-imports": "error",
     "max-depth": ["error", { max: 4 }],
     "no-inline-comments": ["error", { ignorePattern: "html" }],
+    "no-restricted-imports": [
+      "error",
+      {
+        paths: [
+          {
+            importNames: ["default"],
+            message:
+              'Import React by name: `import { use, useState } from "react"`.',
+            name: "react",
+          },
+          {
+            message:
+              "Import `cn` from src/cn/cn.ts: it knows the design tokens.",
+            name: "cn",
+          },
+        ],
+      },
+    ],
     "no-use-before-define": "off",
+    "prefer-destructuring": ["error", { array: false, object: true }],
     // The value of the last `.then()` in a chain goes nowhere, so only a callback in the middle
     // of a chain must return.
     "promise/always-return": ["error", { ignoreLastCallback: true }],
+    // A named component is a `function` declaration (AGENTS.md, "Writing React"). The react
+    // preset turns this rule off.
+    "react/function-component-definition": [
+      "error",
+      {
+        namedComponents: "function-declaration",
+        unnamedComponents: "arrow-function",
+      },
+    ],
     "sort-keys": [
       "error",
       "asc",

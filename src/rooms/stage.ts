@@ -5,7 +5,7 @@ import type { RoomName } from "./stops"
 
 import { Color } from "three"
 
-import { readTheme, subscribeTheme } from "../theme/theme"
+import { readTheme, subscribeTheme } from "@/theme/theme"
 import { point } from "./camera"
 import { createCopies } from "./copies"
 import { createCutScenes } from "./cut-scenes"

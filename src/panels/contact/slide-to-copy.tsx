@@ -6,8 +6,9 @@ import { useEffect, useId, useRef, useState } from "react"
 import { createVelocityTracker, solveSpring } from "@ui-sdk/react/gesture"
 import { Slider, SliderThumb } from "@ui-sdk/react/slider"
 
-import { GooFilter } from "../../goo/goo"
-import { m } from "../../paraglide/messages.js"
+import { cn } from "@/cn/cn"
+import { GooFilter } from "@/goo/goo"
+import { m } from "@/paraglide/messages.js"
 import { confirmsOnRelease, resist } from "./slide"
 
 const EMAIL = "loan.cleris@gmail.com"
@@ -297,7 +298,7 @@ const copyText = async (text: string) => {
   }
 }
 
-const useSlide = () => {
+function useSlide() {
   const root = useRef<HTMLDivElement>(null)
   const motion = useRef<SlideMotion>(null)
   const [phase, setPhase] = useState<Phase>("idle")
@@ -316,19 +317,6 @@ const useSlide = () => {
       mounted?.destroy()
     }
   }, [])
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      if (phase === "done") {
-        setPhase("idle")
-        motion.current?.settle("start", 0)
-      }
-    }, RESET_AFTER_MS)
-
-    return () => {
-      clearTimeout(timer)
-    }
-  }, [phase])
 
   const confirm = (slide: SlideMotion, velocity: number, byKey: boolean) => {
     setPhase("sliding")
@@ -356,6 +344,11 @@ const useSlide = () => {
           if (!ok) {
             getSelection()?.selectAllChildren(part(slide.root, "email"))
           }
+
+          setTimeout(() => {
+            setPhase("idle")
+            slide.settle("start", 0)
+          }, RESET_AFTER_MS)
         },
         Math.max(0, ringLeft)
       )
@@ -456,58 +449,82 @@ const useSlide = () => {
 
 const ICON = "col-start-1 row-start-1 size-5 transition"
 
-const iconClass = (shown: boolean) =>
-  shown ? ICON : `${ICON} opacity-0 blur-xs`
+const iconClass = (shown: boolean) => cn(ICON, { "opacity-0 blur-xs": !shown })
 
-const Glyph = ({ className, d }: { className: string; d: string }) => (
-  <svg
-    className={className}
-    fill="none"
-    stroke="currentColor"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth="2.2"
-    viewBox="0 0 24 24"
-  >
-    <path d={d} />
-  </svg>
-)
+function Glyph({ className, d }: { className: string; d: string }) {
+  return (
+    <svg
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="2.2"
+      viewBox="0 0 24 24"
+    >
+      <path d={d} />
+    </svg>
+  )
+}
 
-const Icons = ({ nudging, phase }: { nudging: boolean; phase: Phase }) => (
-  <span
-    className="pointer-events-none absolute top-1.5 left-1.5 grid size-13 place-items-center text-primary-foreground"
-    data-part="icon"
-  >
-    <Glyph
-      className={`${iconClass(phase === "idle" || phase === "sliding")} ${nudging ? "slide-nudge" : ""}`}
-      d="M9 5l7 7-7 7"
-    />
+function Icons({ nudging, phase }: { nudging: boolean; phase: Phase }) {
+  return (
     <span
-      className={`${iconClass(phase === "ring")} rounded-full border-2 border-primary-foreground/20 border-t-primary-foreground ${phase === "ring" ? "slide-spin" : ""}`}
-    />
-    <Glyph className={iconClass(phase === "done")} d="M5 12.5l4.5 4.5L19 7.5" />
-  </span>
-)
+      className="pointer-events-none absolute top-1.5 left-1.5 grid size-13 place-items-center text-primary-foreground"
+      data-part="icon"
+    >
+      <Glyph
+        className={cn(iconClass(phase === "idle" || phase === "sliding"), {
+          "slide-nudge": nudging,
+        })}
+        d="M9 5l7 7-7 7"
+      />
+      <span
+        className={cn(
+          iconClass(phase === "ring"),
+          "rounded-full border-2 border-primary-foreground/20 border-t-primary-foreground",
+          { "slide-spin": phase === "ring" }
+        )}
+      />
+      <Glyph
+        className={iconClass(phase === "done")}
+        d="M5 12.5l4.5 4.5L19 7.5"
+      />
+    </span>
+  )
+}
 
-const Address = ({ copied, shown }: { copied: boolean; shown: boolean }) => (
-  <span
-    className={`absolute inset-0 flex items-center pr-16 pl-6 font-medium whitespace-nowrap text-sakura-foreground transition-opacity motion-reduce:transition-none ${shown ? "delay-(--duration-fast) duration-(--duration-move)" : "pointer-events-none opacity-0"}`}
-  >
+function Address({ copied, shown }: { copied: boolean; shown: boolean }) {
+  return (
     <span
-      className={`flex min-w-0 items-center gap-2 transition-transform motion-reduce:transition-none ${shown ? "delay-(--duration-fast) duration-(--duration-enter) ease-out" : "translate-x-2.5"}`}
+      className={cn(
+        "absolute inset-0 flex items-center pr-16 pl-6 font-medium whitespace-nowrap text-sakura-foreground transition-opacity motion-reduce:transition-none",
+        shown
+          ? "delay-(--duration-fast) duration-(--duration-move)"
+          : "pointer-events-none opacity-0"
+      )}
     >
       <span
-        className="truncate font-mono text-small select-all selection:bg-sakura-foreground selection:text-sakura"
-        data-part="email"
+        className={cn(
+          "flex min-w-0 items-center gap-2 transition-transform motion-reduce:transition-none",
+          shown
+            ? "delay-(--duration-fast) duration-(--duration-enter) ease-out"
+            : "translate-x-2.5"
+        )}
       >
-        {EMAIL}
+        <span
+          className="truncate font-mono text-small select-all selection:bg-sakura-foreground selection:text-sakura"
+          data-part="email"
+        >
+          {EMAIL}
+        </span>
+        <span>{copied ? m.contact_copied() : null}</span>
       </span>
-      <span>{copied ? m.contact_copied() : null}</span>
     </span>
-  </span>
-)
+  )
+}
 
-export const SlideToCopy = () => {
+export function SlideToCopy() {
   const {
     copied,
     handleKeyDown,
@@ -567,7 +584,10 @@ export const SlideToCopy = () => {
               data-part="fill"
             />
             <i
-              className={`absolute top-1.5 left-1.5 size-13 rounded-full bg-primary ${phase === "done" ? "slide-swell" : ""}`}
+              className={cn(
+                "absolute top-1.5 left-1.5 size-13 rounded-full bg-primary",
+                { "slide-swell": phase === "done" }
+              )}
               data-part="thumb"
             />
           </span>

@@ -1,7 +1,7 @@
-import { CutScenes } from "../../frame/cut-scenes"
-import { useInView } from "../../frame/in-view"
-import { Stop } from "../../frame/stop"
-import { m } from "../../paraglide/messages.js"
+import { CutScenes } from "@/frame/cut-scenes"
+import { useInView } from "@/frame/in-view"
+import { Stop } from "@/frame/stop"
+import { m } from "@/paraglide/messages.js"
 
 const SCENES = [
   { name: () => m.experience_crane(), stop: "vertuoza" },
@@ -71,7 +71,7 @@ const JOBS = [
 
 const IDS = JOBS.map(({ id }) => id)
 
-const Timeline = () => {
+function Timeline() {
   const inView = useInView(IDS, "vertuoza")
 
   return (
@@ -102,23 +102,25 @@ const Timeline = () => {
   )
 }
 
-export const ExperiencePanel = () => (
-  <section
-    aria-label={m.experience_title()}
-    className="relative"
-    id="experience"
-  >
-    <h2 className="sr-only">{m.experience_title()}</h2>
-    {JOBS.map(({ city, company, id, sector, text, when }) => (
-      <Stop as="article" key={id} sign={company} stop={id}>
-        <p className="text-small text-muted-foreground">
-          {[when(), sector(), city].join(" · ")}
-        </p>
-        <h3 className="text-headline">{company}</h3>
-        <p className="max-w-112 text-lead text-pretty">{text()}</p>
-      </Stop>
-    ))}
-    <Timeline />
-    <CutScenes scenes={SCENES} />
-  </section>
-)
+export function ExperiencePanel() {
+  return (
+    <section
+      aria-label={m.experience_title()}
+      className="relative"
+      id="experience"
+    >
+      <h2 className="sr-only">{m.experience_title()}</h2>
+      {JOBS.map(({ city, company, id, sector, text, when }) => (
+        <Stop as="article" key={id} sign={company} stop={id}>
+          <p className="text-small text-muted-foreground">
+            {[when(), sector(), city].join(" · ")}
+          </p>
+          <h3 className="text-headline">{company}</h3>
+          <p className="max-w-112 text-lead text-pretty">{text()}</p>
+        </Stop>
+      ))}
+      <Timeline />
+      <CutScenes scenes={SCENES} />
+    </section>
+  )
+}

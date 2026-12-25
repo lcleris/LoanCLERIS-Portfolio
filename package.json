@@ -19,13 +19,14 @@
     "fallow:audit": "fallow audit --base origin/main",
     "doctor": "bun x react-doctor@0.9.23 --no-telemetry --no-supply-chain",
     "check": "bun run fmt:check && bun run lint && bun run test && bun run fallow && bun run build",
-    "gen": "paraglide-js compile --strategy url baseLocale --silent",
+    "gen": "paraglide-js compile --strategy url baseLocale --silent && cn build --content 'src/**/*.{ts,tsx}' --css styles/app.css -o src/cn/tables.ts --quiet",
     "test": "bun test"
   },
   "dependencies": {
     "@tanstack/react-router": "^1.171.0",
     "@tanstack/react-start": "^1.170.1",
     "@ui-sdk/react": "0.1.0-beta.26",
+    "cn": "^0.5.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "0.188.0"

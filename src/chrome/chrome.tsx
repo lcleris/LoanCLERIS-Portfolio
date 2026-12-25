@@ -1,9 +1,10 @@
 import { ScriptOnce } from "@tanstack/react-router"
 
-import { useInView } from "../frame/in-view"
-import { PANELS } from "../frame/panels"
-import { Hanko } from "../hanko/hanko"
-import { m } from "../paraglide/messages.js"
+import { cn } from "@/cn/cn"
+import { useInView } from "@/frame/in-view"
+import { PANELS } from "@/frame/panels"
+import { Hanko } from "@/hanko/hanko"
+import { m } from "@/paraglide/messages.js"
 import { LanguageToggle } from "./language-toggle"
 import { ThemeToggle } from "./theme-toggle"
 
@@ -23,7 +24,7 @@ const MARK_HASH_DOT =
 const PRESS =
   "transition-transform duration-(--duration-press) ease-out-quad active:scale-97 motion-reduce:transition-none"
 
-export const Chrome = () => {
+export function Chrome() {
   const inView = useInView(PANELS, "intro")
 
   return (
@@ -32,7 +33,10 @@ export const Chrome = () => {
         <div className="flex items-center justify-between bleed py-4">
           <a
             aria-label={m.chrome_top()}
-            className={`pointer-events-auto relative block before:absolute before:-inset-1 ${PRESS}`}
+            className={cn(
+              "pointer-events-auto relative block before:absolute before:-inset-1",
+              PRESS
+            )}
             href="#intro"
           >
             <Hanko className="size-9" />
@@ -51,7 +55,10 @@ export const Chrome = () => {
           <a
             aria-current={id === inView ? "true" : undefined}
             aria-label={LABELS[id]()}
-            className={`relative grid h-7.5 w-5.5 place-items-center before:absolute before:-inset-y-1.75 before:-right-1 before:-left-4.5 ${PRESS}`}
+            className={cn(
+              "relative grid h-7.5 w-5.5 place-items-center before:absolute before:-inset-y-1.75 before:-right-1 before:-left-4.5",
+              PRESS
+            )}
             href={`#${id}`}
             key={id}
             suppressHydrationWarning

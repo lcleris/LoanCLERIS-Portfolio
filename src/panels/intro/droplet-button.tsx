@@ -1,10 +1,11 @@
 import type { CSSProperties, MouseEvent } from "react"
 
-import { useId, useRef, useState } from "react"
+import { useId, useState } from "react"
 
-import { GooFilter } from "../../goo/goo"
-import { isKeyboardClick } from "../../keyboard-click/keyboard-click"
-import { m } from "../../paraglide/messages.js"
+import { cn } from "@/cn/cn"
+import { GooFilter } from "@/goo/goo"
+import { isKeyboardClick } from "@/keyboard-click/keyboard-click"
+import { m } from "@/paraglide/messages.js"
 
 const MERGE_MS = 200
 
@@ -12,23 +13,23 @@ const jump = () => {
   document.querySelector("#experience")?.scrollIntoView()
 }
 
-const DROP =
-  "transition-transform duration-(--duration-move) ease-in-out motion-safe:pointer-fine:group-hover:translate-x-0.75 group-data-merged:-translate-x-5.5 group-data-merged:pointer-fine:group-hover:-translate-x-5.5"
-
-export const DropletButton = () => {
+export function DropletButton() {
   const gooId = useId()
-  const drop = useRef<HTMLElement>(null)
   const [merged, setMerged] = useState(false)
 
   const goo: CSSProperties & Record<"--droplet-goo", string> = {
     "--droplet-goo": `url("#${gooId}")`,
   }
 
-  const go = (event: MouseEvent<HTMLAnchorElement>) => {
-    const node = drop.current
+  const drop = cn(
+    "transition-transform duration-(--duration-move) ease-in-out",
+    merged
+      ? "-translate-x-5.5"
+      : "motion-safe:pointer-fine:group-hover:translate-x-0.75"
+  )
 
+  const go = (event: MouseEvent<HTMLAnchorElement>) => {
     if (
-      node === null ||
       isKeyboardClick(event) ||
       matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
@@ -53,7 +54,6 @@ export const DropletButton = () => {
     <div className="flex enter-load flex-wrap items-center gap-x-6 gap-y-4 delay-200">
       <a
         className="group relative inline-flex h-13.5 items-center rounded-full font-medium text-primary-foreground transition-transform duration-(--duration-press) ease-out-quad active:scale-97 motion-reduce:transition-none motion-reduce:active:scale-100"
-        data-merged={merged ? "" : undefined}
         href="#experience"
         onClick={go}
       >
@@ -64,14 +64,19 @@ export const DropletButton = () => {
         >
           <i className="absolute inset-y-0 right-15.25 left-0 rounded-full bg-primary" />
           <i
-            className={`absolute inset-y-0 right-0 w-13.5 rounded-full bg-primary ${DROP}`}
-            ref={drop}
+            className={cn(
+              "absolute inset-y-0 right-0 w-13.5 rounded-full bg-primary",
+              drop
+            )}
           />
         </span>
         <span className="relative px-6 whitespace-nowrap">{m.intro_go()}</span>
         <span
           aria-hidden="true"
-          className={`relative ml-1.75 grid w-13.5 place-items-center ${DROP}`}
+          className={cn(
+            "relative ml-1.75 grid w-13.5 place-items-center",
+            drop
+          )}
         >
           <svg
             className="size-4.5 transition-transform duration-(--duration-fast) ease-out motion-safe:pointer-fine:group-hover:translate-y-0.5"

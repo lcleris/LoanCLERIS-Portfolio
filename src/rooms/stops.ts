@@ -1,6 +1,6 @@
-import type { PANELS } from "../frame/panels"
 import type { Leg } from "./journey"
 import type { FIGURES } from "./keys"
+import type { PANELS } from "@/frame/panels"
 
 export type Shot = readonly [number, number, number, number, number, number]
 

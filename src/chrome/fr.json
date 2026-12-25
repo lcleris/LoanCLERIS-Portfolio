@@ -2,8 +2,7 @@
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "chrome_top": "Loan Cleris, retour en haut",
   "chrome_language": "Langue",
-  "chrome_theme_to_light": "Passer au thème clair",
-  "chrome_theme_to_dark": "Passer au thème sombre",
+  "chrome_theme_light": "Thème clair",
   "chrome_sections": "Sections",
   "chrome_intro": "Intro"
 }

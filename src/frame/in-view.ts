@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 
-export const useInView = <Id extends string>(ids: readonly Id[], first: Id) => {
+export function useInView<Id extends string>(ids: readonly Id[], first: Id) {
   const [inView, setInView] = useState<Id>(first)
 
   useEffect(() => {

@@ -33,12 +33,22 @@ Instructions for every coding agent in this repository. `CLAUDE.md` imports this
 
    The one exception is a three.js scene file (`DESIGN.md`, "Warnings agents need").
 5. Use the component from the table in `DESIGN.md`, "Components", whose usage matches the need. A component with status `missing` is not built as a side effect of another task; see "When the system has no answer".
-6. Build an interactive component (tabs, toggle, slider) on the unstyled parts of UI SDK (`@ui-sdk/react`). It is installed at one exact version and is in beta: read its docs in `node_modules/@ui-sdk/react/docs` before use. The experience tabs and Slide to copy show how its parts are styled here.
+6. Build an interactive component (tabs, toggle, slider) on the unstyled parts of UI SDK (`@ui-sdk/react`). It is installed at one exact version and is in beta: read its docs in `node_modules/@ui-sdk/react/docs` before use. Slide to copy and the Theme toggle show how its parts are styled here.
 7. Match a design value to a token by usage, never by the nearest number. When the lint refuses a value of the prototype because no token holds it, that is a gap, not a reason for an arbitrary value.
 8. Before writing any animation, load the `animate` skill; for anything dragged, `gesture-ui`; for anything tied to scroll, `scroll-animations`. The numbers in `DESIGN.md`, "Motion", win over a skill default.
 9. Before designing a new panel or changing the look of an existing one, load the `impeccable` skill. It reads `PRODUCT.md` and `DESIGN.md`.
 10. A UI change is finished when it has been viewed at 390px and 1280px wide and at 1366x625 (a common laptop), in the dark theme and in the light theme, with every string present in English and in French, and with reduced motion. The scene follows the scroll and a change of room takes 2.1 seconds: wait for it before a capture.
 11. The intro enters on load with `enter-load`, plus `delay-100` or `delay-200` for the second and third group. The text of every other stop is faded by the scene (`data-copy`); give it no entrance of its own.
+
+## Writing React
+
+- A component or a hook is a `function` declaration with its props destructured in the signature. The lint holds components; a hook is yours to hold. A plain helper may stay an arrow.
+- Build a class list with `cn` (`src/cn/cn.ts`): `cn("base", { "opacity-0": hidden })`. What React knows is a condition there; what only the browser knows (hover, theme, pointer, reduced motion) is a Tailwind variant.
+- A link inside the page (`href="#stack"`) or to another site is an `<a>`; a link to another route is `<Link>`.
+- An effect is only for what lives outside React: an observer, an imperative widget. Something that starts with the node and stops with it is a `ref` callback that returns its cleanup (`src/rooms/rooms.tsx`); something that follows an action goes in the handler of that action.
+- Before splitting a component, adding a boolean prop, or sharing state between components, load the `vercel-composition-patterns` skill.
+- Before writing or reviewing a component, an effect or a dynamic import, load the `vercel-react-best-practices` skill. Its Next.js, server component and SWR rules have no counterpart here, and the React Compiler does the work of its `useMemo`, `useCallback` and `memo` rules.
+- This file wins where a skill disagrees. Both skills are copies in `.agents/skills/`: update them with `bunx skills update -p`, never by hand.
 
 ## Where a file goes
 
@@ -48,6 +58,7 @@ The code is vertical: a folder holds what one part of the site does, never one k
 - `src/panels/<panel>/` holds everything one panel needs: its React components, its data and its copy. The copy is `en.json` and `fr.json` in that folder, with every key prefixed by the panel name (`intro_lede`).
 - The fixed chrome keeps its copy the same way, in `src/chrome/`, with the prefix `chrome_`.
 - A hook, type or helper that one file uses lives in that file.
+- Import a file of the same folder with `./`, and any other with `@/` (`src/`), `@assets/` or `@styles/`. `import.meta.glob` takes a path from the root: `/assets/rooms/*`.
 - A panel imports no other panel. `bun run fallow` fails with `boundary-violation` when one does.
 - Code that two panels need gets its own folder under `src/`, named for what it does (`src/theme/`), never for what it is (`src/hooks/`, `src/utils/`, `src/components/`).
 
