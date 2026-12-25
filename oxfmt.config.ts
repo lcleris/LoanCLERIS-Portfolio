@@ -7,6 +7,7 @@ export default defineConfig({
   endOfLine: "lf",
   ignorePatterns: [
     "dist/**",
+    "src/cn/tables.ts",
     "src/paraglide/**",
     "src/routeTree.gen.ts",
     // The review build of the design, not production code (AGENTS.md).
@@ -56,6 +57,7 @@ export default defineConfig({
       "index",
     ],
     ignoreCase: true,
+    internalPattern: ["@/", "@assets/", "@styles/"],
     newlinesBetween: false,
     order: "asc",
   },

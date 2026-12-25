@@ -1,12 +1,13 @@
-import { m } from "../paraglide/messages.js"
-import { getLocale } from "../paraglide/runtime.js"
+import { cn } from "@/cn/cn"
+import { m } from "@/paraglide/messages.js"
+import { getLocale } from "@/paraglide/runtime.js"
 
 const SEGMENTS = [
   { home: "/", locale: "en", text: "EN", transitionClass: "lang-en" },
   { home: "/fr", locale: "fr", text: "FR", transitionClass: "lang-fr" },
 ] as const
 
-export const LanguageToggle = ({ hash }: { hash: string }) => {
+export function LanguageToggle({ hash }: { hash: string }) {
   const current = getLocale()
 
   return (
@@ -16,12 +17,18 @@ export const LanguageToggle = ({ hash }: { hash: string }) => {
     >
       <i
         aria-hidden="true"
-        className={`absolute inset-y-0.75 left-0.75 w-10 rounded-full bg-primary lang-lens ${current === "fr" ? "translate-x-full" : ""}`}
+        className={cn(
+          "absolute inset-y-0.75 left-0.75 w-10 rounded-full bg-primary lang-lens",
+          { "translate-x-full": current === "fr" }
+        )}
       />
       {SEGMENTS.map((segment) => (
         <a
           aria-current={segment.locale === current ? "page" : undefined}
-          className={`relative grid w-10 place-items-center rounded-full font-mono text-label leading-none text-muted-foreground transition-transform duration-(--duration-press) ease-out-quad before:absolute before:-inset-x-0.5 before:-inset-y-2 active:scale-97 aria-[current=page]:text-primary-foreground motion-reduce:transition-none ${segment.transitionClass}`}
+          className={cn(
+            "relative grid w-10 place-items-center rounded-full font-mono text-label leading-none text-muted-foreground transition-transform duration-(--duration-press) ease-out-quad before:absolute before:-inset-x-0.5 before:-inset-y-2 active:scale-97 aria-[current=page]:text-primary-foreground motion-reduce:transition-none",
+            segment.transitionClass
+          )}
           href={`${segment.home}${hash}`}
           hrefLang={segment.locale}
           key={segment.locale}

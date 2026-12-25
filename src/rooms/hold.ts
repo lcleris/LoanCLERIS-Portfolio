@@ -1,4 +1,4 @@
-import { isKeyboardClick } from "../keyboard-click/keyboard-click"
+import { isKeyboardClick } from "@/keyboard-click/keyboard-click"
 
 const HOLD_MS = 400
 const HOLD_SLACK_PX = 10

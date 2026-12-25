@@ -5,7 +5,7 @@ import type { View } from "./overlay"
 import type { Room } from "./room"
 import type { Color, Object3D, PerspectiveCamera, WebGLRenderer } from "three"
 
-import { isKeyboardClick } from "../keyboard-click/keyboard-click"
+import { isKeyboardClick } from "@/keyboard-click/keyboard-click"
 import { createPlayer } from "./act"
 import { loadCats } from "./cat-models"
 import { createCats } from "./cats"

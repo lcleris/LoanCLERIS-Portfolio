@@ -22,13 +22,13 @@ import { clamp, gapShare, mix, seg, spring } from "./journey"
 import { layOver } from "./overlay"
 import { neonFlicker } from "./signs"
 
-const FULL = import.meta.glob<string>("../../assets/posters/*.webp", {
+const FULL = import.meta.glob<string>("/assets/posters/*.webp", {
   eager: true,
   import: "default",
   query: "?url",
 })
 
-const SMALL = import.meta.glob<string>("../../assets/posters/wall/*.webp", {
+const SMALL = import.meta.glob<string>("/assets/posters/wall/*.webp", {
   eager: true,
   import: "default",
   query: "?url",
@@ -323,7 +323,7 @@ export const createPosters = (
     poster.sharp = true
 
     try {
-      poster.paint(await open(FULL[`../../assets/posters/${poster.file}.webp`]))
+      poster.paint(await open(FULL[`/assets/posters/${poster.file}.webp`]))
       redraw()
     } catch (error) {
       poster.sharp = false
@@ -503,7 +503,7 @@ export const createPosters = (
         .catch(() => null)
       await Promise.all(
         posters.map(async ({ file, paint }) => {
-          paint(await open(SMALL[`../../assets/posters/wall/${file}.webp`]))
+          paint(await open(SMALL[`/assets/posters/wall/${file}.webp`]))
         })
       )
       fill()

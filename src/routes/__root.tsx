@@ -1,4 +1,4 @@
-import appCss from "../../styles/app.css?url"
+import appCss from "@styles/app.css?url"
 
 import type { ReactNode } from "react"
 
@@ -9,35 +9,39 @@ import {
   Scripts,
 } from "@tanstack/react-router"
 
-import { Chrome } from "../chrome/chrome"
-import { getLocale } from "../paraglide/runtime.js"
-import { Rooms } from "../rooms/rooms"
-import { RESTORE_THEME } from "../theme/theme"
+import { Chrome } from "@/chrome/chrome"
+import { getLocale } from "@/paraglide/runtime.js"
+import { Rooms } from "@/rooms/rooms"
+import { RESTORE_THEME } from "@/theme/theme"
 
 const TITLE = "Software Engineer Portfolio | Loan CLERIS"
 
 const FONTS =
   "https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Shippori+Mincho:wght@500;700&display=swap"
 
-const RootDocument = ({ children }: { children: ReactNode }) => (
-  <html lang={getLocale()} suppressHydrationWarning>
-    <head>
-      <HeadContent />
-    </head>
-    <body>
-      {children}
-      <Scripts />
-    </body>
-  </html>
-)
+function RootDocument({ children }: { children: ReactNode }) {
+  return (
+    <html lang={getLocale()} suppressHydrationWarning>
+      <head>
+        <HeadContent />
+      </head>
+      <body>
+        {children}
+        <Scripts />
+      </body>
+    </html>
+  )
+}
 
-const RootComponent = () => (
-  <RootDocument>
-    <Rooms />
-    <Chrome />
-    <Outlet />
-  </RootDocument>
-)
+function RootComponent() {
+  return (
+    <RootDocument>
+      <Rooms />
+      <Chrome />
+      <Outlet />
+    </RootDocument>
+  )
+}
 
 export const Route = createRootRoute({
   component: RootComponent,
