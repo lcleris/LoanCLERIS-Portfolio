@@ -17,14 +17,14 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js"
 import { land, seg, smooth } from "./journey"
 import { createSign } from "./signs"
 
-const FILES = import.meta.glob<string>("../../assets/rooms/*", {
+const FILES = import.meta.glob<string>("/assets/rooms/*", {
   eager: true,
   import: "default",
   query: "?url",
 })
 
 export const fileOf = (name: string) => {
-  const url = FILES[`../../assets/rooms/${name}`]
+  const url = FILES[`/assets/rooms/${name}`]
 
   if (url === undefined) {
     throw new Error(`No file for ${name}`)
